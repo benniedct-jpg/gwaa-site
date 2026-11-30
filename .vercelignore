@@ -1,9 +1,15 @@
-# 배포 제외 대상 (런타임 불필요 / 대용량)
-_source_files_not_public/
-.local-data/
-*.bak
-*.bak[0-9]
-.next/
-supabase/
-scripts/
-supabase_setup.sql
+.git
+node_modules
+.next
+.vercel
+.local-data
+_source_files_not_public
+.agent-backup
+.claude
+docs
+coverage
+*.log
+*.tsbuildinfo
+.env*
+.DS_Store
+_video_upload

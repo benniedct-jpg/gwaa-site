@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Ticket } from 'lucide-react';
+import QrCanvas from '@/components/QrCanvas';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -21,7 +22,10 @@ type B = {
   order_id: string; phone: string; email: string;
 };
 
-export default function TicketClient({ b, qrUrl }: { b: B; qrUrl: string }) {
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://gwaa.or.kr';
+
+export default function TicketClient({ b }: { b: B }) {
+  const qrValue = `${SITE}/t/${b.token}`;
   const [staffOpen, setStaffOpen] = useState(false);
   const [code, setCode] = useState('');
   const [result, setResult] = useState<{ ok?: boolean; already?: boolean; msg?: string } | null>(null);
@@ -223,8 +227,7 @@ export default function TicketClient({ b, qrUrl }: { b: B; qrUrl: string }) {
           {paid ? (
             <>
               <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 14 }}>현장에서 스텝에게 이 QR을 보여주세요</div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qrUrl} alt="입장 QR" width={200} height={200} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 8, background: '#fff' }} />
+              <QrCanvas value={qrValue} size={200} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 8, background: '#fff' }} />
             </>
           ) : (
             <div>

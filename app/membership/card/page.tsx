@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import QrCanvas from '@/components/QrCanvas';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -16,7 +17,7 @@ export default function MembershipCardPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
-  const [qrTs, setQrTs] = useState(() => Date.now());
+  const [qrUrl, setQrUrl] = useState('');
   const [count, setCount] = useState(REFRESH_SEC);
 
   useEffect(() => {
@@ -29,18 +30,25 @@ export default function MembershipCardPage() {
       .finally(() => setLoading(false));
   }, [router]);
 
-  const refreshQr = useCallback(() => { setQrTs(Date.now()); setCount(REFRESH_SEC); }, []);
+  const refreshQr = useCallback(() => {
+    fetch('/api/membership/qr')
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (d?.url) setQrUrl(d.url); });
+    setCount(REFRESH_SEC);
+  }, []);
 
+  // 최초 로드 및 주기적 갱신
   useEffect(() => {
     if (!me) return;
+    refreshQr();
     const t = setInterval(() => {
       setCount((c) => {
-        if (c <= 1) { setQrTs(Date.now()); return REFRESH_SEC; }
+        if (c <= 1) { refreshQr(); return REFRESH_SEC; }
         return c - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [me]);
+  }, [me, refreshQr]);
 
   const logout = async () => {
     await fetch('/api/membership/logout', { method: 'POST' });
@@ -76,13 +84,10 @@ export default function MembershipCardPage() {
 
           {/* QR */}
           <div style={{ background: '#fff', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <img
-              key={qrTs}
-              src={`/api/membership/qr?ts=${qrTs}`}
-              alt="회원증 QR"
-              width={220}
-              height={220}
-              style={{ width: 220, height: 220, display: 'block' }}
+            <QrCanvas
+              value={qrUrl}
+              size={220}
+              style={{ display: 'block' }}
             />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
               <span style={{ fontFamily: MONO, fontSize: 12, color: '#9ca3af' }}>{count}초 후 자동 갱신</span>

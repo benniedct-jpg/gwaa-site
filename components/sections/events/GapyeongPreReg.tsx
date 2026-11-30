@@ -445,6 +445,7 @@ export default function GapyeongPreReg() {
           </>
         )}
       </div>
+
     </div>
   );
 }

@@ -2,19 +2,22 @@ import { Resend } from 'resend';
 import type { Booking } from '@/lib/bookingsDb';
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://gwaa-site.vercel.app').replace(/\/$/, '');
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://gwaa.or.kr').replace(/\/$/, '');
 }
 
 // 입장권 이메일 HTML
+// 사용자 입력을 메일 HTML에 넣기 전 이스케이프 — 이름·브랜드명 등에 태그/링크를 넣어
+// 협회 주소로 변조된 메일이 나가는 것을 막는다. (제목은 평문이라 이스케이프하지 않음)
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
 export function ticketEmailHtml(b: Booking, token: string) {
   const base = siteUrl();
   const ticketUrl = `${base}/t/${token}`;
-  const qrUrl = `${base}/api/tickets/qr?token=${token}`;
   const siteTxt = String(b.site ?? '').includes('-') ? String(b.site).split('-')[1] : String(b.site ?? '');
-  const place = b.booking_type === 'day' ? '축제 관람권 (사이트 없음)' : `${b.zone ?? ''} 구역 · ${siteTxt} 사이트`;
-  const typeName = b.booking_type === 'day' ? '당일권' : (b.booking_label ? String(b.booking_label) : '2박 3일');
+  const place = b.booking_type === 'day' ? '축제 관람권 (사이트 없음)' : `${esc(b.zone)} 구역 · ${esc(siteTxt)} 사이트`;
+  const typeName = b.booking_type === 'day' ? '당일권' : (b.booking_label ? esc(b.booking_label) : '2박 3일');
   // Gmail 웹훅(Apps Script)이 4바이트 이모지를 깨뜨려서 제거
-  const stripEmoji = (s: string) => s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const stripEmoji = (s: string) => esc(s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim());
   const classes = Array.isArray(b.tshirt_sizes) && b.tshirt_sizes.length ? (b.tshirt_sizes as string[]).map(stripEmoji).filter(Boolean).join('<br/>') : '';
   const row = (l: string, v: string) => `<tr><td style="padding:9px 0;color:#6b7280;font-size:13px">${l}</td><td style="padding:9px 0;text-align:right;font-weight:700;color:#111;font-size:14px">${v}</td></tr>`;
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f4f6f5;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
@@ -25,18 +28,17 @@ export function ticketEmailHtml(b: Booking, token: string) {
       <div style="color:rgba(255,255,255,.75);font-size:13px;margin-top:6px">2026. 9. 4(금) — 9. 6(일) · 강원도 고성 세계잼버리 수련장</div>
     </div>
     <div style="background:#fff;padding:28px 24px;text-align:center">
-      <div style="font-size:13px;color:#6b7280;margin-bottom:14px">현장에서 아래 QR 코드를 스텝에게 보여주세요</div>
-      <img src="${qrUrl}" alt="입장 QR" width="200" height="200" style="border:1px solid #e5e7eb;border-radius:12px;padding:8px;background:#fff" />
-      <table style="width:100%;margin-top:22px;border-top:1px solid #e5e7eb">
-        ${row('예약자', String(b.name ?? '-'))}
+      <table style="width:100%;margin-top:0;border-top:1px solid #e5e7eb">
+        ${row('예약자', esc(b.name ?? '-'))}
         ${row('티켓 종류', typeName)}
-        ${row('일정', `${b.date_label ?? ''}`)}
+        ${row('일정', `${esc(b.date_label)}`)}
         ${row('위치', place)}
         ${row('인원', b.headcount != null ? `${b.headcount}인` : '-')}
-        ${row('반려견', `${b.pet_name ?? '-'}${b.pet_breed ? ` (${b.pet_breed})` : ''}`)}
+        ${row('반려견', `${esc(b.pet_name ?? '-')}${b.pet_breed ? ` (${esc(b.pet_breed)})` : ''}`)}
         ${classes ? row('웰니스 클래스', classes) : ''}
       </table>
-      <a href="${ticketUrl}" style="display:inline-block;margin-top:22px;background:#12A79D;color:#fff;text-decoration:none;padding:13px 28px;border-radius:9999px;font-weight:700;font-size:14px">입장권 열기</a>
+      <a href="${ticketUrl}" style="display:inline-block;margin-top:22px;background:#12A79D;color:#fff;text-decoration:none;padding:14px 32px;border-radius:9999px;font-weight:800;font-size:15px;letter-spacing:0.01em">내 티켓 보기 →</a>
+      <div style="font-size:12px;color:#9ca3af;margin-top:10px">현장에서 스텝에게 티켓 화면을 보여주세요</div>
     </div>
     <div style="background:#fff;border-radius:0 0 16px 16px;padding:18px 24px;border-top:1px solid #f0f0f0;text-align:center">
       <div style="font-size:12px;color:#9ca3af;line-height:1.7">강원도반려동물협회 · 033-813-0333 · ganimal1@naver.com<br/>본 메일은 발신 전용입니다.</div>
@@ -50,10 +52,10 @@ export function reminderEmailHtml(b: Booking, deadline: string, isTest = false, 
   const token = String(b.ticket_token ?? '');
   const ticketUrl = token ? `${base}/t/${token}` : base;
   const siteTxt = String(b.site ?? '').includes('-') ? String(b.site).split('-')[1] : String(b.site ?? '');
-  const place = b.booking_type === 'day' ? '축제 관람권 (사이트 없음)' : `${b.zone ?? ''} 구역 · ${siteTxt} 사이트`;
+  const place = b.booking_type === 'day' ? '축제 관람권 (사이트 없음)' : `${esc(b.zone)} 구역 · ${esc(siteTxt)} 사이트`;
   const amount = typeof b.amount === 'number' ? b.amount : Number(b.amount ?? 0);
   // Gmail 웹훅(Apps Script)이 4바이트 이모지를 깨뜨려서(한글은 OK) 이모지(astral) 제거
-  const noEmoji = (s: string) => s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const noEmoji = (s: string) => esc(s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim());
   const name = noEmoji(String(b.name ?? '-'));
   const classesArr = (Array.isArray(b.tshirt_sizes) ? (b.tshirt_sizes as string[]) : []).map(noEmoji).filter(Boolean);
   const classes = classesArr.length ? classesArr.join('<br/>') : '';
@@ -81,7 +83,7 @@ export function reminderEmailHtml(b: Booking, deadline: string, isTest = false, 
       </div>
       <table style="width:100%;margin-top:18px;border-top:1px solid #e5e7eb">
         ${row('예약자', name)}
-        ${row('일정', String(b.date_label ?? ''))}
+        ${row('일정', esc(b.date_label))}
         ${row('위치', place)}
         ${row('인원', b.headcount != null ? `${b.headcount}인` : '-')}
         ${classes ? row('웰니스 클래스', classes) : ''}
@@ -118,7 +120,7 @@ export async function sendMailRaw(to: string, subject: string, html: string): Pr
     try {
       const res = await fetch(webhook, {
         method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ to, subject, html, secret: process.env.MAIL_WEBHOOK_SECRET || 'petscout-mail-2026' }),
+        body: JSON.stringify({ to, subject, html, ...(process.env.MAIL_WEBHOOK_SECRET ? { secret: process.env.MAIL_WEBHOOK_SECRET } : {}) }),
         redirect: 'follow',
       });
       const text = await res.text().catch(() => '');
@@ -160,9 +162,9 @@ export function recoveryEmailHtml(b: Booking) {
   const base = siteUrl();
   const token = String(b.ticket_token ?? '');
   const link = token ? `${base}/t/${token}` : base;
-  const strip = (s: string) => s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const strip = (s: string) => esc(s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim());
   const name = strip(String(b.name ?? '')) || '고객';
-  const schedule = [String(b.booking_label ?? ''), String(b.date_label ?? '')].filter(Boolean).join(' · ');
+  const schedule = [esc(b.booking_label), esc(b.date_label)].filter(Boolean).join(' · ');
   const amount = (typeof b.amount === 'number' ? b.amount : Number(b.amount ?? 0)).toLocaleString();
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f4f6f5;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
   <div style="max-width:480px;margin:0 auto;padding:24px">
@@ -209,7 +211,7 @@ export async function sendRecoveryEmail(b: Booking, overrideTo?: string, isTest 
 export function rebookEmailHtml(b: Booking) {
   const base = siteUrl();
   const link = `${base}/events/3`;
-  const name = String(b.name ?? '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').trim() || '고객';
+  const name = esc(String(b.name ?? '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').trim()) || '고객';
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f4f6f5;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
   <div style="max-width:480px;margin:0 auto;padding:24px">
     <div style="background:#0D7E76;border-radius:16px 16px 0 0;padding:26px 24px;text-align:center">
@@ -250,7 +252,7 @@ export type SellerLite = {
 };
 
 export function sellerSelectEmailHtml(s: SellerLite, isTest = false) {
-  const strip = (v: string) => v.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const strip = (v: string) => esc(v.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim());
   const brand = strip(String(s.brand_name ?? '')) || '셀러';
   const rep = strip(String(s.rep_name ?? ''));
   const isFee = s.join_type === 'fee';
@@ -303,7 +305,7 @@ export async function sendSellerSelectEmail(s: SellerLite, overrideTo?: string, 
 
 // ── 프리마켓 셀러 신청 접수 확인 메일 (신청 즉시) ──
 export function sellerApplyEmailHtml(s: SellerLite) {
-  const strip = (v: string) => v.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const strip = (v: string) => esc(v.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}️]/gu, '').replace(/[ \t]{2,}/g, ' ').trim());
   const brand = strip(String(s.brand_name ?? '')) || '셀러';
   const isFee = s.join_type === 'fee';
   return `
@@ -344,7 +346,7 @@ export async function sendTicketEmail(b: Booking, token: string): Promise<{ sent
     try {
       const res = await fetch(webhook, {
         method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ to, subject, html, secret: process.env.MAIL_WEBHOOK_SECRET || 'petscout-mail-2026' }),
+        body: JSON.stringify({ to, subject, html, ...(process.env.MAIL_WEBHOOK_SECRET ? { secret: process.env.MAIL_WEBHOOK_SECRET } : {}) }),
         redirect: 'follow',
       });
       const text = await res.text().catch(() => '');

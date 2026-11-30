@@ -1,5 +1,4 @@
 import { getByToken } from '@/lib/bookingsDb';
-import { siteUrl } from '@/lib/email';
 import TicketClient from './TicketClient';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +21,6 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  const qrUrl = `${siteUrl()}/api/tickets/qr?token=${token}`;
   const b = {
     token,
     status: String(booking.status ?? 'pending'),
@@ -43,5 +41,5 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
     email: String(booking.email ?? ''),
   };
 
-  return <TicketClient b={b} qrUrl={qrUrl} />;
+  return <TicketClient b={b} />;
 }
