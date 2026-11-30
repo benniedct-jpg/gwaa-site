@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import LazyVideo from '@/components/LazyVideo';
 
 const RECAP_PHOTOS = Array.from({ length: 11 }, (_, i) => `/images/events/wonju-2026/recap/photo-${String(i + 1).padStart(2, '0')}.webp`);
 const RECAP_CLIP_COUNT = 14;
-const RECAP_VIDEO_BASE = 'https://hanvzguytjjmrwbhfoei.supabase.co/storage/v1/object/public/gwaa-videos/events/wonju-2026/recap';
+// R2 이전 후: .env.local 에 NEXT_PUBLIC_MEDIA_BASE=https://r2.gwaa.or.kr 설정
+// 미설정 시 Supabase Storage URL로 폴백 (이전 완료까지 임시)
+const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE || 'https://hanvzguytjjmrwbhfoei.supabase.co/storage/v1/object/public/gwaa-videos';
+const RECAP_VIDEO_BASE = `${MEDIA_BASE}/events/wonju-2026/recap`;
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const TEAL = '#12A79D';
 
@@ -136,10 +140,9 @@ export default function WellnessContent() {
                 aria-label={`웰니스클럽 현장 영상 ${i + 1} 크게 보기`}
                 style={{ padding: 0, border: 'none', background: '#0a0a0a', cursor: 'pointer', height: (isMobile ? [200, 250, 225] : [280, 350, 315])[i % 3], aspectRatio: '9/16', flex: '0 0 auto', borderRadius: [18, 12, 24][i % 3], overflow: 'hidden', position: 'relative', lineHeight: 0, transform: `translateY(${[0, 14, -12][i % 3]}px)`, boxShadow: '0 12px 28px rgba(17,24,39,0.22)' }}
               >
-                <video
+                <LazyVideo
                   src={vsrc}
                   poster={`/images/events/wonju-2026/recap/clip-${n}-poster.webp`}
-                  autoPlay muted loop playsInline preload="metadata"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
                 <span style={{ position: 'absolute', right: 8, bottom: 8, width: 26, height: 26, borderRadius: '50%', background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden>
