@@ -178,7 +178,7 @@ export default function SupportPage() {
         <div style={{ fontSize: 44, marginBottom: 12 }}>🐾</div>
         <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111', marginBottom: 10 }}>후원 결제를 준비하고 있어요</h1>
         <p style={{ fontSize: 15, color: '#4b5563', lineHeight: 1.7 }}>
-          후원 결제는 지금 준비하고 있어요. 열리면 바로 안내드릴게요.<br /><br />
+          결제 창구가 열리면 바로 안내드릴게요.<br /><br />
           메이트쉽 멤버십 가입은 지금 바로 할 수 있어요. 행사 참가 신청은 <Link href="/events" style={{ color: GREEN, fontWeight: 700 }}>행사 페이지</Link>에서 해 주세요.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 28 }}>
