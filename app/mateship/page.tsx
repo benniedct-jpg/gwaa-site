@@ -44,10 +44,10 @@ export default async function MateshipPage() {
               boxShadow: '0 4px 20px rgba(18,167,157,0.35)',
             }}
           >
-            지금 가입하기 →
+            멤버십 가입하기 →
           </Link>
           <Link
-            href="/mateship#calculator"
+            href="/mateship#benefits"
             style={{
               display: 'inline-flex', alignItems: 'center',
               padding: '13px 28px', borderRadius: 9999,
@@ -58,7 +58,7 @@ export default async function MateshipPage() {
               textDecoration: 'none',
             }}
           >
-            내 절약액 계산하기
+            혜택 보기
           </Link>
         </div>
       </PageHero>
