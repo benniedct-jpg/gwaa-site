@@ -10,7 +10,6 @@ import Badge from '@/components/ui/Badge';
 import Eyebrow from '@/components/ui/Eyebrow';
 import CountUp from '@/components/shared/CountUp';
 import { staggerContainer, fadeUp } from '@/lib/animations';
-import { PhotoGallery } from '@/components/ui/gallery';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { effectiveStatus, pickFlagship, ddayFrom } from '@/lib/eventStatus';
 import { buildPastItems } from '@/lib/pastEvents';
@@ -232,14 +231,6 @@ export default function EventsContent({
           })}
         </div>
       </motion.section>
-
-      {/* Photo Gallery */}
-      <div style={{ background: '#fff', padding: isMobile ? '32px 20px 12px' : '48px 60px 16px' }}>
-        <p style={{ fontFamily: MONO, fontSize: 11, color: '#12A79D', letterSpacing: '0.08em', fontWeight: 700, margin: '0 0 6px' }}>OUR MOMENTS</p>
-        <h2 style={{ fontFamily: BEBAS, fontSize: isMobile ? 24 : 32, color: '#111', letterSpacing: '0.02em', margin: 0 }}>우리가 함께 만든 장면들</h2>
-        <p style={{ fontSize: 13, color: '#9ca3af', margin: '6px 0 0' }}>드래그해서 구경하세요.</p>
-      </div>
-      <PhotoGallery animationDelay={0.3} />
 
       {/* ── Upcoming Events ────────────────────────────────────────────────── */}
       <section id="upcoming" style={{ padding: `${py} ${px}`, borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
