@@ -13,7 +13,7 @@ export const DEFAULTS: Record<string, object[]> = {
       link: '/events', linkText: '행사 보기 →' },
     { order: 3, imageData: '/images/events/gapyeong-2025/01.webp', tag: 'MATESHIP', tagColor: 'amber', icon: '🤝',
       title: '메이트쉽 멤버십',
-      desc: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여까지. 숙박·카페·캠핑·사료까지 회원가로 누려요.',
+      desc: '세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료를 회원가로 이용하고 협회 행사에도 먼저 참여해요.',
       link: '/mateship', linkText: '혜택 보기 →' },
   ],
   [STORES.EVENT]: [
@@ -235,7 +235,7 @@ export const DEFAULTS: Record<string, object[]> = {
 
     { order: 20, region: '양양', type: '캠핑', typeLabel: '해변 캠핑', name: '죽도해변 야영장', icon: '⛺',
       address: '양양군 현남면 죽도해변길 80',
-      feature: '메이트쉽 회원 30% 할인 · 해변 바로 앞',
+      feature: '반려견 동반 · 해변 바로 앞',
       desc: '동해 해변에서 바로 캠핑할 수 있는 반려견 동반 야영장. 죽도해변 모래사장을 배경으로 반려견과 함께 캠핑.',
       petInfo: '🐾 전 견종 · 목줄 상시 착용 · 배변 처리 필수',
       isPartner: true, imageData: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&q=80',
@@ -375,12 +375,12 @@ export const DEFAULTS: Record<string, object[]> = {
     // ── 인제 ──────────────────────────────────────────────
     { order: 35, region: '인제', type: '체험', typeLabel: '래프팅', name: '내린천 반려견 래프팅', icon: '🌊',
       address: '인제군 기린면 내린천로 2011',
-      feature: '메이트쉽 회원 할인 · 강원도 청정 래프팅',
+      feature: '반려견 동반 · 강원도 청정 래프팅',
       desc: '강원도 대표 래프팅 성지 내린천에서 반려견과 함께 래프팅 체험. 반려견 안전 조끼 대여 제공. 4월~10월 운영.',
       petInfo: '🐾 중형견 이하 · 반려견 안전 조끼 착용 필수',
       isPartner: true, imageData: 'https://images.unsplash.com/photo-1525973132219-88a8f0ec4fc7?w=600&q=80',
       mapUrl: 'https://map.naver.com/v5/search/내린천래프팅+인제',
-      hours: '09:00–17:00 (4월~10월 운영)', price: '1인 35,000원~ (메이트쉽 회원 할인)' },
+      hours: '09:00–17:00 (4월~10월 운영)', price: '1인 35,000원~' },
 
     { order: 36, region: '인제', type: '캠핑', typeLabel: '캠핑', name: '설하관광농원 캠핑장', icon: '⛺',
       address: '인제군 북면 설악로 3208',

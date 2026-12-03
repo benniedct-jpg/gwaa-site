@@ -139,7 +139,7 @@ export default function TravelTypeQuiz({ sharedCode }: { sharedCode?: string }) 
             )}
 
             <p className="play-note">
-              GWAA 메이트쉽 회원은 제휴 숙소·카페와 행사 참가비 혜택을 받을 수 있어요.{' '}
+              GWAA 메이트쉽 회원은 제휴 호텔·리조트를 회원가로 이용하고 협회 행사에 먼저 참여할 수 있어요.{' '}
               <Link href="/mateship" style={{ color: GREEN, fontWeight: 700 }}>혜택 보기</Link>
             </p>
           </motion.div>

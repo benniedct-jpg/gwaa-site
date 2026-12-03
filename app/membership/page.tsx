@@ -63,7 +63,7 @@ export default function MembershipLoginPage() {
       <div style={{ width: '100%', maxWidth: 380, background: '#fff', borderRadius: 24, padding: '36px 30px', boxShadow: '0 20px 50px rgba(0,0,0,0.08)' }}>
         <p style={{ fontSize: 12, color: '#12A79D', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 6px' }}>GWAA 메이트십</p>
         <h1 style={{ fontFamily: BEBAS, fontSize: 30, color: '#111', letterSpacing: '0.02em', margin: '0 0 8px' }}>회원가입</h1>
-        <p style={{ fontSize: 13, color: '#6b7280', lineHeight: 1.6, margin: '0 0 16px' }}>제휴처 할인·행사 할인·디지털 회원증까지, GWAA 멤버십 혜택을 누리세요.</p>
+        <p style={{ fontSize: 13, color: '#6b7280', lineHeight: 1.6, margin: '0 0 16px' }}>호텔·리조트·사료 회원가와 행사 우선 참여, 디지털 회원증까지 한 번에 받아요.</p>
 
         {/* 신규 가입 (연회비 결제) — 메인 CTA */}
         <a href="/membership/join" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '15px', borderRadius: 12, background: '#12A79D', color: '#fff', fontWeight: 800, fontSize: 15, textDecoration: 'none', boxSizing: 'border-box' }}>

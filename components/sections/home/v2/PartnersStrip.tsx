@@ -1,47 +1,52 @@
 import Link from 'next/link';
-import { Store, Handshake } from 'lucide-react';
+import { BedDouble, Bone, Handshake, Mountain } from 'lucide-react';
 import { Section, SectionHeader } from '@/components/ui/Section';
 import ActionLink from '@/components/ui/ActionLink';
 import type { MateshipPartner } from '@/types';
 
-const MAX = 12;
+// 수현 확인(2026-12-03): 실제 제휴처는 아래 네 곳. DB(mateship_partners)에 남은 나머지 항목은 홈에 노출하지 않는다.
+// 상세 페이지 링크는 DB 이름과 맞춰 찾고, 없으면 메이트쉽 제휴처 목록으로 보낸다.
+const CONFIRMED = [
+  { match: '세인트존스', name: '세인트존스 호텔', meta: '강릉 · 호텔', icon: BedDouble },
+  { match: '인터불고', name: '인터불고 호텔', meta: '원주 · 호텔', icon: BedDouble },
+  { match: '휘닉스', name: '휘닉스파크', meta: '평창 · 리조트', icon: Mountain },
+  { match: '나투어리베', name: '나투어리베', meta: '사료 · 인섹트도그·요세라·레오나르도 등', icon: Bone },
+];
 
-// ⑤ 함께하는 곳 — 제휴처(회원사) 목록 + 업체·기업 참여 버튼.
+// ⑤ 함께하는 곳 — 확인된 제휴처 + 업체·기업 참여 버튼.
 export default function PartnersStrip({ partners }: { partners: MateshipPartner[] }) {
-  const list = [...partners].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, MAX);
+  const list = CONFIRMED.map((c) => {
+    const hit = partners.find((p) => p.name?.replace(/\s/g, '').includes(c.match));
+    return { ...c, href: hit?.id ? `/mateship/${hit.id}` : '/mateship#partners' };
+  });
 
   return (
     <Section id="partners">
       <SectionHeader
         eyebrow="함께하는 곳"
         title="회원 혜택을 주는 제휴처"
-        desc="강원의 숙박·식당부터 사료·펫케어 브랜드까지, 회원증을 보여 주면 혜택을 받을 수 있어요."
+        desc="강원의 호텔·리조트와 반려견 사료 브랜드에서 회원증을 보여 주면 혜택을 받을 수 있어요."
         action={<ActionLink href="/mateship#partners" variant="text">제휴처 전체 보기 →</ActionLink>}
       />
 
-      {list.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {list.map((p, i) => {
-            const meta = [p.region && p.region !== '-' ? p.region : '', p.type].filter(Boolean).join(' · ');
-            return (
-              <li key={p.id ?? p.name} className={i >= 6 ? 'hidden sm:block' : undefined}>
-                <Link
-                  href={p.id ? `/mateship/${p.id}` : '/mateship#partners'}
-                  className="flex h-full items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 transition-colors duration-200 hover:border-teal"
-                >
-                  <span className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-surface text-muted sm:flex">
-                    <Store className="size-4" aria-hidden />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="line-clamp-2 text-body leading-snug font-bold break-keep text-ink">{p.name}</span>
-                    {meta && <span className="block truncate text-xs text-muted">{meta}</span>}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {list.map(({ name, meta, href, icon: Icon }) => (
+          <li key={name}>
+            <Link
+              href={href}
+              className="flex h-full items-center gap-4 rounded-lg border border-line bg-white px-5 py-4 transition-colors duration-200 hover:border-teal"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-tint text-teal-deep">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-base font-bold break-keep text-ink">{name}</span>
+                <span className="mt-0.5 block text-sm break-keep text-muted">{meta}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-8 flex flex-col gap-5 rounded-xl bg-orange-tint p-6 md:p-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">

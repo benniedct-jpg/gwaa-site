@@ -425,7 +425,7 @@ export default function EducationContent() {
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 16, maxWidth: 1000, margin: '0 auto' }}>
             {[
               { icon: '🎖️', title: '공식 수료증', desc: '강원도반려동물협회의 공식 수료증을 발급해 드려요.' },
-              { icon: '🏨', title: '제휴 업체 할인', desc: '반려동물 호텔·용품점에서 회원 할인을 받을 수 있어요.' },
+              { icon: '🏨', title: '제휴처 회원가', desc: '제휴 호텔·리조트와 나투어리베 사료를 회원가로 이용할 수 있어요.' },
               { icon: '📣', title: '협회 활동 우선권', desc: '세미나·특강·시범 행사 등 협회 활동에 먼저 초대돼요.' },
             ].map((b, i) => (
               <motion.div key={i} variants={fadeUp} custom={i * 0.07} whileHover={!isMobile ? { borderColor: '#12A79D' } : undefined} style={{ border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '18px 16px' : 24 }}>

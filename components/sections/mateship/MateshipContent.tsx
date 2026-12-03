@@ -16,22 +16,22 @@ const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
 
 const BENEFITS = [
-  { num: '01', icon: '🏨', title: '숙박 할인', desc: '강원 곳곳 파트너 호텔·리조트·펜션을 회원가로. 우리 애랑 떠나는 하룻밤이 한결 가벼워져요.', color: 'blue' },
-  { num: '02', icon: '☕', title: '카페 & 맛집', desc: '반려동물 동반 카페·맛집에서 20~30% 할인. 눈치 안 보고, 우리 애랑 같이 앉아요.', color: 'amber' },
-  { num: '03', icon: '⛺', title: '캠핑 할인', desc: '반려견 동반 캠핑장 30% 이상 할인. 자연 속에서 보내는 하루, 부담은 덜어드릴게요.', color: 'green' },
+  // 수현 확인(2026-12-03): 제휴는 세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료뿐. 할인율 표기 금지.
+  { num: '01', icon: '🏨', title: '호텔 회원가', desc: '강릉 세인트존스 호텔, 원주 인터불고 호텔을 회원가로 이용해요.', color: 'blue' },
+  { num: '02', icon: '⛰️', title: '휘닉스파크 회원가', desc: '평창 휘닉스파크를 회원가로 이용해요.', color: 'amber' },
+  { num: '03', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
   { num: '04', icon: '🎪', title: '행사 우선 참여', desc: 'GWAA 행사는 식구가 먼저예요. 금방 마감되는 인기 행사, 자리부터 맡아드릴게요.', color: 'green' },
   { num: '05', icon: '🎓', title: '교육 프로그램 할인', desc: '어질리티·오비디언스·행동지도사 교육을 회원 할인가로. 우리 애랑 한 뼘 더 가까워져요.', color: 'blue' },
   { num: '06', icon: '🤝', title: '반려인 네트워크', desc: '강원 반려인끼리 모여 정보도, 하루도 나눠요. 혼자보다 같이가 든든하니까요.', color: 'amber' },
-  { num: '07', icon: '🥩', title: '사료·간식 할인', desc: '파트너 펫푸드 브랜드를 회원 전용가로. 매달 나가는 사료값, 꾸준히 아껴져요.', color: 'green' },
 ];
 
 const FAQS = [
   { q: '가입은 어떻게 하나요?', a: '카카오채널이나 아래 신청 폼에 남겨주시면, 담당자가 하루 안에 연락드려요.' },
   { q: '가입비가 있나요?', a: '월 1만원 꼴(연 12만원 일시결제)이에요. 온라인 가입 페이지에서 카드로 바로 결제하고 디지털 회원증을 즉시 받으실 수 있어요.' },
-  { q: '어디서 혜택을 받을 수 있어요?', a: '춘천·원주·강릉·속초·양양·고성·평창 등 강원 곳곳, 18곳이 넘는 제휴 브랜드에서 받으실 수 있어요.' },
+  { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요.' },
   { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
   { q: '혜택은 언제부터 쓸 수 있나요?', a: '가입이 확인되면 폰에서 바로 쓰는 디지털 회원증(QR)을 발급해 드려요. 실물 카드 없이, 제휴처에서 QR만 보여주면 끝이에요.' },
-  { q: '사료·간식 할인은 어떻게 받아요?', a: '로그인 후 디지털 회원증 화면에서 회원 전용 할인가로 구매하실 수 있어요. 비회원에게 새어나가지 않도록 회원만 접근하는 방식이라, 혜택은 오롯이 식구들 몫이에요.' },
+  { q: '사료 회원가는 어떻게 받아요?', a: '로그인 후 디지털 회원증 화면에서 회원 전용 할인가로 구매하실 수 있어요. 비회원에게 새어나가지 않도록 회원만 접근하는 방식이라, 혜택은 오롯이 식구들 몫이에요.' },
 ];
 
 const CALC_ITEMS = [
@@ -47,7 +47,7 @@ const CALC_ITEMS = [
 const STATS = [
   { value: 40000, suffix: '+', label: '함께한 반려인' },
   { value: 5,     suffix: '년+', label: '쉬지 않은 해' },
-  { value: 18,    suffix: '개+', label: '손잡은 강원 브랜드' },
+  { value: 4,     suffix: '곳', label: '회원가 제휴처' },
 ];
 
 function SocialProof() {
@@ -89,6 +89,7 @@ function SocialProof() {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 금액 근거 확인 전까지 노출 중단, 코드는 보관
 function SavingsCalculator() {
   const [quantities, setQuantities] = useState(CALC_ITEMS.map(() => 2));
   const total = CALC_ITEMS.reduce((sum, item, i) => sum + item.saving * quantities[i], 0);
@@ -319,8 +320,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
         </motion.div>
       </section>
 
-      {/* 3. Calculator — 혜택 이해 후 내 절약액 확인 */}
-      <SavingsCalculator />
+      {/* 3. 절약액 계산기 — 금액 근거가 확인되지 않아 노출 중단(2026-12-03). 근거 확보 시 CALC_ITEMS를 고쳐 다시 켠다. */}
 
       {/* 4. Partners */}
       <section id="partners" style={{ padding: `${py} ${px}`, borderBottom: '1px solid #e5e7eb', background: '#fff' }}>

@@ -44,7 +44,7 @@ export default function TipsClient() {
       {/* 멤버십 유도 */}
       <div style={{ marginTop: 40, background: 'linear-gradient(135deg,#12A79D,#0D7E76)', borderRadius: 18, padding: isMobile ? '24px 20px' : '32px', color: '#fff', textAlign: 'center' }}>
         <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 800, marginBottom: 8, wordBreak: 'keep-all' }}>반려생활, 혜택까지 챙기고 싶다면?</div>
-        <p style={{ fontSize: isMobile ? 13.5 : 15, color: 'rgba(255,255,255,0.9)', lineHeight: 1.7, marginBottom: 18, wordBreak: 'keep-all' }}>GWAA 멤버십으로 전국 반려 제휴처 할인·행사 할인·디지털 회원증까지. 월 1만원 꼴이에요.</p>
+        <p style={{ fontSize: isMobile ? 13.5 : 15, color: 'rgba(255,255,255,0.9)', lineHeight: 1.7, marginBottom: 18, wordBreak: 'keep-all' }}>GWAA 멤버십으로 제휴 호텔·리조트·사료 회원가와 행사 우선 참여까지. 연회비 120,000원이에요.</p>
         <Link href="/membership/join" style={{ display: 'inline-block', background: '#fff', color: '#0D7E76', fontWeight: 800, fontSize: 14.5, padding: '13px 28px', borderRadius: 9999, textDecoration: 'none' }}>멤버십 가입하기 →</Link>
       </div>
     </section>

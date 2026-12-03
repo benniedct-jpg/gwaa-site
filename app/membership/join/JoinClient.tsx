@@ -14,8 +14,8 @@ const CARD_ENABLED = !!(PORTONE_STORE_ID && PORTONE_CHANNEL_KEY);
 type PortOneSDK = { requestPayment: (o: Record<string, unknown>) => Promise<{ code?: string | null; message?: string; paymentId?: string }> };
 
 const BENEFITS = [
-  { icon: '🏷️', t: '전국 반려 제휴처 할인', d: '병원·미용·호텔·카페·용품 등 제휴처에서 회원 전용 할인' },
-  { icon: '🎪', t: '협회 행사 할인·우선 예약', d: '올림펫 등 협회 주최 행사 참가비 할인과 우선 예약 혜택' },
+  { icon: '🏷️', t: '제휴처 회원가', d: '세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료를 회원가로' },
+  { icon: '🎪', t: '협회 행사 우선 참여', d: '올림펫 등 협회 주최 행사 신청이 열리면 회원에게 먼저 안내' },
   { icon: '📱', t: '디지털 회원증', d: '휴대폰 QR 회원증으로 제휴처에서 바로 회원 확인' },
   { icon: '🐾', t: '반려문화 기여', d: '회비는 반려문화 확산·유기동물 지원 등 협회 활동에 쓰여요' },
 ];

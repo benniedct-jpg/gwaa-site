@@ -118,7 +118,7 @@ export const TYPES: Record<string, TravelType> = {
     course: '바다 전망 카페 투어 + 가벼운 해변 산책',
     tips: ['반려견 동반 가능 여부는 방문 전에 꼭 확인하세요', '오래 앉아 있을 땐 방석이 있으면 편해요'],
     match: 'ASP',
-    cta: { label: '제휴 카페·숙소 혜택 보기', href: '/mateship#benefits' },
+    cta: { label: '제휴 숙소 혜택 보기', href: '/mateship#benefits' },
   },
   CSQ: {
     code: 'CSQ', emoji: '🌅', name: '노을 감상가',

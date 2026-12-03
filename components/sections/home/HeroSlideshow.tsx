@@ -40,7 +40,7 @@ const SLIDES = [
     dotClass: 'amber',
     title: '강원 곳곳을',
     titleAccent: '회원가로',
-    sub: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여권까지. 메이트쉽 회원이 되면 강원도가 달라집니다.',
+    sub: '호텔·리조트·사료 회원가와 행사 우선 참여까지. 메이트쉽 회원이 되면 강원도가 달라집니다.',
     bg1: 'linear-gradient(160deg, #C9560F 0%, #EF7726 55%, #FF9A5C 100%)',
     bgImg: '/images/events/gangwon-fest-2023/11.webp',
     actions: [

@@ -6,13 +6,13 @@ import ActionLink from '@/components/ui/ActionLink';
 const BENEFITS = [
   {
     icon: BedDouble,
-    title: '숙박·카페·캠핑 회원가',
-    desc: '세인트존스 호텔을 비롯한 강원 제휴처를 회원가로 이용해요.',
+    title: '호텔·리조트 회원가',
+    desc: '세인트존스·인터불고 호텔과 휘닉스파크를 회원가로 이용해요.',
   },
   {
     icon: Bone,
-    title: '사료·용품 할인',
-    desc: '나투어리베 사료 등 제휴 브랜드를 할인된 가격에 만나요.',
+    title: '사료 할인',
+    desc: '나투어리베의 인섹트도그·요세라·레오나르도 사료를 할인된 가격에 만나요.',
   },
   {
     icon: CalendarCheck,
@@ -27,7 +27,7 @@ export default function MembershipBlock() {
       <SectionHeader
         eyebrow="메이트쉽 멤버십"
         title="한 번 가입하면 1년 내내 회원가로"
-        desc="강원 곳곳의 제휴처와 협회 프로그램을 회원 혜택으로 이용할 수 있어요."
+        desc="강원 제휴 호텔·리조트와 사료 브랜드, 협회 행사를 회원 혜택으로 이용할 수 있어요."
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-6">
         <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
