@@ -67,7 +67,7 @@ export default function MembershipLoginPage() {
 
         {/* 신규 가입 (연회비 결제) — 메인 CTA */}
         <a href="/membership/join" style={{ display: 'block', textAlign: 'center', width: '100%', padding: '15px', borderRadius: 12, background: '#12A79D', color: '#fff', fontWeight: 800, fontSize: 15, textDecoration: 'none', boxSizing: 'border-box' }}>
-          멤버십 가입하기 (월 1만원) →
+          멤버십 가입하기 · 연회비 120,000원 →
         </a>
         <p style={{ fontSize: 11.5, color: '#9ca3af', textAlign: 'center', lineHeight: 1.6, margin: '8px 0 18px' }}>연 12만원 일시결제 · 결제 즉시 디지털 회원증 발급</p>
         <div style={{ height: 1, background: '#eef0f2', margin: '0 0 16px' }} />

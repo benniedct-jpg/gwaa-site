@@ -345,7 +345,7 @@ export default function AboutContent() {
         >
           {[
             { val: 40000, suf: '+', label: '누적 참가자' },
-            { val: 90,    suf: '회+', label: '진행 행사' },
+            { val: 4,     suf: '곳', label: '회원가 제휴처' },
             { val: 5,     suf: '년+', label: '운영 연혁' },
           ].map((s, i) => (
             <motion.div

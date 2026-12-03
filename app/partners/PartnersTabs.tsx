@@ -19,8 +19,8 @@ const CONTENT: Record<Tab, {
   member: {
     label: '회원사 신청',
     icon: Store,
-    title: '반려동물을 반기는 가게라면, 회원사로 함께해요',
-    lead: '메이트쉽 회원(보호자)에게 할인이나 회원가를 주시면, 협회가 회원들에게 가게를 소개해요.',
+    title: '반려동물을 반기는 가게라면 회원사로 함께해요',
+    lead: '메이트쉽 회원에게 회원가를 제공하면 협회가 가게를 소개해요.',
     who: ['반려동물 동반 숙박·카페·식당·캠핑장', '사료·간식·용품·펫케어 브랜드', '동물병원·미용·교육 등 반려 서비스'],
     get: ['홈과 메이트쉽 페이지 제휴처 목록에 소개', '가게 전용 상세 페이지', '회원증(QR)으로 회원인지 바로 확인'],
     steps: ['아래 신청서를 남겨 주세요', '담당자가 연락드려 혜택 조건을 함께 정해요', '제휴처로 등록되면 회원에게 안내해요'],
@@ -71,10 +71,10 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
         <div className="mx-auto max-w-(--content-max)">
           <p className="mb-2 text-sm font-bold text-teal-deep">함께하기</p>
           <h1 className="font-heading text-section leading-tight font-black tracking-[-0.03em] text-balance text-ink">
-            강원 반려 문화를 함께 만들어요
+            강원의 반려 문화를 같이 만들어요
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-pretty text-ink-soft">
-            지역 가게는 회원사로, 기업은 협찬으로 함께할 수 있어요. 맞는 쪽을 골라 신청서를 남겨 주세요.
+            지역 가게는 회원사로, 기업은 협찬으로 함께할 수 있어요. 맞는 쪽을 골라 신청해 주세요.
           </p>
 
           <div role="tablist" aria-label="함께하는 방법" className="mt-8 inline-flex rounded-full bg-white p-1 shadow-sm">

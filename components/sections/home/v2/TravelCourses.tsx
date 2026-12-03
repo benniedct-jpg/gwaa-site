@@ -16,9 +16,9 @@ export default function TravelCourses() {
     <Section id="travel" tone="surface">
       <SectionHeader
         eyebrow="강원 반려 여행"
-        title="반려동물과 떠나는 강원 코스"
-        desc="동반 조건을 확인한 장소들로 짰어요. 당일치기부터 2박3일까지 골라 보세요."
-        action={<ActionLink href="/travel" variant="text">코스·장소 전체 보기 →</ActionLink>}
+        title="반려동물과 걷는 강원 여행"
+        desc="강릉 1박2일, 속초·양양 당일치기, 동해안 그랜드 투어 2박3일을 만나 보세요."
+        action={<ActionLink href="/travel" variant="text">코스 둘러보기 →</ActionLink>}
       />
       {/* 모바일: 가로로 넘겨 보는 카드(세로 길이 절약), md 이상: 3열 */}
       <p className="mb-3 text-sm text-muted md:hidden">옆으로 넘겨 코스 3개를 볼 수 있어요.</p>

@@ -7,17 +7,17 @@ const BENEFITS = [
   {
     icon: BedDouble,
     title: '호텔·리조트 회원가',
-    desc: '세인트존스·인터불고 호텔과 휘닉스파크를 회원가로 이용해요.',
+    desc: '세인트존스·인터불고 호텔과 휘닉스파크 회원가를 이용해요.',
   },
   {
     icon: Bone,
-    title: '사료 할인',
-    desc: '나투어리베의 인섹트도그·요세라·레오나르도 사료를 할인된 가격에 만나요.',
+    title: '사료 브랜드 회원가',
+    desc: '나투어리베 사료를 회원가로 이용해요.',
   },
   {
     icon: CalendarCheck,
-    title: '협회 행사 먼저',
-    desc: '행사 신청이 열리면 회원에게 먼저 알려 드려요.',
+    title: '행사 먼저 안내',
+    desc: '협회 행사 신청이 열리면 먼저 알려 드려요.',
   },
 ];
 
@@ -26,8 +26,8 @@ export default function MembershipBlock() {
     <Section id="membership">
       <SectionHeader
         eyebrow="메이트쉽 멤버십"
-        title="한 번 가입하면 1년 내내 회원가로"
-        desc="강원 제휴 호텔·리조트와 사료 브랜드, 협회 행사를 회원 혜택으로 이용할 수 있어요."
+        title="강원에서 같이 누리는 회원 혜택"
+        desc="제휴처 회원가와 협회 행사 우선 안내, 휴대폰 QR 회원증을 이용해요."
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-6">
         <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
@@ -51,7 +51,7 @@ export default function MembershipBlock() {
             </p>
             <p className="mt-4 flex items-start gap-2 text-body leading-relaxed text-white/90">
               <QrCode className="mt-0.5 size-5 shrink-0" aria-hidden />
-              가입 후 휴대폰 회원증(QR)을 제휴처에 보여 주면 회원 혜택을 받을 수 있어요.
+              연회비는 120,000원이에요. 휴대폰 QR 회원증을 제휴처에 보여 주세요.
             </p>
           </div>
           <div className="flex flex-col gap-3">

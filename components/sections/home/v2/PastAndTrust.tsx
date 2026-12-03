@@ -28,7 +28,7 @@ export default function PastAndTrust() {
     <Section id="past" tone="surface">
       <SectionHeader
         eyebrow="지난 행사"
-        title="함께 만든 순간들"
+        title="같이 걸어온 강원의 시간"
         action={<ActionLink href="/events#archive" variant="text">지난 행사 전체 보기 →</ActionLink>}
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-6">
@@ -44,7 +44,7 @@ export default function PastAndTrust() {
             ))}
           </ul>
           <p className="text-body leading-relaxed text-pretty text-ink-soft">
-            트레킹·캠핑·축제·교육까지, 반려동물과 보호자가 함께 즐길 수 있는 자리를 직접 기획하고 운영해요.
+            트레킹·캠핑·축제·교육 행사를 직접 기획하고 운영해요.
           </p>
           <ActionLink href="/about" variant="secondary">협회 소개 보기</ActionLink>
         </div>

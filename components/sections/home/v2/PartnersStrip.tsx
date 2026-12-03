@@ -24,8 +24,8 @@ export default function PartnersStrip({ partners }: { partners: MateshipPartner[
     <Section id="partners">
       <SectionHeader
         eyebrow="함께하는 곳"
-        title="회원 혜택을 주는 제휴처"
-        desc="강원의 호텔·리조트와 반려견 사료 브랜드에서 회원증을 보여 주면 혜택을 받을 수 있어요."
+        title="회원가로 만나는 제휴처"
+        desc="강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크에서 휴대폰 QR 회원증을 보여 주세요. 나투어리베 사료도 회원가로 이용해요."
         action={<ActionLink href="/mateship#partners" variant="text">제휴처 전체 보기 →</ActionLink>}
       />
 
@@ -56,13 +56,13 @@ export default function PartnersStrip({ partners }: { partners: MateshipPartner[
           <div>
             <h3 className="font-heading text-card font-extrabold tracking-[-0.02em] text-ink">우리 가게도 회원사로 함께해요</h3>
             <p className="mt-1 text-body leading-relaxed text-pretty text-ink-soft">
-              반려동물을 반기는 가게라면 회원사로, 행사를 함께 만들 기업이라면 협찬으로 함께할 수 있어요.
+              반려동물을 반기는 가게라면 회원사로, 기업이라면 협찬으로 함께할 수 있어요.
             </p>
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-          <ActionLink href="/partners">회원사 신청하기</ActionLink>
-          <ActionLink href="/partners?tab=sponsor" variant="secondary">기업 협찬 문의</ActionLink>
+          <ActionLink href="/partners">회원사 신청</ActionLink>
+          <ActionLink href="/partners?tab=sponsor" variant="secondary">협찬 문의</ActionLink>
         </div>
       </div>
     </Section>

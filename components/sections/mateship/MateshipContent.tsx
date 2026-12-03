@@ -27,7 +27,7 @@ const BENEFITS = [
 
 const FAQS = [
   { q: '가입은 어떻게 하나요?', a: '카카오채널이나 아래 신청 폼에 남겨주시면, 담당자가 하루 안에 연락드려요.' },
-  { q: '가입비가 있나요?', a: '월 1만원 꼴(연 12만원 일시결제)이에요. 온라인 가입 페이지에서 카드로 바로 결제하고 디지털 회원증을 즉시 받으실 수 있어요.' },
+  { q: '가입비가 있나요?', a: '연회비는 120,000원이며 한 번에 결제해요. 가입 후 휴대폰 QR 회원증을 이용할 수 있어요.' },
   { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요.' },
   { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
   { q: '혜택은 언제부터 쓸 수 있나요?', a: '가입이 확인되면 폰에서 바로 쓰는 디지털 회원증(QR)을 발급해 드려요. 실물 카드 없이, 제휴처에서 QR만 보여주면 끝이에요.' },
@@ -279,7 +279,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
               boxShadow: '0 4px 16px rgba(18,167,157,0.35)',
             }}
           >
-멤버십 가입하기 (월 1만원) →
+멤버십 가입하기 · 연회비 120,000원 →
           </Link>
         </div>
       )}
@@ -406,7 +406,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
             <h2 style={{ fontFamily: BEBAS, fontSize: isMobile ? 27 : 'clamp(24px, 3.6vw, 38px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1, marginBottom: 8 }}>
               지금 가입하면, 바로 식구예요
             </h2>
-            <p style={{ fontSize: 14, color: '#374151', marginBottom: 32 }}>월 1만원 꼴, 온라인 결제 한 번이면 디지털 회원증이 즉시 발급돼요. <span style={{ color: '#9ca3af' }}>(연 12만원 일시결제)</span></p>
+            <p style={{ fontSize: 14, color: '#374151', marginBottom: 32 }}>연회비 120,000원을 한 번에 결제해요.</p>
           </motion.div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 20 : 20, marginBottom: 40 }}>
             {['가입 페이지에서 정보 입력', '연회비 카드 결제', '회원 등록·회원번호 발급', '디지털 회원증 즉시 발급'].map((step, i) => (
@@ -430,7 +430,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                 textDecoration: 'none', whiteSpace: 'nowrap',
               }}
             >
-              멤버십 가입하기 (월 1만원) →
+              멤버십 가입하기 →
             </Link>
             <Link
               href="tel:033-813-0333"

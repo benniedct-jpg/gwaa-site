@@ -17,19 +17,19 @@ export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/35 to-black/0 md:bg-linear-to-r md:from-black/65 md:via-black/30 md:to-black/0" />
 
       <div className="mx-auto w-full max-w-(--content-max) px-5 pt-24 pb-12 md:px-10 md:py-24 lg:px-15">
-        <p className="mb-4 text-sm font-bold text-white/90">사단법인 강원도반려동물협회 GWAA</p>
+        <p className="mb-4 text-sm font-bold text-white/90">강원도반려동물협회 GWAA</p>
         <h1 className="font-heading text-hero leading-[1.12] font-black tracking-[-0.035em] text-balance text-white">
-          반려동물과 함께하는
+          반려동물과 나란히
           <br />
-          강원도를 만들어요
+          강원의 길을 걸어요
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-pretty text-white/90 md:text-lg">
-          행사를 열고, 반려동물과 갈 수 있는 곳을 찾고, 회원가로 쓸 수 있는 곳을 늘려 가요. 2021년부터 누적 참가자 4만명+가 함께했어요.
+          반려동물과 걷고 머물 강원의 자리를 만들어요. 2021년부터 누적 참가자 4만명+와 함께했어요.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <ActionLink href="/mateship#join">멤버십 가입하기</ActionLink>
-          <ActionLink href={nextEventHref} variant="light">다음 행사 보기</ActionLink>
-          <ActionLink href="/travel" variant="ghost-light">반려 여행 코스</ActionLink>
+          <ActionLink href="/mateship#join">멤버십 가입</ActionLink>
+          <ActionLink href={nextEventHref} variant="light">행사 보기</ActionLink>
+          <ActionLink href="/travel" variant="ghost-light">여행 코스</ActionLink>
         </div>
       </div>
     </section>

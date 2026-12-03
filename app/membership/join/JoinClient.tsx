@@ -127,7 +127,7 @@ export default function JoinClient() {
 
         <button disabled={busy} onClick={pay}
           style={{ width: '100%', marginTop: 18, padding: '16px', borderRadius: 12, border: 'none', background: busy ? '#d1d5db' : GREEN, color: '#fff', fontSize: 16, fontWeight: 800, cursor: busy ? 'default' : 'pointer', fontFamily: MONO }}>
-          {busy ? '처리 중…' : `💳 가입하기 · 월 1만원 (연 ${FEE.toLocaleString()}원 결제)`}
+          {busy ? '처리 중…' : `💳 가입하기 · 연회비 ${FEE.toLocaleString()}원`}
         </button>
         {msg && <div style={{ fontSize: 12.5, color: msg.includes('처리 중') ? '#6b7280' : '#dc2626', marginTop: 12, lineHeight: 1.6 }}>{msg}</div>}
         <div style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 16, lineHeight: 1.7, borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
