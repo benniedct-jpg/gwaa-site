@@ -26,7 +26,8 @@ const NAV_COLS = [
       { label: '응급 가이드 · 야간 동물병원', href: '/emergency' },
       { label: '여행 유형 테스트', href: '/play' },
       { label: '메이트쉽 멤버십', href: '/mateship' },
-      { label: '회비·후원',     href: '/support' },
+      { label: '멤버십 가입',   href: '/mateship#join' },
+      { label: '후원 안내',     href: '/support' },
     ],
   },
 ];

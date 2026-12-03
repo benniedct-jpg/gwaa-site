@@ -11,7 +11,6 @@ import { effectiveStatus, eventDates } from '@/lib/eventStatus';
 import DailyTip from '@/components/sections/home/DailyTip';
 import Lookbook from '@/components/sections/home/Lookbook';
 import MateshipCTA from '@/components/sections/home/MateshipCTA';
-import SeoTags from '@/components/ui/SeoTags';
 import { fetchStore } from '@/lib/db/serverFetch';
 import { ActivityCard, EventCard, LookbookItem, HeroImage } from '@/types';
 
@@ -58,9 +57,6 @@ export default async function HomePage() {
       <DailyTip />
       <Lookbook initialData={lookbook} />
       <MateshipCTA />
-      <section style={{ padding: '40px 60px', borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
-        <SeoTags page="index" />
-      </section>
     </>
   );
 }

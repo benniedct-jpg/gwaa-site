@@ -47,7 +47,8 @@ export async function proxy(req: NextRequest) {
 
   if (pathname.startsWith('/admin/login')) return NextResponse.next();
 
-  if (pathname.startsWith('/admin')) {
+  // /admin 과 결제 테스트 페이지(/pg-test)는 관리자 로그인 쿠키가 있어야 열림
+  if (pathname.startsWith('/admin') || pathname === '/pg-test' || pathname.startsWith('/pg-test/')) {
     const auth = req.cookies.get(COOKIE)?.value;
     if (!(await verifyAdminEdge(auth))) {
       const loginUrl = req.nextUrl.clone();
@@ -60,6 +61,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // 페이지 경로 전체(대표주소 통합용) + /admin 보호. API·정적파일은 제외(웹훅 등 보호).
+  // 페이지 경로 전체(대표주소 통합용) + /admin·/pg-test 보호. API·정적파일은 제외(웹훅 등 보호).
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)'],
 };

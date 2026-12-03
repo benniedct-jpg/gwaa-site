@@ -9,10 +9,10 @@ export const revalidate = 60;
 
 export const metadata = {
   title: '메이트쉽 | GWAA 강원도반려동물협회',
-  description: '강원도반려동물협회 메이트쉽 멤버십. 숙박·카페·캠핑·사료·간식까지 7가지 혜택으로 연간 40만원 이상 절약하는 스마트한 반려생활.',
+  description: '강원도반려동물협회 메이트쉽 멤버십. 숙박·카페·캠핑·사료·간식까지 7가지 혜택을 회원가로 누리는 반려생활.',
   openGraph: {
     title: '메이트쉽 | GWAA 강원도반려동물협회',
-    description: '강원도반려동물협회 메이트쉽 멤버십. 숙박·카페·캠핑·사료·간식까지 7가지 혜택으로 연간 40만원 이상 절약하는 스마트한 반려생활.',
+    description: '강원도반려동물협회 메이트쉽 멤버십. 숙박·카페·캠핑·사료·간식까지 7가지 혜택을 회원가로 누리는 반려생활.',
     url: 'https://gwaa.or.kr/mateship',
     siteName: 'GWAA 강원도반려동물협회',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
@@ -30,7 +30,7 @@ export default async function MateshipPage() {
         eyebrow="GWAA MATESHIP"
         title="강원 반려생활, 혼자 말고"
         titleAccent="우리랑 같이"
-        desc="4만 반려인이 먼저 식구가 됐어요. 숙박·카페·캠핑·사료까지 회원가로, 1년이면 40만원이 가벼워져요."
+        desc="숙박·카페·캠핑·사료까지 회원가로 누리고, 협회 행사도 먼저 만나보세요."
       >
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <Link

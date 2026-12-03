@@ -13,7 +13,7 @@ export const DEFAULTS: Record<string, object[]> = {
       link: '/events', linkText: '행사 보기 →' },
     { order: 3, imageData: '/images/events/gapyeong-2025/01.webp', tag: 'MATESHIP', tagColor: 'amber', icon: '🤝',
       title: '메이트쉽 멤버십',
-      desc: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여까지. 메이트쉽 회원은 연간 40만원 이상 절약합니다.',
+      desc: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여까지. 숙박·카페·캠핑·사료까지 회원가로 누려요.',
       link: '/mateship', linkText: '혜택 보기 →' },
   ],
   [STORES.EVENT]: [

@@ -80,7 +80,7 @@ const VALUES = [
 const ACTIVITIES = [
   { icon: '🎪', title: '행사 기획 · 운영', desc: '강원도 전역에서 트레킹, 캠핑, 문화축제 등 반려동물 행사를 직접 기획하고 운영합니다. 2021년부터 4만 명 이상이 함께했습니다.', href: '/events', color: '#12A79D' },
   { icon: '🎓', title: '반려동물 교육', desc: '독스포츠 어질리티·오비디언스 정규 교육과 반려동물행동지도사 국가자격증 취득 과정을 운영합니다.', href: '/education', color: '#2563eb' },
-  { icon: '🤝', title: '메이트쉽 멤버십', desc: '강원도 전역 18개 이상 제휴업체 혜택과 GWAA 프로그램 할인으로 연간 40만원 이상 절약하는 멤버십입니다.', href: '/mateship', color: '#EF7726' },
+  { icon: '🤝', title: '메이트쉽 멤버십', desc: '강원도 전역 18곳 이상 제휴업체 혜택과 GWAA 프로그램 할인을 함께 누리는 멤버십입니다.', href: '/mateship', color: '#EF7726' },
   { icon: '🌿', title: '반려동물 여행', desc: '강원도 반려동물 동반 여행 코스, 호텔·리조트·카페·캠핑장 정보를 큐레이션합니다.', href: '/travel', color: '#0891b2' },
   { icon: '📋', title: '자격 인증 · 심판', desc: '반려동물행동지도사 국가자격증 교육기관으로 공인 독스포츠 심판을 배출합니다.', href: '/education#license', color: '#7c3aed' },
   { icon: '🌱', title: '반려 문화 개선', desc: '펫티켓 캠페인, 플로깅 봉사, 지식포럼을 통해 강원도 반려동물 공존 문화 수준을 높여갑니다.', href: '/about#history', color: '#dc2626' },

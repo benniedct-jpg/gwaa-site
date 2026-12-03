@@ -176,12 +176,15 @@ export default function SupportPage() {
     return (
       <main style={{ maxWidth: 480, margin: '0 auto', padding: '80px 24px', fontFamily: MONO, textAlign: 'center', color: '#374151' }}>
         <div style={{ fontSize: 44, marginBottom: 12 }}>🐾</div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111', marginBottom: 10 }}>회비·후원 준비 중입니다</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111', marginBottom: 10 }}>후원 결제를 준비하고 있어요</h1>
         <p style={{ fontSize: 15, color: '#4b5563', lineHeight: 1.7 }}>
-          멤버십 회비·후원 결제는 현재 준비 중입니다. 오픈되면 안내드릴게요.<br /><br />
-          행사 참가 신청·결제는 <Link href="/events" style={{ color: GREEN, fontWeight: 700 }}>행사 페이지</Link>에서 진행하실 수 있습니다.
+          후원 결제는 지금 준비하고 있어요. 열리면 바로 안내드릴게요.<br /><br />
+          메이트쉽 멤버십 가입은 지금 바로 할 수 있어요. 행사 참가 신청은 <Link href="/events" style={{ color: GREEN, fontWeight: 700 }}>행사 페이지</Link>에서 해 주세요.
         </p>
-        <Link href="/events" style={{ display: 'inline-block', marginTop: 28, padding: '12px 24px', borderRadius: 10, background: GREEN, color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>행사 보러가기 →</Link>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 28 }}>
+          <Link href="/mateship#join" style={{ display: 'inline-block', padding: '12px 24px', borderRadius: 10, background: GREEN, color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>멤버십 가입은 여기서 →</Link>
+          <Link href="/events" style={{ display: 'inline-block', padding: '12px 24px', borderRadius: 10, border: `1.5px solid ${GREEN}`, color: GREEN, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>행사 보러가기</Link>
+        </div>
       </main>
     );
   }

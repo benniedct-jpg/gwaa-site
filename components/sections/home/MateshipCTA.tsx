@@ -56,7 +56,7 @@ export default function MateshipCTA() {
           </motion.h2>
 
           <motion.p variants={fadeUp} custom={0.14} style={{ fontSize: 15, color: '#374151', lineHeight: 1.6, fontWeight: 400, marginBottom: 28 }}>
-            연간 40만원 이상 절약하는 스마트한 반려생활. 강원도 전역 제휴업체 혜택과 GWAA의 모든 프로그램을 회원 가격으로 누리세요.
+            숙박·카페·캠핑·사료까지, 강원도 전역 제휴업체와 GWAA 프로그램을 회원가로 누려보세요.
           </motion.p>
 
           <motion.div variants={fadeUp} custom={0.2} style={{ display: 'flex', gap: 10, flexWrap: 'nowrap' }}>

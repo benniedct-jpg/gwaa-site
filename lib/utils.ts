@@ -45,8 +45,8 @@ export const NAV_MENU = [
     { label: '🆘 응급 가이드 · 야간 동물병원', href: '/emergency' },
   ]},
   { label: 'SUPPORT', href: '/support', children: [
-    { label: '멤버십 회비 납부', href: '/support' },
-    { label: '후원하기',        href: '/support' },
+    { label: '멤버십 가입',  href: '/mateship#join' },
+    { label: '후원 안내',    href: '/support' },
   ]},
   { label: 'CONTACT', href: '/contact', children: [
     { label: '연락처',      href: '/contact#channels' },
