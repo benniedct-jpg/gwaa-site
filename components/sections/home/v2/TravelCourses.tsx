@@ -21,7 +21,8 @@ export default function TravelCourses() {
         action={<ActionLink href="/travel" variant="text">코스·장소 전체 보기 →</ActionLink>}
       />
       {/* 모바일: 가로로 넘겨 보는 카드(세로 길이 절약), md 이상: 3열 */}
-      <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
+      <p className="mb-3 text-sm text-muted md:hidden">옆으로 넘겨 코스 3개를 볼 수 있어요.</p>
+      <ul aria-label="강원 반려 여행 추천 코스" className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
         {items.map((c) => (
           <li key={c.id} className="w-[82%] shrink-0 snap-start md:w-auto">
             <Link href="/travel" className="group block h-full overflow-hidden rounded-xl border border-line bg-white transition-shadow duration-200 hover:shadow-lg">

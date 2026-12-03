@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Store, Building2, Check } from 'lucide-react';
 import ProposalModal from '@/components/shared/ProposalModal';
 
@@ -43,6 +43,22 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
   const [open, setOpen] = useState(false);
   const c = CONTENT[tab];
 
+  const TABS = Object.keys(CONTENT) as Tab[];
+  // 좌우 화살표·Home·End로 탭 이동(WAI-ARIA 탭 패턴)
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = TABS.indexOf(tab);
+    const next =
+      e.key === 'ArrowRight' ? TABS[(i + 1) % TABS.length]
+      : e.key === 'ArrowLeft' ? TABS[(i - 1 + TABS.length) % TABS.length]
+      : e.key === 'Home' ? TABS[0]
+      : e.key === 'End' ? TABS[TABS.length - 1]
+      : null;
+    if (!next) return;
+    e.preventDefault();
+    selectTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
+
   const selectTab = (t: Tab) => {
     setTab(t);
     // 주소에 탭을 남겨 공유·새로고침 시 같은 탭이 열리게 (페이지 이동 없이)
@@ -62,15 +78,19 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
           </p>
 
           <div role="tablist" aria-label="함께하는 방법" className="mt-8 inline-flex rounded-full bg-white p-1 shadow-sm">
-            {(Object.keys(CONTENT) as Tab[]).map((t) => {
+            {TABS.map((t) => {
               const Icon = CONTENT[t].icon;
               const active = tab === t;
               return (
                 <button
                   key={t}
+                  id={`tab-${t}`}
                   role="tab"
                   aria-selected={active}
+                  aria-controls="partners-panel"
+                  tabIndex={active ? 0 : -1}
                   onClick={() => selectTab(t)}
+                  onKeyDown={onTabKey}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-body font-bold transition-colors duration-200 ${active ? 'bg-teal-hover text-white' : 'text-ink-soft hover:text-ink'}`}
                 >
                   <Icon className="size-4" aria-hidden />
@@ -82,7 +102,7 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
         </div>
       </section>
 
-      <section role="tabpanel" className="px-5 py-14 md:px-10 md:py-20 lg:px-15">
+      <section id="partners-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="px-5 py-14 md:px-10 md:py-20 lg:px-15">
         <div className="mx-auto max-w-(--content-max)">
           <h2 className="font-heading text-[clamp(22px,2.6vw,32px)] leading-snug font-extrabold tracking-[-0.03em] text-balance text-ink">{c.title}</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-pretty text-ink-soft">{c.lead}</p>
