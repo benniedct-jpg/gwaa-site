@@ -28,7 +28,7 @@ async function seed(table, rows) {
 await seed('activity_cards', [
   { order: 1, tag: 'EDUCATION', tagColor: 'green', icon: '🎓', title: '반려동물 교육', desc: '독스포츠(어질리티), 오비디언스 교육부터 반려동물행동지도사 국가자격증 취득까지. 전문 트레이너와 체계적인 커리큘럼.', link: '/education', linkText: '교육 신청하기 →' },
   { order: 2, tag: 'EVENTS',    tagColor: 'blue',  icon: '🎪', title: '반려동물 행사',  desc: '강원도 전역에서 펼쳐지는 반려동물 문화축제, 트레킹, 캠핑, 사진공모전. 2021년부터 4만명이 함께했습니다.', link: '/events', linkText: '행사 보기 →' },
-  { order: 3, tag: 'MATESHIP',  tagColor: 'amber', icon: '🤝', title: '메이트쉽 멤버십', desc: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여까지. 메이트쉽 회원은 연간 40만원 이상 절약합니다.', link: '/mateship', linkText: '혜택 보기 →' },
+  { order: 3, tag: 'MATESHIP',  tagColor: 'amber', icon: '🤝', title: '메이트쉽 멤버십', desc: '호텔, 카페, 캠핑, 사료·용품 할인과 행사 우선 참여까지. 숙박·카페·캠핑·사료까지 회원가로 누려요.', link: '/mateship', linkText: '혜택 보기 →' },
 ]);
 
 // ── event_cards ─────────────────────────────────────────
