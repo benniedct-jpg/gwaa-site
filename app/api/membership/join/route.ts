@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { signSession } from '@/lib/membership/token';
+import { paymentAlreadyUsed, validPaymentId } from '@/lib/security/paymentGuard';
 
 // 연회비 멤버십 가입 — PortOne 일반결제 검증 후 회원 생성/활성화 + 세션 발급
 // body: { name, phone, email, region, paymentId }
@@ -16,14 +17,22 @@ export async function POST(req: NextRequest) {
   const paymentId = String(b.paymentId ?? '').trim();
   if (!name || !phone || !paymentId) return NextResponse.json({ error: '이름·연락처·결제정보를 확인해 주세요.' }, { status: 400 });
   if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(phone.replace(/\s/g, ''))) return NextResponse.json({ error: '연락처 형식을 확인해 주세요.' }, { status: 400 });
+  if (!validPaymentId(paymentId) || name.length > 40 || email.length > 120 || region.length > 40) return NextResponse.json({ error: '입력 정보를 확인해 주세요.' }, { status: 400 });
 
   // 이미 활성 회원인지 (같은 결제 재처리 방지 겸)
-  const dupPay = await db().from('members').select('id,member_no').eq('note', `pay:${paymentId}`).maybeSingle();
+  // (재전송이라도 가입 때 쓴 전화번호가 같을 때만 세션을 다시 발급 — 결제 번호만 알아서는 남의 세션을 못 받게)
+  const dupPay = await db().from('members').select('id,member_no,phone').eq('note', `pay:${paymentId}`).maybeSingle();
+  if (dupPay.data && (dupPay.data as { phone?: string }).phone !== phone) {
+    return NextResponse.json({ error: '이미 사용된 결제 정보입니다. 문의: 033-813-0333' }, { status: 409 });
+  }
   if (dupPay.data) {
     const res = NextResponse.json({ ok: true, already: true, member_no: (dupPay.data as { member_no?: string }).member_no });
     res.cookies.set('gwaa_member', signSession((dupPay.data as { id: number }).id), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
     return res;
   }
+
+  // 클래스·입장권 등 다른 용도에 이미 쓰인 결제 번호는 거부
+  if (await paymentAlreadyUsed(paymentId)) return NextResponse.json({ error: '이미 사용된 결제 정보입니다. 문의: 033-813-0333' }, { status: 409 });
 
   // 결제 검증 (PortOne)
   const secret = process.env.PORTONE_API_SECRET;
@@ -42,7 +51,15 @@ export async function POST(req: NextRequest) {
   const member_no = `GWAA-${year}-${seq}`;
 
   // 기존 동일 전화 회원이면 갱신(연장), 아니면 신규
-  const existing = await db().from('members').select('id').eq('phone', phone).maybeSingle();
+  const existing = await db().from('members').select('id,name').eq('phone', phone).maybeSingle();
+  // 같은 전화번호의 기존 회원인데 이름이 다르면 자동 연결하지 않는다 —
+  // 남의 번호로 결제해 그 회원으로 로그인되는 것 방지. 결제는 이미 됐으므로 협회가 수동 확인.
+  const existingName = String((existing.data as { name?: string } | null)?.name ?? '').trim();
+  const sameName = (a: string, b: string) => a.replace(/\s/g, '') === b.replace(/\s/g, '');
+  if (existing.data && existingName && !sameName(existingName, name)) {
+    console.error('[membership/join] 이름 불일치 — 수동 확인 필요', { paymentId });
+    return NextResponse.json({ error: '같은 연락처로 등록된 회원 정보와 이름이 달라 자동 처리하지 못했어요. 결제는 완료되었으니 033-813-0333으로 연락 주시면 바로 처리해 드릴게요.' }, { status: 409 });
+  }
   const payload = {
     name, phone, email, region, status: 'active', plan: 'annual',
     joined_at: now.toISOString(), expires_at: expires.toISOString(), note: `pay:${paymentId}`,
@@ -56,7 +73,7 @@ export async function POST(req: NextRequest) {
     if (!mno) { await db().from('members').update({ member_no }).eq('id', memberId); mno = member_no; }
   } else {
     const ins = await db().from('members').insert({ ...payload, member_no }).select('id').single();
-    if (ins.error) return NextResponse.json({ error: ins.error.message }, { status: 500 });
+    if (ins.error) { console.error('[membership/join]', ins.error.message); return NextResponse.json({ error: '가입 처리 중 오류가 발생했어요. 결제는 완료되었으니 033-813-0333으로 연락 주세요.' }, { status: 500 }); }
     memberId = (ins.data as { id: number }).id;
   }
 

@@ -18,22 +18,7 @@ export default function MateshipCTA() {
   const isMobile = useIsMobile();
 
   return (
-    <section style={{ padding: isMobile ? '56px 20px' : '88px 60px', borderBottom: '1px solid #e5e7eb', background: '#EDFAF8', position: 'relative', overflow: 'hidden' }}>
-      {/* Glow blobs */}
-      <motion.div
-        initial={{ scale: 1, opacity: 0.08 }}
-        whileInView={{ scale: [1, 1.2, 1], opacity: [0.06, 0.12, 0.06] }}
-        viewport={{ margin: '0px' }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ position: 'absolute', top: '-20%', right: '-10%', width: 500, height: 500, borderRadius: '50%', background: '#12A79D', filter: 'blur(80px)', pointerEvents: 'none' }}
-      />
-      <motion.div
-        initial={{ scale: 1.1, opacity: 0.06 }}
-        whileInView={{ scale: [1.1, 1, 1.1], opacity: [0.04, 0.08, 0.04] }}
-        viewport={{ margin: '0px' }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
-        style={{ position: 'absolute', bottom: '-10%', left: '-5%', width: 400, height: 400, borderRadius: '50%', background: '#EF7726', filter: 'blur(80px)', pointerEvents: 'none' }}
-      />
+    <section style={{ padding: isMobile ? '56px 20px' : '88px 60px', borderTop: '3px solid #12A79D', borderBottom: '1px solid #e5e7eb', background: '#EDFAF8', position: 'relative', overflow: 'hidden' }}>
 
       <motion.div
         variants={staggerContainer}

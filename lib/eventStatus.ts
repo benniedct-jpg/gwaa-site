@@ -67,11 +67,20 @@ export function ddayFrom(ev: EventLike, now: Date = new Date()): number | null {
   return kstDayNum(start) - kstDayNum(now);
 }
 
-// 홈/목록 대표 행사 자동 선정 = 종료 안 된 행사 중 시작일이 가장 임박한(또는 진행 중인) 행사
+// 홈/목록 대표 행사 자동 선정.
+// 우선순위: ① 오늘·어제 시작한 진행중(행사 당일) ② 다가오는 행사(임박순) ③ 장기 진행중(교육 등 — 모집이 끝난 프로그램이 대표를 차지하지 않게 후순위)
 export function pickFlagship<T extends EventLike>(events: T[], now: Date = new Date()): T | null {
-  const live = events.filter((e) => effectiveStatus(e, now) !== 'ended');
-  if (!live.length) return null;
-  return [...live].sort((a, b) => {
+  const alive = events.filter((e) => effectiveStatus(e, now) !== 'ended');
+  if (!alive.length) return null;
+  const tier = (e: T) => {
+    if (effectiveStatus(e, now) !== 'live') return 1;
+    const { start } = eventDates(e);
+    const daysRunning = start ? kstDayNum(now) - kstDayNum(start) : 99;
+    return daysRunning <= 1 ? 0 : 2;
+  };
+  return [...alive].sort((a, b) => {
+    const ta = tier(a), tb = tier(b);
+    if (ta !== tb) return ta - tb;
     const sa = eventDates(a).start?.getTime() ?? Infinity;
     const sb = eventDates(b).start?.getTime() ?? Infinity;
     return sa - sb;

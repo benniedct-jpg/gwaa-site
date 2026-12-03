@@ -260,7 +260,7 @@ export default function EmergencyPage() {
         <section>
           <div style={{ background: RED_BG, border: `1.5px solid ${RED_BD}`, borderRadius: 16, padding: '20px 22px' }}>
             <h2 style={{ fontSize: 20, fontWeight: 800, color: RED, margin: '0 0 4px', wordBreak: 'keep-all' }}>🚨 이 중 하나라도 해당되면, 지금 바로 병원입니다</h2>
-            <p style={{ fontSize: 12.5, color: '#7f1d1d', margin: '0 0 12px', lineHeight: 1.6 }}>아래 증상은 "지켜보기"가 통하지 않는 응급 신호예요. 전화하면서 동시에 출발하세요.</p>
+            <p style={{ fontSize: 12.5, color: '#7f1d1d', margin: '0 0 12px', lineHeight: 1.6 }}>아래 증상은 ‘지켜보기’가 통하지 않는 응급 신호예요. 전화하면서 동시에 출발하세요.</p>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: '#450a0a', lineHeight: 1.95 }}>
               {RED_FLAGS.map((f) => <li key={f} style={{ wordBreak: 'keep-all' }}>{f}</li>)}
             </ul>
@@ -299,7 +299,7 @@ export default function EmergencyPage() {
           <h2 style={{ fontSize: 22, fontWeight: 800, color: '#111', marginBottom: 6, wordBreak: 'keep-all' }}>우리 지역에선 어디로 가야 하나요?</h2>
           <p style={{ fontSize: 13.5, color: '#6b7280', lineHeight: 1.7, marginBottom: 16, wordBreak: 'keep-all' }}>
             심야 기준 권역별 1순위 경로입니다. 이동 시간이 1시간을 넘는 지역이라면, 먼저 전화 상담으로
-            "지금 이동하는 게 맞는지"부터 확인하는 게 안전해요.
+            ‘지금 이동하는 게 맞는지’부터 확인하는 게 안전해요.
           </p>
           <div style={{ display: 'grid', gap: 10 }}>
             {REGION_GUIDE.map((r) => (
@@ -382,7 +382,7 @@ export default function EmergencyPage() {
         <section style={{ marginTop: 44 }}>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: '#111', marginBottom: 6, wordBreak: 'keep-all' }}>우리 아이의 정상 수치를 알아두세요</h2>
           <p style={{ fontSize: 13.5, color: '#6b7280', lineHeight: 1.7, marginBottom: 14, wordBreak: 'keep-all' }}>
-            평소 수치를 알고 있으면 "이상하다"를 숫자로 판단할 수 있어요. 건강할 때 한 번 재보세요.
+            평소 수치를 알고 있으면 ‘이상하다’를 숫자로 판단할 수 있어요. 건강할 때 한 번 재보세요.
           </p>
           <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden' }}>
             {VITALS.map(([k, v, note], i) => (
@@ -411,7 +411,7 @@ export default function EmergencyPage() {
               <div style={{ fontSize: 14, fontWeight: 800, color: '#111', marginBottom: 8 }}>📋 미리 해둘 일</div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: '#374151', lineHeight: 1.9 }}>
                 <li>우리 권역 1순위 병원 번호를 휴대폰에 저장</li>
-                <li>동네 병원에 "야간엔 어디로 가면 되냐"고 미리 물어두기</li>
+                <li>동네 병원에 ‘야간엔 어디로 가면 되냐’고 미리 물어두기</li>
                 <li>동물등록·인식표 — 응급 시 보호자 연락의 마지막 수단</li>
                 <li>심야 진료는 할증·예치금이 있을 수 있어요 — 카드 지참</li>
               </ul>

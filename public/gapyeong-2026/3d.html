@@ -293,10 +293,10 @@ scene.fog = new THREE.Fog(0xe7f0d4, 80, 240);  // 포근한 연무
 
 /* ── CAMERA ── */
 const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.3, 600);
-camera.position.set(14, 46, 64);
+camera.position.set(16, 50, 72);
 
 const controls = new THREE.OrbitControls(camera, canvas);
-controls.target.set(9, 0, 2);
+controls.target.set(12, 0, 7);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.maxPolarAngle = 1.45;
@@ -314,8 +314,8 @@ onResize();
 
 /* ── VIEWS ── */
 const VIEWS = {
-  sky: { pos:[14,46,64], target:[9,0,2] },
-  map: { pos:[9,90,3],   target:[9,0,2] },
+  sky: { pos:[16,50,72], target:[12,0,7] },
+  map: { pos:[12,90,7],  target:[12,0,7] },
 };
 let flyAnim = null;
 function flyTo(view, onDone) {
@@ -409,7 +409,7 @@ flat(blobShape(-15,3,9,10,0.1,1),  '#5e9640', 0.004);
 flat(blobShape(29,-2,8,9,0.12,2),  '#5e9640', 0.004);
 flat(blobShape(25,11,7,6,0.12,3),  '#5e9640', 0.004);
 flat(blobShape(1,-15,11,4,0.1,4),  '#5e9640', 0.004);
-flat(blobShape(3,19.5,25,3,0.05,5),'#5e9640', 0.004); // 하단 생울타리 띠
+flat(blobShape(4,22,29,4,0.05,5),'#5e9640', 0.004); // 하단 생울타리 띠
 
 // 원형 광장 외곽 링 길
 { const r=new THREE.Mesh(new THREE.RingGeometry(9.5,11.2,64), flatMat(Ccream)); r.rotation.x=-Math.PI/2; r.position.y=0.010; r.receiveShadow=true; scene.add(r); }
@@ -429,9 +429,9 @@ function creamPath(points,rad){
 creamPath([[1.5,-11],[0.5,-9.8]],1.4);                                        // 로터리→광장
 creamPath([[-6,-12],[-10,-9],[-13,-4],[-14,3],[-13,9],[-10,14],[-8,17]],1.9); // 좌측 굽잇길
 creamPath([[7,4],[9,7],[10,9.5],[9.2,13]],2.3);                               // 광장→입장→책방
-creamPath([[10,9.5],[13,12],[15.5,13.8],[19,13],[23,10]],2.3);                // 책방→셀러→우상
+creamPath([[10,9.5],[13,12],[15.5,13.5],[20,13.0],[24,11]],2.4);              // 책방→셀러→우상
 creamPath([[8,1],[13,0.5],[18,0]],2.6);                                       // 광장→M스테이션
-creamPath([[9,17],[15,17.5],[22,16]],2.0);                                    // 하단 길
+creamPath([[9,17],[15,17.5],[22,16],[27,15]],2.0);                            // 하단 길
 creamPath([[28.5,-1],[32,1],[36,4],[38,9]],2.2);                              // M스테이션 동측 → 주차장
 
 // M 스테이션 플랫폼 (크림, 우상단 노치)
@@ -467,8 +467,8 @@ flat(blobShape(39,4,9,12,0.1,11), '#5e9640', 0.004);
 // 활동 구역 블롭
 flat(blobShape(-3,1.5,2.6,2.3,0.12,7), '#9ac46a', 0.030);   // 빈백 쉼터(초록, 광장 내)
 flat(blobShape(4.3,-1,2.5,2.3,0.12,8), '#efc08a', 0.030);   // 푸드트럭(피치, 광장 내)
-flat(blobShape(9,13.5,4.4,3.2,0.14,9), '#f1dc9a', 0.016);   // 책방(노랑)
-flat(blobShape(15.5,13.8,4.2,3.0,0.18,10),'#cba87c',0.016); // 셀러(갈색 콩팥)
+flat(blobShape(9,15.5,7.5,6.0,0.14,9), '#f1dc9a', 0.016);   // 책방(노랑) — 넓게
+flat(blobShape(16.5,14.5,9.0,6.0,0.18,10),'#cba87c',0.016); // 셀러(갈색) — 넓게
 
 /* ═══════════════════════════════════════════
    M 스테이션 건물 (음악역 1939) — 우측
@@ -621,33 +621,48 @@ flat(blobShape(15.5,13.8,4.2,3.0,0.18,10),'#cba87c',0.016); // 셀러(갈색 콩
 }
 
 /* ═══════════════════════════════════════════
-   책방 코너 (z≈14)
+   책방 코너 (z≈14) — 돗자리 7장 넓게 펼침
 ═══════════════════════════════════════════ */
 {
   const G=new THREE.Group(); G.position.set(9,0,14); scene.add(G);
-  // 체크 돗자리
-  const mt=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6,8,6),mat('#e8d088',{shininess:0}));
-  mt.rotation.x=-Math.PI/2; mt.position.y=0.03; mt.receiveShadow=true; G.add(mt);
-  for(let i=0;i<8;i++)for(let j=0;j<6;j++){ if((i+j)%2) continue;
-    const q=new THREE.Mesh(Box(0.38,0.01,0.4),mat('#d8b85a')); q.position.set(-1.4+i*0.4,0.04,-1.1+j*0.42); q.receiveShadow=true; G.add(q);
-  }
-  // 펼친 책
-  add(Box(0.9,0.06,0.7),mat('#f4efe0'),0,0.12,0,{p:G});
-  const p1=add(Box(0.44,0.04,0.66),mat('#fdfaf0'),-0.23,0.17,0,{p:G,cast:false}); p1.rotation.z=0.12;
-  const p2=add(Box(0.44,0.04,0.66),mat('#fdfaf0'),0.23,0.17,0,{p:G,cast:false}); p2.rotation.z=-0.12;
-  // 작은 책장
-  add(Box(1.6,1.2,0.4),mat('#a9703f',{shininess:8}),0,0.6,-1.4,{p:G});
-  [0.35,0.75].forEach(y=>add(Box(1.5,0.05,0.36),mat('#8a5a2a'),0,y,-1.4,{p:G,cast:false}));
-  ['#d08040','#c05040','#4060a0','#4a8c40','#d8b030'].forEach((bc,i)=>add(Box(0.14,0.5,0.3),mat(bc),-0.6+i*0.3,0.62,-1.4,{p:G}));
+  // 돗자리 7장 — 넓은 책 마켓 느낌
+  [
+    [0,  0.4,'#e8d088','#d8b85a'],
+    [-2.6,1.0,'#dbc87a','#caa84a'],
+    [2.8, 0.1,'#e0d090','#d4b060'],
+    [-4.6,0.3,'#e6d07e','#d2b048'],
+    [4.6, 0.9,'#dece86','#ccaa50'],
+    [-1.4,2.9,'#e4d27c','#d0ac46'],
+    [2.2, 2.6,'#e2cc84','#ceaa4c'],
+  ].forEach(([mx,mz,mc,sc])=>{
+    const mt=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.0,5,4),mat(mc,{shininess:0}));
+    mt.rotation.x=-Math.PI/2; mt.position.set(mx,0.03,mz); mt.receiveShadow=true; G.add(mt);
+    for(let i=0;i<5;i++)for(let j=0;j<4;j++){ if((i+j)%2) continue;
+      const q=new THREE.Mesh(Box(0.48,0.01,0.46),mat(sc)); q.position.set(mx-1.0+i*0.5,0.04,mz-0.69+j*0.46); q.receiveShadow=true; G.add(q);
+    }
+  });
+  // 각 돗자리마다 펼친 책
+  [[0,0.4],[-2.4,1.1],[2.6,0.0],[-4.4,0.3],[4.4,0.9],[-1.2,2.9],[2.0,2.5]].forEach(([bx,bz])=>{
+    add(Box(0.9,0.06,0.7),mat('#f4efe0'),bx,0.12,bz,{p:G});
+    const p1=add(Box(0.44,0.04,0.66),mat('#fdfaf0'),bx-0.23,0.17,bz,{p:G,cast:false}); p1.rotation.z=0.12;
+    const p2=add(Box(0.44,0.04,0.66),mat('#fdfaf0'),bx+0.23,0.17,bz,{p:G,cast:false}); p2.rotation.z=-0.12;
+  });
+  // 책장 2개 — 양쪽 끝에 넓게 배치
+  [[-4.2,-1.5],[4.2,-1.5]].forEach(([sx,sz])=>{
+    add(Box(1.6,1.2,0.4),mat('#a9703f',{shininess:8}),sx,0.6,sz,{p:G});
+    [0.35,0.75].forEach(y=>add(Box(1.5,0.05,0.36),mat('#8a5a2a'),sx,y,sz,{p:G,cast:false}));
+    ['#d08040','#c05040','#4060a0','#4a8c40','#d8b030'].forEach((bc,i)=>add(Box(0.14,0.5,0.3),mat(bc),sx-0.6+i*0.3,0.62,sz,{p:G}));
+  });
   const s=spriteText('📚책방','#8a5a2a','#fff',200); s.position.set(0,2.2,0); s.scale.set(3.0,0.9,1); G.add(s);
 }
 
 /* ═══════════════════════════════════════════
-   셀러부스 (z≈14, 우측)
+   셀러부스 (z≈14, 우측) — 5부스 넓게
 ═══════════════════════════════════════════ */
 {
-  const cols=['#ff9f43','#ee5a24','#ffd32a','#7ab0f0'];
-  [[14,0,13.2],[16.2,0,13.6],[15.3,0,15.6]].forEach(([x,y,z],i)=>{
+  const cols=['#ff9f43','#ee5a24','#ffd32a','#7ab0f0','#c56ab0'];
+  // 앞줄 4부스 + 뒷줄 1부스 — 가로 약 8유닛 사용
+  [[12.5,0,12.8],[15.2,0,13.2],[17.8,0,13.2],[20.2,0,12.8],[16.2,0,16.0]].forEach(([x,y,z],i)=>{
     const G=new THREE.Group(); G.position.set(x,y,z); scene.add(G);
     add(Box(3.2,0.08,2.8),mat('#c0a870'),0,0.04,0,{p:G,cast:false});
     [[-1.3,-1.2],[-1.3,1.2],[1.3,-1.2],[1.3,1.2]].forEach(([px,pz])=>add(Cyl(0.055,0.055,2.5,6),mat('#7a6040'),px,1.25,pz,{p:G}));
@@ -677,13 +692,13 @@ flat(blobShape(15.5,13.8,4.2,3.0,0.18,10),'#cba87c',0.016); // 셀러(갈색 콩
     [3,16.5,3,3,2],[-5,16,3,4,2],
   ];
   clusters.forEach(([cx,cz,ct,sx,sz])=>{ for(let i=0;i<ct;i++) positions.push([cx+(Math.random()-0.5)*2*sx, cz+(Math.random()-0.5)*2*sz, 0]); });
-  for(let x=-24;x<=42;x+=2.4) positions.push([x+(Math.random()-0.5), 19.5+(Math.random()-0.5)*1.6, 1]);
+  for(let x=-24;x<=44;x+=2.4) positions.push([x+(Math.random()-0.5), 23+(Math.random()-0.5)*1.8, 1]);
   const keep=positions.filter(([x,z])=>{
     if(Math.hypot(x,z)<11) return false;
     if(x>10&&x<30&&z>-8&&z<3) return false;
     if(x>28&&x<41&&z>-8&&z<13) return false;
-    if(Math.hypot(x-9,z-13.5)<4) return false;
-    if(Math.hypot(x-15.5,z-13.8)<4.2) return false;
+    if(Math.hypot(x-9,z-15.5)<7.5) return false;
+    if(Math.hypot(x-16.5,z-14.5)<9.0) return false;
     if(Math.hypot(x-10,z-6)<3) return false;
     return true;
   });
@@ -915,7 +930,7 @@ function updateWalk(dt){
     mx/=mag; mz/=mag; moving=true;
     const speed=7.2;
     cp.x=clamp(cp.x+mx*speed*dt, -26, 44);
-    cp.z=clamp(cp.z+mz*speed*dt, -14, 19);
+    cp.z=clamp(cp.z+mz*speed*dt, -14, 24);
     // 부드러운 방향 회전
     const tgt=Math.atan2(mx,mz);
     let dy=tgt-dog.group.rotation.y;

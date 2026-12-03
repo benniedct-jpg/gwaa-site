@@ -14,6 +14,8 @@ import RecapGosung from '@/components/sections/events/RecapGosung';
 import RecapOlimpet from '@/components/sections/events/RecapOlimpet';
 import HappyContent from '@/components/sections/events/HappyContent';
 import WellnessContent from '@/components/sections/events/WellnessContent';
+import OpenAlert from '@/components/sections/events/OpenAlert';
+import GapyeongPreReg from '@/components/sections/events/GapyeongPreReg';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { effectiveStatus } from '@/lib/eventStatus';
 
@@ -22,6 +24,8 @@ import { effectiveStatus } from '@/lib/eventStatus';
 const BOOKING_EVENT_IDS = [3];
 // 실제 예약·결제 UI(예약버튼·BookingFlow·사이트맵·플로팅바)를 여는 id — 종료로 비활성
 const BOOKING_OPEN_IDS: number[] = [];
+// 무료 프로그램 사전예약 폼이 있는 행사 id (GapyeongPreReg 등)
+const PREREG_IDS: number[] = [8];
 // 프리마켓 셀러 모집 중인 행사 (상세페이지에 셀러 모집 CTA 노출)
 const SELLER_EVENT_IDS = [4];
 
@@ -81,6 +85,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
   }, []);
   const hasBooking = BOOKING_EVENT_IDS.includes(event.id as number);
   const bookingOpen = BOOKING_OPEN_IDS.includes(event.id as number);
+  const hasPreReg = PREREG_IDS.includes(event.id as number);
 
   // 행사 D-day (SSR/CSR 불일치 방지 위해 마운트 후 계산)
   const [dday, setDday] = useState<number | null>(null);
@@ -412,6 +417,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
           {event.id === 4 && <OlimpetContent />}
           {event.id === 5 && <WellnessContent />}
           {event.id === 7 && <HappyContent />}
+          {event.id === 8 && <GapyeongPreReg />}
 
           {/* 프리마켓 셀러 모집 CTA — DB 플래그(sellerOpen) 우선, 없으면 기존 id 목록 */}
           {(event.sellerOpen ?? SELLER_EVENT_IDS.includes(event.id as number)) && (
@@ -593,6 +599,13 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
               >
                 예약하기 ↓
               </button>
+            ) : hasPreReg ? (
+              <button
+                onClick={() => document.getElementById('prereg-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}
+              >
+                {event.ctaText || '무료 사전예약 →'}
+              </button>
             ) : event.link ? (
               <Link href={event.link} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
                 {event.ctaText || '신청하기 →'}
@@ -606,6 +619,13 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
               ← 목록으로
             </Link>
           </div>
+
+          {/* 커밍순(예약·외부링크·사전예약 없는 예정 행사) — 오픈 알림 신청 */}
+          {!bookingOpen && !hasPreReg && !event.link && effectiveStatus(event) === 'upcoming' && (
+            <div style={{ marginTop: isMobile ? 24 : 32, maxWidth: 520 }}>
+              <OpenAlert eventId={event.id as number} eventTitle={event.title} />
+            </div>
+          )}
 
           {bookingOpen && (
             <div id="sitemap-anchor" style={{ marginTop: isMobile ? 40 : 56, scrollMarginTop: 80 }}>

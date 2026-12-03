@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, type Booking } from '@/lib/bookingsDb';
 import { CLASS_BY_KEY, classEntry, entryLabel, entryCount } from '@/lib/classesCatalog';
+import { paymentAlreadyUsed, validPaymentId } from '@/lib/security/paymentGuard';
 
 // 입장객 셀프: 티켓 페이지에서 웰니스 클래스 카드 추가결제 → 예약에 반영
 // body: { token, keys: string[], paymentId }
@@ -19,6 +20,10 @@ export async function POST(req: NextRequest) {
   // 중복 적용 방지 (같은 결제 재전송)
   const usedIds = Array.isArray(booking.class_payment_ids) ? booking.class_payment_ids : [];
   if (usedIds.includes(paymentId)) return NextResponse.json({ ok: true, already: true });
+  // 다른 예약·다른 용도에 이미 쓰인 결제 번호는 거부 (결제 1건 재사용 방지)
+  if (!validPaymentId(paymentId) || await paymentAlreadyUsed(paymentId, { bookingId: Number(booking.id) })) {
+    return NextResponse.json({ error: '이미 사용된 결제 정보입니다. 문의: 033-813-0333' }, { status: 409 });
+  }
 
   // 결제 검증 (포트원 단건조회 · 승인·금액 대조)
   const secret = process.env.PORTONE_API_SECRET;

@@ -3,12 +3,14 @@ import { supaConfigured, db } from '@/lib/bookingsDb';
 import { verifyAdmin } from '@/lib/adminAuth';
 
 const PROGRAM = 'happy-2';
+// 공개 폼 입력 길이 제한 — 비정상적으로 긴 입력(도배·대용량 저장) 차단
+const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 
 // 공개 신청 접수
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  const guardian_name = String(b.guardian_name ?? '').trim();
+  const guardian_name = clip(b.guardian_name, 40);
   const phone = String(b.phone ?? '').trim();
   if (!guardian_name || !phone) return NextResponse.json({ error: '보호자 성함과 연락처를 입력해 주세요.' }, { status: 400 });
   if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(phone.replace(/\s/g, ''))) return NextResponse.json({ error: '연락처 형식을 확인해 주세요. (예: 010-0000-0000)' }, { status: 400 });
@@ -22,9 +24,9 @@ export async function POST(req: NextRequest) {
   const row = {
     program: PROGRAM, guardian_name, phone,
     wonju_resident: b.wonju_resident === true,
-    dog_name: String(b.dog_name ?? '').trim(), breed: String(b.breed ?? '').trim(), dog_age: String(b.dog_age ?? '').trim(),
-    dog_sex: String(b.dog_sex ?? '').trim(), dog_size: String(b.dog_size ?? '').trim(), vaccinated: String(b.vaccinated ?? '').trim(),
-    behaviors: String(b.behaviors ?? '').trim(), behavior_detail: String(b.behavior_detail ?? '').trim(), motivation: String(b.motivation ?? '').trim(),
+    dog_name: clip(b.dog_name, 40), breed: clip(b.breed, 40), dog_age: clip(b.dog_age, 20),
+    dog_sex: clip(b.dog_sex, 20), dog_size: clip(b.dog_size, 20), vaccinated: clip(b.vaccinated, 40),
+    behaviors: clip(b.behaviors, 300), behavior_detail: clip(b.behavior_detail, 1000), motivation: clip(b.motivation, 1000),
     attend_ok: true, privacy_agreed: true, photo_agreed: b.photo_agreed === true, safety_agreed: true,
   };
   const ins = await db().from('happy_applications').insert(row).select('id').maybeSingle();

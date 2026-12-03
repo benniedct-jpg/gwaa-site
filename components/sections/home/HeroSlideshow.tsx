@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGWAADB } from '@/hooks/useGWAADB';
@@ -59,11 +59,15 @@ const DOT_COLORS: Record<string, string> = {
 export default function HeroSlideshow({ initialData }: { initialData?: HeroImage[] }) {
   const [current, setCurrent] = useState(0);
   const [progKey, setProgKey] = useState(0);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animFrameRef = useRef<number>(0);
+  const [paused, setPaused] = useState(false);
   const { data: heroImages } = useGWAADB<HeroImage>(STORES.HERO, initialData);
   const isMobile = useIsMobile();
   const INTERVAL = 4500;
+
+  // prefers-reduced-motion 감지 — SSR 안전
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const goTo = useCallback((idx: number) => {
     setCurrent(idx);
@@ -72,66 +76,12 @@ export default function HeroSlideshow({ initialData }: { initialData?: HeroImage
 
   const next = useCallback(() => goTo((current + 1) % SLIDES.length), [current, goTo]);
 
-  /* auto-rotate */
+  /* auto-rotate — paused 또는 reduced-motion 시 동작 안 함 */
   useEffect(() => {
+    if (paused || prefersReduced) return;
     const t = setTimeout(next, INTERVAL);
     return () => clearTimeout(t);
-  }, [current, next]);
-
-  /* Particle canvas — reduced-motion 시 생략, 화면 밖/탭 숨김 시 드로잉 정지(성능) */
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let w = canvas.width = canvas.offsetWidth;
-    let h = canvas.height = canvas.offsetHeight;
-    const COUNT = window.innerWidth < 768 ? 24 : 44;
-
-    const particles = Array.from({ length: COUNT }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 2.5 + 0.5,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      a: Math.random() * 0.35 + 0.05,
-    }));
-
-    let visible = true;
-    const draw = () => {
-      if (visible && !document.hidden) {
-        ctx.clearRect(0, 0, w, h);
-        particles.forEach((p) => {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-          ctx.fill();
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
-        });
-      }
-      animFrameRef.current = requestAnimationFrame(draw);
-    };
-    draw();
-
-    // 히어로가 화면 밖이면 드로잉 스킵(상시 CPU 절감)
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
-    io.observe(canvas);
-
-    const onResize = () => {
-      w = canvas.width = canvas.offsetWidth;
-      h = canvas.height = canvas.offsetHeight;
-    };
-    window.addEventListener('resize', onResize);
-    return () => {
-      cancelAnimationFrame(animFrameRef.current);
-      io.disconnect();
-      window.removeEventListener('resize', onResize);
-    };
-  }, []);
+  }, [current, next, paused, prefersReduced]);
 
   const slide = SLIDES[current];
   const bgImg = heroImages?.[current]?.imageData ?? slide.bgImg;
@@ -174,12 +124,6 @@ export default function HeroSlideshow({ initialData }: { initialData?: HeroImage
         background: 'linear-gradient(transparent, rgba(6,42,39,0.22))',
         pointerEvents: 'none',
       }} />
-
-      {/* Particle canvas */}
-      <canvas
-        ref={canvasRef}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.6 }}
-      />
 
       {/* Content */}
       <AnimatePresence mode="wait">
@@ -334,7 +278,7 @@ export default function HeroSlideshow({ initialData }: { initialData?: HeroImage
         </motion.div>
       </AnimatePresence>
 
-      {/* Controls */}
+      {/* Controls: dots + pause button */}
       <div style={{
         position: 'absolute',
         bottom: 28,
@@ -350,39 +294,49 @@ export default function HeroSlideshow({ initialData }: { initialData?: HeroImage
             style={{
               width: i === current ? 28 : 8,
               height: 8, borderRadius: 4,
-              background: i === current ? '#12A79D' : 'rgba(0,0,0,0.2)',
+              background: i === current ? '#12A79D' : 'rgba(255,255,255,0.5)',
               border: 'none', cursor: 'pointer',
               transition: 'all 0.3s ease',
               padding: 0,
             }}
           />
         ))}
+        <button
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? '슬라이드 재생' : '슬라이드 일시정지'}
+          style={{
+            width: 28, height: 28, borderRadius: '50%',
+            background: 'rgba(255,255,255,0.18)', border: '1.5px solid rgba(255,255,255,0.5)',
+            color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer', fontSize: 11, fontWeight: 700, flexShrink: 0,
+          }}
+        >
+          {paused ? '▶' : '⏸'}
+        </button>
       </div>
 
-      {/* Progress bar */}
-      <motion.div
-        key={progKey}
-        initial={{ scaleX: 0, transformOrigin: 'left' }}
-        animate={{ scaleX: 1, transformOrigin: 'left' }}
-        transition={{ duration: INTERVAL / 1000, ease: 'linear' }}
-        style={{
-          position: 'absolute', bottom: 0, left: 0,
-          height: 3, background: '#12A79D', zIndex: 10,
-          width: '100%',
-        }}
-      />
+      {/* Progress bar — hidden when paused */}
+      {!paused && !prefersReduced && (
+        <motion.div
+          key={progKey}
+          initial={{ scaleX: 0, transformOrigin: 'left' }}
+          animate={{ scaleX: 1, transformOrigin: 'left' }}
+          transition={{ duration: INTERVAL / 1000, ease: 'linear' }}
+          style={{
+            position: 'absolute', bottom: 0, left: 0,
+            height: 3, background: '#12A79D', zIndex: 10,
+            width: '100%',
+          }}
+        />
+      )}
 
       <style>{`
         @keyframes dot-pulse {
           0%,100% { opacity:1; transform:scale(1); }
           50% { opacity:0.5; transform:scale(0.8); }
         }
-        @keyframes mascot-hop {
-          0%,100% { transform: translateY(0) rotate(0deg); }
-          50% { transform: translateY(-12px) rotate(-1.5deg); }
-        }
         @media (prefers-reduced-motion: reduce) {
-          [style*="mascot-hop"] { animation: none !important; }
+          [style*="dot-pulse"] { animation: none !important; }
         }
       `}</style>
     </section>

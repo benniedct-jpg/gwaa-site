@@ -5,6 +5,9 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 const G = '#12A79D', GD = '#0D7E76', MUT = '#6b7280', LINE = '#e5e7eb';
 const BEHAVIORS = ['짖음', '입질·공격성', '리드줄 당김', '분리불안', '사회성 부족', '기타'];
 
+// 2기 모집 마감(10.1) — 신청 폼 숨기고 진행 안내만. 3기 모집 열 때 false로 되돌려 재사용.
+const RECRUIT_CLOSED = true;
+
 export default function HappyContent() {
   const isMobile = useIsMobile();
   const [f, setF] = useState({
@@ -42,6 +45,19 @@ export default function HappyContent() {
   const input: React.CSSProperties = { width: '100%', padding: '12px 14px', borderRadius: 10, border: `1.5px solid ${LINE}`, fontSize: 15, outline: 'none', background: '#fff' };
   const row2: React.CSSProperties = { display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 };
   const chip = (on: boolean): React.CSSProperties => ({ padding: '9px 15px', borderRadius: 999, border: `1.5px solid ${on ? G : '#d1d5db'}`, background: on ? '#EDFAF8' : '#fff', color: on ? GD : '#374151', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' });
+
+  if (RECRUIT_CLOSED) return (
+    <div style={wrap}>
+      <div style={{ background: '#EDFAF8', border: '1px solid #D6F5F1', borderRadius: 14, padding: isMobile ? 16 : 20 }}>
+        <div style={{ fontWeight: 800, color: GD, fontSize: 15, marginBottom: 8 }}>2026 원주시 반려견 산책교육 「햅삐」 2기 — 교육 진행 중</div>
+        <ul style={{ margin: 0, paddingLeft: 18, color: '#374151', fontSize: 13.5, lineHeight: 1.85 }}>
+          <li>모집이 마감되었어요. 선정된 <b>15명</b>과 교육을 진행하고 있습니다.</li>
+          <li>교육: 2026.10.4 ~ 10.30 <b>매주 일요일 15:00~17:00</b> (우천 순연 포함)</li>
+          <li>다음 기수 모집 소식은 <a href="https://instagram.com/gangwon_animal" target="_blank" rel="noopener noreferrer" style={{ color: GD, fontWeight: 700 }}>협회 인스타그램</a>으로 가장 먼저 알려드려요.</li>
+        </ul>
+      </div>
+    </div>
+  );
 
   if (done) return (
     <div style={{ ...wrap, textAlign: 'center', paddingTop: 40 }}>

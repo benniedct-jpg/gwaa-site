@@ -12,14 +12,19 @@ export type SurveyEvent = { id: number; title: string; date: string };
 const PROGRAMS_BY_EVENT: Record<number, string[]> = {
   4: ['도그쇼', '펫캐스트라 콘서트', '반려동물 운동회', '오프리쉬 놀이터', '셀러·체험부스', '미니게임', '포토존', '아나바다', '펫티켓 후원', '무료 건강검진·동물등록'],
   5: ['독피트니스 프로그램', '웰니스 클래스', '오프리쉬 놀이터', '미니게임', '셀러·프리마켓', '체험부스', '포토존', '아나바다', '펫티켓 후원', '무료 건강검진·동물등록'],
+  8: ['멍다방 신청곡', '빙고게임', '어쿠스틱 라이브 열차', '댕댕자랑', '댕댕 OX 퀴즈', '7080 라이브', '반려견 샴푸 만들기', '반려견 치약 만들기', '반려견 케이크 만들기', '달고나 만들기', '반려견 건강검진', '유기견 입양 상담', '셀러부스·책방', '푸드트럭·피크닉존'],
 };
 const DEFAULT_PROGRAMS = ['오프리쉬 놀이터', '셀러·체험부스', '미니게임', '포토존', '아나바다', '펫티켓 후원', '무료 건강검진·동물등록'];
 const SOURCES_BY_EVENT: Record<number, string[]> = {
   4: ['인스타그램·SNS', '지인 추천', '강릉시·협회 홍보', '현장에서 우연히', '기타'],
   5: ['인스타그램·SNS', '지인 추천', '원주시·협회 홍보', '현장에서 우연히', '기타'],
+  8: ['인스타그램·SNS', '지인 추천', '가평군·협회 홍보', '현장에서 우연히', '기타'],
 };
 const DEFAULT_SOURCES = ['인스타그램·SNS', '지인 추천', '협회 홍보', '현장에서 우연히', '기타'];
-const REGIONS = ['원주시', '강원(원주 외)', '수도권(서울·경기·인천)', '충청권', '경상권', '전라·제주', '그 외 지역'];
+const REGIONS_BY_EVENT: Record<number, string[]> = {
+  8: ['가평군', '경기(가평 외)', '서울', '강원', '인천·충청권', '경상·전라·제주', '그 외 지역'],
+};
+const DEFAULT_REGIONS = ['원주시', '강원(원주 외)', '수도권(서울·경기·인천)', '충청권', '경상권', '전라·제주', '그 외 지역'];
 const SUBRATINGS: { key: string; label: string }[] = [
   { key: 'rating_program', label: '프로그램·공연' },
   { key: 'rating_booth', label: '부스·체험' },
@@ -56,6 +61,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 export default function SurveyClient({ event }: { event: SurveyEvent | null }) {
   const PROGRAMS = event ? (PROGRAMS_BY_EVENT[event.id] ?? DEFAULT_PROGRAMS) : DEFAULT_PROGRAMS;
   const SOURCES = event ? (SOURCES_BY_EVENT[event.id] ?? DEFAULT_SOURCES) : DEFAULT_SOURCES;
+  const REGIONS = event ? (REGIONS_BY_EVENT[event.id] ?? DEFAULT_REGIONS) : DEFAULT_REGIONS;
   const [overall, setOverall] = useState(0);
   const [programs, setPrograms] = useState<string[]>([]);
   const [sub, setSub] = useState<Record<string, number>>({});

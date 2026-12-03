@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const COOKIE = 'gwaa_admin_auth';
-const SECRET =
+// lib/adminAuth.ts 와 같은 비밀 소스. 모두 없으면 undefined → 검증 항상 실패(fail-closed)
+const SECRET: string | undefined =
   process.env.ADMIN_SECRET ||
   process.env.MEMBERSHIP_SECRET ||
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  'gwaa-dev-admin-secret';
+  undefined;
 
 // Edge 런타임용 HMAC 검증 (lib/adminAuth.ts의 node 버전과 동일한 서명·페이로드)
 function bytesToB64url(bytes: Uint8Array): string {
@@ -14,6 +15,7 @@ function bytesToB64url(bytes: Uint8Array): string {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 async function verifyAdminEdge(token?: string): Promise<boolean> {
+  if (!SECRET) return false; // 비밀키 미설정 시 관리자 접근 전면 차단
   const parts = (token || '').split('.');
   if (parts.length !== 2) return false;
   const [p, sig] = parts;

@@ -124,6 +124,20 @@ create table if not exists subscribers (
   created_at  text
 );
 
+-- 행사 오픈 알림 신청 (개인정보 — 공개 읽기 없음, 서비스롤 전용. 발송은 /api/admin/sms audience='alerts')
+create table if not exists event_alerts (
+  id            bigserial primary key,
+  event_id      bigint not null,
+  name          text,
+  phone         text not null,
+  subscribe_all boolean default false,   -- [선택] 상시 행사 소식 구독 (광고성 발송 시 (광고)+수신거부 필수)
+  created_at    timestamptz default now(),
+  notified_at   timestamptz,
+  opted_out_at  timestamptz              -- /unsubscribe 로 구독 해제한 시각
+);
+create unique index if not exists event_alerts_event_phone_idx on event_alerts (event_id, phone);
+alter table event_alerts enable row level security;
+
 -- Applications (메이트쉽·교육 신청 · 개인정보 — 공개 읽기 없음)
 create table if not exists applications (
   id          bigserial primary key,

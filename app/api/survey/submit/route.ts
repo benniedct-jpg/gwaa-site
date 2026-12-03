@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 
 // 만족도조사 제출 (공개)
+// 공개 폼 입력 길이 제한 — 비정상적으로 긴 입력(도배·대용량 저장) 차단
+const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
@@ -22,7 +24,7 @@ export async function POST(req: NextRequest) {
     const n = Number(v);
     return n >= 1 && n <= 5 ? n : null;
   };
-  const phone = String(b.phone ?? '').trim();
+  const phone = clip(b.phone, 20);
   // 경품 응모(연락처)를 넣었다면 동의 필수
   if (phone && b.privacy_agreed !== true) {
     return NextResponse.json({ error: '경품 응모를 위해 개인정보 수집·이용 동의가 필요합니다.' }, { status: 400 });
@@ -31,7 +33,7 @@ export async function POST(req: NextRequest) {
   const rec = {
     event_id,
     overall,
-    programs: Array.isArray(b.programs) ? (b.programs as string[]).join(', ') : String(b.programs ?? ''),
+    programs: clip(Array.isArray(b.programs) ? (b.programs as unknown[]).map(String).join(', ') : b.programs, 500),
     rating_program: clampRating(b.rating_program),
     rating_booth: clampRating(b.rating_booth),
     rating_facility: clampRating(b.rating_facility),
@@ -39,18 +41,18 @@ export async function POST(req: NextRequest) {
     rating_checkup: clampRating(b.rating_checkup),
     rating_behavior: clampRating(b.rating_behavior),
     rating_grooming: clampRating(b.rating_grooming),
-    usp_points: Array.isArray(b.usp_points) ? (b.usp_points as string[]).join(', ') : String(b.usp_points ?? ''),
-    usp_text: String(b.usp_text ?? '').trim(),
+    usp_points: clip(Array.isArray(b.usp_points) ? (b.usp_points as unknown[]).map(String).join(', ') : b.usp_points, 500),
+    usp_text: clip(b.usp_text, 1000),
     revisit: clampRating(b.revisit),
-    source: String(b.source ?? '').trim(),
-    region: String(b.region ?? '').trim(),
+    source: clip(b.source, 100),
+    region: clip(b.region, 60),
     pet_with: typeof b.pet_with === 'boolean' ? b.pet_with : null,
-    liked: String(b.liked ?? '').trim(),
-    improve: String(b.improve ?? '').trim(),
+    liked: clip(b.liked, 2000),
+    improve: clip(b.improve, 2000),
     phone,
     privacy_agreed: b.privacy_agreed === true,
   };
   const ins = await db().from('survey_responses').insert(rec).select('id').single();
-  if (ins.error) return NextResponse.json({ error: ins.error.message }, { status: 500 });
+  if (ins.error) { console.error('[survey/submit]', ins.error.message); return NextResponse.json({ error: '제출 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }

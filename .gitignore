@@ -43,6 +43,9 @@ yarn-error.log*
 .dev.vars
 .open-next/
 
+# 환경변수 복사 스크립트 (값 노출 방지)
+scripts/push-env-to-vercel.sh
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -54,3 +57,8 @@ next-env.d.ts
 _source_files_not_public/
 .agent-backup/
 _video_upload
+
+# 스크립트 산출물 및 임시 자료
+scripts/output/
+*.zip
+*.xlsx

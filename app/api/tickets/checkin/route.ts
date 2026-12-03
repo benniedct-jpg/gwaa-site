@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, getByToken } from '@/lib/bookingsDb';
+import { clientIp, lockedMinutes, recordFail } from '@/lib/security/rateLimit';
 
 // 현장 스텝 입장 확인(체크인). 스텝 코드로 보호.
 export async function POST(req: NextRequest) {
@@ -7,8 +8,16 @@ export async function POST(req: NextRequest) {
   const { token, code } = await req.json() as { token?: string; code?: string };
   if (!token) return NextResponse.json({ error: '토큰이 없습니다.' }, { status: 400 });
 
-  const staffCode = process.env.STAFF_CODE || 'petscout2026';
-  if (code !== staffCode) return NextResponse.json({ error: '스텝 코드가 올바르지 않습니다.' }, { status: 401 });
+  const staffCode = process.env.STAFF_CODE;
+  if (!staffCode) return NextResponse.json({ error: '체크인 서비스를 사용할 수 없습니다.' }, { status: 503 });
+  // 스텝 코드 무작위 대입 방지 — 같은 IP에서 1시간 내 10회 틀리면 15분 잠금
+  const ip = clientIp(req.headers);
+  const mins = await lockedMinutes('staff', ip);
+  if (mins > 0) return NextResponse.json({ error: `스텝 코드 입력 오류가 많아 잠시 제한되었습니다. 약 ${mins}분 후 다시 시도해 주세요.` }, { status: 429 });
+  if (code !== staffCode) {
+    await recordFail('staff', ip, 10, 15 * 60 * 1000);
+    return NextResponse.json({ error: '스텝 코드가 올바르지 않습니다.' }, { status: 401 });
+  }
 
   const b = await getByToken(token);
   if (!b) return NextResponse.json({ error: '유효하지 않은 입장권입니다.' }, { status: 404 });

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clientDB } from '@/lib/db/clientDB';
 import { effectiveStatus, eventDates } from '@/lib/eventStatus';
+import { buildPastItems } from '@/lib/pastEvents';
 
 // Store name constants (maps to API table names)
 const STORES = {
@@ -182,6 +183,12 @@ export default function AdminPage() {
   const [smsMsg, setSmsMsg] = useState('');
   const [smsSending, setSmsSending] = useState('');
   const [smsResult, setSmsResult] = useState('');
+  const [smsAudience, setSmsAudience] = useState<'bookings' | 'alerts' | 'subscribers'>('bookings');
+  const [alertCount, setAlertCount] = useState<number | null>(null);
+  const [msgChannel, setMsgChannel] = useState<'sms' | 'kakao'>('sms');
+  const [kakaoTemplate, setKakaoTemplate] = useState('');
+  const [kakaoResult, setKakaoResult] = useState('');
+  const [kakaoSending, setKakaoSending] = useState('');
   const [bType, setBType] = useState<'all' | 'day' | 'stay'>('all');
   const [toast, setToast] = useState<{ msg: string; err?: boolean } | null>(null);
 
@@ -364,14 +371,36 @@ export default function AdminPage() {
     finally { setRecovering(''); }
   };
 
+  const sendKakao = async (mode: 'test' | 'all') => {
+    if (!smsMsg.trim()) { showToast('문구를 입력해 주세요', true); return; }
+    if (!kakaoTemplate.trim()) { showToast('알림톡 템플릿 코드를 입력해 주세요', true); return; }
+    let testTo: string | undefined;
+    if (mode === 'test') { const n = prompt('테스트로 받을 번호를 입력하세요 (내 휴대폰)', '010'); if (!n) return; testTo = n; }
+    if (mode === 'all' && !confirm('선택한 대상 전원에게 카카오 알림톡을 발송할까요?\n(건당 비용이 발생합니다)')) return;
+    setKakaoSending(mode); setKakaoResult('');
+    try {
+      const res = await fetch('/api/admin/kakao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msgType: 'ALT', event_id: smsEvent, message: smsMsg, templateCode: kakaoTemplate, testTo, audience: smsAudience }) });
+      const j = await res.json();
+      if (!res.ok) setKakaoResult(`❌ ${j.error || res.status}${j.errors?.length ? ' · ' + j.errors.join(' / ') : ''}`);
+      else if (mode === 'test') setKakaoResult(`✅ 테스트 발송 → ${j.to} (${j.sent ? '성공' : '실패'})${j.errors?.length ? ' · ' + j.errors.join(' / ') : ''}`);
+      else setKakaoResult(`✅ 발송 완료 — 대상 ${j.total} · 성공 ${j.sent} · 실패 ${j.failed}${j.errors?.length ? '\n' + j.errors.join('\n') : ''}`);
+    } catch (e) { setKakaoResult(`❌ 오류: ${e instanceof Error ? e.message : String(e)}`); }
+    finally { setKakaoSending(''); }
+  };
+
   const sendSms = async (mode: 'test' | 'all') => {
     if (!smsMsg.trim()) { showToast('문구를 입력해 주세요', true); return; }
     let testTo: string | undefined;
     if (mode === 'test') { const n = prompt('테스트로 받을 번호를 입력하세요 (내 휴대폰)', '010'); if (!n) return; testTo = n; }
-    if (mode === 'all' && !confirm('선택한 행사의 결제완료 참가자 전원에게 안내문자를 발송할까요?\n(문자는 건당 비용이 발생합니다)')) return;
+    const confirmMsg = smsAudience === 'subscribers'
+      ? '상시 구독자 전원에게 행사 소식 문자를 발송할까요?\n광고성 문자라 (광고) 표기와 수신거부 안내가 자동으로 붙습니다.\n(문자는 건당 비용이 발생합니다)'
+      : smsAudience === 'alerts'
+      ? '선택한 행사의 오픈 알림 신청자 전원에게 문자를 발송할까요?\n(문자는 건당 비용이 발생합니다)'
+      : '선택한 행사의 결제완료 참가자 전원에게 안내문자를 발송할까요?\n(문자는 건당 비용이 발생합니다)';
+    if (mode === 'all' && !confirm(confirmMsg)) return;
     setSmsSending(mode); setSmsResult('');
     try {
-      const res = await fetch('/api/admin/sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id: smsEvent, message: smsMsg, testTo }) });
+      const res = await fetch('/api/admin/sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id: smsEvent, message: smsMsg, testTo, audience: smsAudience }) });
       const j = await res.json();
       if (!res.ok) setSmsResult(`❌ ${j.error || res.status}${j.errors?.length ? ' · ' + j.errors.join(' / ') : ''}`);
       else if (mode === 'test') setSmsResult(`✅ 테스트 발송 → ${j.to} (${j.sent ? '성공' : '실패'})${j.errors?.length ? ' · ' + j.errors.join(' / ') : ''}`);
@@ -596,8 +625,7 @@ export default function AdminPage() {
     );
 
     try {
-      // unique constraint 방지: 임시값 → target 먼저 → arc 마지막
-      await clientDB.put(STORES.ARCHIVE, { ...arc, order: Date.now() });
+      // id 기준 upsert라 순서 무관 — 중간에 끊겨도 임시값이 남지 않는다
       await clientDB.put(STORES.ARCHIVE, { ...target, order: arcOrder });
       await clientDB.put(STORES.ARCHIVE, { ...arc,    order: tgtOrder });
       showToast('순서 변경 완료');
@@ -1353,32 +1381,83 @@ export default function AdminPage() {
         {/* ── SMS (참가자 안내문자) ── */}
         {tab === 'sms' && (
           <div>
-            <SectionHeader title="참가자 안내문자" sub="결제완료 참가자에게 문자 발송 · 행사별 재사용 · {이름} 자동 치환" />
+            <SectionHeader title="안내문자" sub="결제완료 참가자 또는 오픈 알림 신청자에게 문자 발송 · {이름} 자동 치환" />
+            {/* 채널 선택 */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+              {([['sms', '문자(SMS)'], ['kakao', '카카오 알림톡']] as const).map(([v, l]) => (
+                <button key={v} onClick={() => setMsgChannel(v)}
+                  style={{ fontSize: 13, fontWeight: 700, padding: '9px 18px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit',
+                    border: msgChannel === v ? '1.5px solid #12A79D' : '1.5px solid #e5e7eb',
+                    background: msgChannel === v ? '#EDFAF8' : '#fff', color: msgChannel === v ? '#0D7E76' : '#6b7280' }}>
+                  {l}
+                </button>
+              ))}
+            </div>
             {(() => {
               const bytes = [...smsMsg].reduce((n, ch) => n + (ch.charCodeAt(0) > 127 ? 2 : 1), 0);
               const type = bytes > 90 ? 'LMS(장문)' : 'SMS(단문)';
               const inp: React.CSSProperties = { width: '100%', padding: '10px 12px', border: '1.5px solid #e5e7eb', borderRadius: 8, fontSize: 14, color: '#111', boxSizing: 'border-box', fontFamily: 'inherit' };
-              const busy = !!smsSending;
+              const busy = msgChannel === 'sms' ? !!smsSending : !!kakaoSending;
+              const loadAlertCount = async (aud: 'alerts' | 'subscribers', eid: number) => {
+                setAlertCount(null);
+                try {
+                  const url = aud === 'subscribers' ? '/api/alerts?subscribers=1' : (eid ? `/api/alerts?eventId=${eid}` : '');
+                  if (!url) return;
+                  const res = await fetch(url);
+                  if (res.ok) {
+                    const rows = (await res.json()) as { phone: string }[];
+                    setAlertCount(new Set(rows.map((r) => r.phone)).size);
+                  }
+                } catch { /* noop */ }
+              };
               return (
                 <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '20px 22px', maxWidth: 640 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>받는 사람</label>
+                  <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+                    {([['bookings', '결제완료 참가자'], ['alerts', '오픈 알림 신청자'], ['subscribers', '상시 구독자(전체)']] as const).map(([v, l]) => (
+                      <button key={v} onClick={() => { setSmsAudience(v); if (v !== 'bookings') loadAlertCount(v, smsEvent); }}
+                        style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit',
+                          border: smsAudience === v ? '1.5px solid #12A79D' : '1.5px solid #e5e7eb',
+                          background: smsAudience === v ? '#EDFAF8' : '#fff', color: smsAudience === v ? '#0D7E76' : '#6b7280' }}>
+                        {l}{v !== 'bookings' && smsAudience === v && alertCount !== null ? ` (${alertCount}명)` : ''}
+                      </button>
+                    ))}
+                  </div>
+                  {smsAudience === 'subscribers' ? (
+                    <div style={{ fontSize: 12, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '10px 12px', marginBottom: 14, lineHeight: 1.6 }}>
+                      광고성 문자로 분류되어 <b>(광고) 표기 + 무료거부 gwaa.or.kr/unsubscribe</b>가 자동으로 붙어요. 행사 선택과 무관하게 구독자 전체에게 발송됩니다.
+                    </div>
+                  ) : (
+                  <>
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>행사 선택</label>
-                  <select value={smsEvent} onChange={(e) => setSmsEvent(Number(e.target.value))} style={{ ...inp, marginBottom: 14 }}>
-                    <option value={0}>전체 행사</option>
+                  <select value={smsEvent} onChange={(e) => { const eid = Number(e.target.value); setSmsEvent(eid); if (smsAudience === 'alerts') loadAlertCount('alerts', eid); }} style={{ ...inp, marginBottom: 14 }}>
+                    {smsAudience === 'bookings' && <option value={0}>전체 행사</option>}
                     {events.map((ev) => <option key={ev.id ?? ev.order} value={(ev.id ?? ev.order) as number}>{ev.title}</option>)}
                   </select>
+                  </>
+                  )}
+                  {msgChannel === 'kakao' && (
+                    <>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>알림톡 템플릿 코드 <span style={{ color: '#9ca3af', fontWeight: 400 }}>(뿌리오에서 카카오 심사 승인 후 발급)</span></label>
+                      <input value={kakaoTemplate} onChange={(e) => setKakaoTemplate(e.target.value)} placeholder="예: GWAA_NOTICE_01" style={{ ...inp, marginBottom: 14 }} />
+                    </>
+                  )}
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>문구  <span style={{ color: '#9ca3af', fontWeight: 400 }}>({'{이름}'} 은 참가자 이름으로 자동 치환)</span></label>
-                  <textarea value={smsMsg} onChange={(e) => setSmsMsg(e.target.value)} rows={6} placeholder={'예: [펫스카웃 2026] {이름}님, 9/4(금) 오후 12시부터 입장 가능합니다. 입구 안내 확인 부탁드려요. 문의 033-813-0333'} style={{ ...inp, resize: 'vertical', lineHeight: 1.6 }} />
-                  <div style={{ fontSize: 12, color: '#9ca3af', margin: '6px 0 16px' }}>글자 {smsMsg.length}자 · 약 {bytes}byte → <b style={{ color: bytes > 90 ? '#C9560F' : '#12A79D' }}>{type}</b></div>
+                  <textarea value={smsMsg} onChange={(e) => setSmsMsg(e.target.value)} rows={6} placeholder={msgChannel === 'kakao' ? '템플릿에 등록된 내용과 동일하게 입력 (#{이름} 변수 포함)' : '예: [펫스카웃 2026] {이름}님, 9/4(금) 오후 12시부터 입장 가능합니다. 입구 안내 확인 부탁드려요. 문의 033-813-0333'} style={{ ...inp, resize: 'vertical', lineHeight: 1.6 }} />
+                  {msgChannel === 'sms' && <div style={{ fontSize: 12, color: '#9ca3af', margin: '6px 0 16px' }}>글자 {smsMsg.length}자 · 약 {bytes}byte → <b style={{ color: bytes > 90 ? '#C9560F' : '#12A79D' }}>{type}</b></div>}
+                  {msgChannel === 'kakao' && <div style={{ fontSize: 12, color: '#9ca3af', margin: '6px 0 16px' }}>알림톡 — 카카오채널 친구가 아니어도 발송 가능 (알림톡 기본형)</div>}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button disabled={busy} onClick={() => sendSms('test')} style={{ fontSize: 13, fontWeight: 700, padding: '10px 16px', border: 'none', borderRadius: 8, background: '#6b7280', color: '#fff', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'inherit' }}>테스트 발송(내 번호)</button>
-                    <button disabled={busy} onClick={() => sendSms('all')} style={{ fontSize: 13, fontWeight: 700, padding: '10px 16px', border: 'none', borderRadius: 8, background: '#12A79D', color: '#fff', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'inherit' }}>참가자 전체 발송</button>
+                    <button disabled={busy} onClick={() => msgChannel === 'kakao' ? sendKakao('test') : sendSms('test')} style={{ fontSize: 13, fontWeight: 700, padding: '10px 16px', border: 'none', borderRadius: 8, background: '#6b7280', color: '#fff', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'inherit' }}>테스트 발송(내 번호)</button>
+                    <button disabled={busy} onClick={() => msgChannel === 'kakao' ? sendKakao('all') : sendSms('all')} style={{ fontSize: 13, fontWeight: 700, padding: '10px 16px', border: 'none', borderRadius: 8, background: msgChannel === 'kakao' ? '#FEE500' : '#12A79D', color: msgChannel === 'kakao' ? '#3A1D1D' : '#fff', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'inherit' }}>
+                      {smsAudience === 'subscribers' ? '구독자 전체 발송' : smsAudience === 'alerts' ? '알림 신청자 전체 발송' : '참가자 전체 발송'}
+                    </button>
                   </div>
-                  {smsSending && <div style={{ fontSize: 12, color: '#92400e', marginTop: 10 }}>발송 중… ({smsSending})</div>}
-                  {smsResult && <div style={{ fontSize: 12.5, color: smsResult.startsWith('✅') ? '#0A5F59' : '#dc2626', marginTop: 10, fontWeight: 600, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{smsResult}</div>}
+                  {(smsSending || kakaoSending) && <div style={{ fontSize: 12, color: '#92400e', marginTop: 10 }}>발송 중…</div>}
+                  {smsResult && msgChannel === 'sms' && <div style={{ fontSize: 12.5, color: smsResult.startsWith('✅') ? '#0A5F59' : '#dc2626', marginTop: 10, fontWeight: 600, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{smsResult}</div>}
+                  {kakaoResult && msgChannel === 'kakao' && <div style={{ fontSize: 12.5, color: kakaoResult.startsWith('✅') ? '#0A5F59' : '#dc2626', marginTop: 10, fontWeight: 600, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{kakaoResult}</div>}
                   <div style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 14, lineHeight: 1.7, borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
-                    ※ 대상 = 선택 행사의 <b>결제완료 + 전화번호 보유</b> 참가자(번호 중복 자동 제거).<br />
-                    ※ 문자 발송은 <b>알리고(aligo) API키·발신번호</b> 등록 후 작동합니다. (발신번호 사전등록 필요)<br />
-                    ※ 건당 비용 발생 · 정보성 안내 문구 권장(광고성이면 (광고)·수신거부 필수).
+                    ※ 대상 = {smsAudience === 'subscribers' ? <><b>상시 행사 소식 구독자 전체</b>(번호 중복 자동 제거 · 수신거부자 자동 제외)</> : smsAudience === 'alerts' ? <>선택 행사의 <b>오픈 알림 신청자</b>(번호 중복 자동 제거 · 발송 시 알림완료 기록)</> : <>선택 행사의 <b>결제완료 + 전화번호 보유</b> 참가자(번호 중복 자동 제거)</>}.<br />
+                    {msgChannel === 'sms' ? <>※ 문자 발송은 <b>뿌리오(ppurio) 연동</b> 후 작동합니다 — 기업회원 가입 → 발신번호 등록 → API 연동 신청(인증키·발송 IP 등록) → 환경변수 3개.<br />※ 건당 비용 발생 · 정보성 안내 문구 권장(광고성이면 (광고)·수신거부 필수).</> : <>※ 알림톡은 <b>뿌리오 카카오채널 등록 + 템플릿 심사 승인</b> 후 사용 가능 — 발신프로필 @강원도반려동물협회 등록 완료 · 템플릿은 뿌리오에서 신청 후 카카오 심사 2~3일.<br />※ 환경변수 <b>PPURIO_KAKAO_PROFILE</b> Vercel에도 등록 필요.</>}
                   </div>
                 </div>
               );
@@ -1387,56 +1466,91 @@ export default function AdminPage() {
         )}
 
         {/* ── Events ── */}
-        {tab === 'events' && (
-          <div>
-            <SectionHeader title="행사 관리" sub="다가오는 행사 먼저 · 상태·기간·모집여부 자동 표시" onAdd={() => { setEditEvent({}); setEventModal(true); }} addLabel="+ 행사 추가" />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
-              {[...events].sort((a, b) => {
-                const ea = effectiveStatus(a) === 'ended', eb = effectiveStatus(b) === 'ended';
-                if (ea !== eb) return ea ? 1 : -1; // 예정/진행중 먼저
-                const sa = eventDates(a).start?.getTime() ?? 0, sb = eventDates(b).start?.getTime() ?? 0;
-                return ea ? sb - sa : sa - sb; // 예정=임박순 / 종료=최근순
-              }).map((ev) => {
-                const est = effectiveStatus(ev);
-                const stMeta = { upcoming: { t: '예정', c: '#c2410c', bg: '#fff7ed' }, live: { t: '진행중', c: '#0D7E76', bg: '#EDFAF8' }, ended: { t: '종료', c: '#6b7280', bg: '#f3f4f6' }, soon: { t: '임박', c: '#c2410c', bg: '#fff7ed' } }[est];
-                const { start, end } = eventDates(ev);
-                const period = start ? `${start.toISOString().slice(0, 10)}${end && end.getTime() !== start.getTime() ? ` ~ ${end.toISOString().slice(0, 10)}` : ''}` : (ev.date || '날짜 미설정');
-                return (
-                <div key={ev.id} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
-                  <div style={{ aspectRatio: '1/1', background: ev.imageData ? `url(${ev.imageData}) center/cover` : 'linear-gradient(135deg,#e8f5e9,#c8e6c9)' }} />
-                  <div style={{ padding: '16px 18px' }}>
-                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
-                      <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 9999, color: stMeta.c, background: stMeta.bg }}>{stMeta.t}</span>
-                      {ev.sellerOpen && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 9999, color: '#0D7E76', background: '#EDFAF8', border: '1px solid #BFF3EC' }}>셀러모집</span>}
-                      {ev.surveyOpen && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 9999, color: '#1d4ed8', background: '#eff6ff', border: '1px solid #bfdbfe' }}>설문중</span>}
-                    </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 4 }}>{ev.title}</div>
-                    <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10 }}>{period} · {ev.loc}</div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button onClick={() => { setEditEvent({ ...ev, _key: ev.id }); setEventModal(true); }} style={btnEdit}>수정</button>
-                      <button onClick={() => deleteEvent(ev.id!)} style={btnDel}>삭제</button>
-                      <a href={`/events/${ev.id}`} target="_blank" rel="noopener noreferrer" style={{ ...btnEdit, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>미리보기</a>
-                    </div>
-                  </div>
+        {tab === 'events' && (() => {
+          const activeEvents = events.filter((e) => effectiveStatus(e) !== 'ended')
+            .sort((a, b) => (eventDates(a).start?.getTime() ?? 0) - (eventDates(b).start?.getTime() ?? 0)); // 임박순
+          const endedEvents = events.filter((e) => effectiveStatus(e) === 'ended')
+            .sort((a, b) => (eventDates(b).start?.getTime() ?? 0) - (eventDates(a).start?.getTime() ?? 0)); // 최근순
+          const renderEventCard = (ev: EventCard) => {
+            const est = effectiveStatus(ev);
+            const stMeta = { upcoming: { t: '예정', c: '#c2410c', bg: '#fff7ed' }, live: { t: '진행중', c: '#0D7E76', bg: '#EDFAF8' }, ended: { t: '종료', c: '#6b7280', bg: '#f3f4f6' }, soon: { t: '임박', c: '#c2410c', bg: '#fff7ed' } }[est];
+            const { start, end } = eventDates(ev);
+            const period = start ? `${start.toISOString().slice(0, 10)}${end && end.getTime() !== start.getTime() ? ` ~ ${end.toISOString().slice(0, 10)}` : ''}` : (ev.date || '날짜 미설정');
+            return (
+            <div key={ev.id} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
+              <div style={{ aspectRatio: '1/1', background: ev.imageData ? `url(${ev.imageData}) center/cover` : 'linear-gradient(135deg,#e8f5e9,#c8e6c9)' }} />
+              <div style={{ padding: '16px 18px' }}>
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 9999, color: stMeta.c, background: stMeta.bg }}>{stMeta.t}</span>
+                  {ev.sellerOpen && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 9999, color: '#0D7E76', background: '#EDFAF8', border: '1px solid #BFF3EC' }}>셀러모집</span>}
+                  {ev.surveyOpen && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 9999, color: '#1d4ed8', background: '#eff6ff', border: '1px solid #bfdbfe' }}>설문중</span>}
                 </div>
-                );
-              })}
+                <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 4 }}>{ev.title}</div>
+                <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10 }}>{period} · {ev.loc}</div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <button onClick={() => { setEditEvent({ ...ev, _key: ev.id }); setEventModal(true); }} style={btnEdit}>수정</button>
+                  <button onClick={() => deleteEvent(ev.id!)} style={btnDel}>삭제</button>
+                  <a href={`/events/${ev.id}`} target="_blank" rel="noopener noreferrer" style={{ ...btnEdit, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>미리보기</a>
+                </div>
+              </div>
+            </div>
+            );
+          };
+          return (
+          <div>
+            <SectionHeader title="행사 관리" sub="예정·진행 중인 행사 — 종료되면 아래로 접히고, 사이트 '지난 행사'(아카이브 탭)에 자동 합류" onAdd={() => { setEditEvent({}); setEventModal(true); }} addLabel="+ 행사 추가" />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
+              {activeEvents.map(renderEventCard)}
               <button onClick={() => { setEditEvent({}); setEventModal(true); }} style={{ background: '#f8fafc', border: '2px dashed #d1d5db', borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', minHeight: 140 }}>
                 <span style={{ fontSize: 24, opacity: 0.4 }}>+</span>
                 <span style={{ fontSize: 13, color: '#9ca3af' }}>행사 추가</span>
               </button>
             </div>
+            {endedEvents.length > 0 && (
+              <details style={{ marginTop: 28 }}>
+                <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: '#6b7280', padding: '12px 16px', background: '#f8fafc', border: '1.5px solid #e5e7eb', borderRadius: 10, userSelect: 'none' }}>
+                  종료된 행사 {endedEvents.length}건 — 사이트 &lsquo;지난 행사&rsquo;에 노출 중 (펼치기)
+                </summary>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginTop: 16 }}>
+                  {endedEvents.map(renderEventCard)}
+                </div>
+              </details>
+            )}
           </div>
-        )}
+          );
+        })()}
 
-        {/* ── Archive ── */}
+        {/* ── Archive — 사이트 '지난 행사'와 동일한 병합 뷰 ── */}
         {tab === 'archive' && (() => {
-          const sortedForAdmin = [...archives].sort((a, b) => (a.order || 0) - (b.order || 0));
+          const merged = buildPastItems(events, archives);
+          const arcSorted = [...archives].sort((a, b) => (a.order || 0) - (b.order || 0));
+          const arcIdxOf = (arc: ArchiveEvent) => arcSorted.findIndex((a) => a.order === arc.order);
           return (
           <div>
-            <SectionHeader title="아카이브 행사" sub="지난 행사 기록 관리 — ↑↓ 로 순서 조정, 썸네일 클릭으로 대표 이미지 설정" onAdd={() => { setEditArchive({}); setArchiveModal(true); }} addLabel="+ 행사 추가" />
+            <SectionHeader title="지난 행사 (사이트 노출순)" sub="홈페이지 /events '지난 행사'와 같은 순서 — 날짜순 자동 정렬, ↑↓는 연도만 있는 행사끼리 순서 조정 · 상세행사(틸 테두리)는 행사관리 탭에서 수정" onAdd={() => { setEditArchive({}); setArchiveModal(true); }} addLabel="+ 아카이브 추가" />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
-              {sortedForAdmin.map((arc, listIdx) => {
+              {merged.map((m) => {
+                if (m.kind === 'event') {
+                  const ev = m.event!;
+                  return (
+                  <div key={m.key} style={{ background: '#fff', border: '1.5px solid #9ED9D4', borderRadius: 12, overflow: 'hidden' }}>
+                    <div style={{ height: 120, position: 'relative', background: m.thumb ? `url(${m.thumb}) center/cover` : 'linear-gradient(135deg,#e8f5e9,#a5d6a7)' }}>
+                      <span style={{ position: 'absolute', top: 10, left: 10, background: '#0D7E76', color: '#fff', fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 9999 }}>상세행사</span>
+                    </div>
+                    <div style={{ padding: '14px 16px' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#111', marginBottom: 3 }}>{m.title}</div>
+                      <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10 }}>{m.year} · {m.loc} · 후기 페이지 유지</div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <button onClick={() => switchTab('events')} style={btnEdit}>행사관리에서 수정</button>
+                        <a href={`/events/${ev.id}`} target="_blank" rel="noopener noreferrer" style={{ ...btnEdit, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>미리보기</a>
+                      </div>
+                    </div>
+                  </div>
+                  );
+                }
+                const arc = m.archive!;
+                const listIdx = arcIdxOf(arc);
+                const sortedForAdmin = arcSorted;
                 const thumb = arc.imageData || (arc.images && arc.images[0]) || null;
                 return (
                 <div key={arc.order} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>

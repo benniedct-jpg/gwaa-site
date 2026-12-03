@@ -13,6 +13,7 @@ import { staggerContainer, fadeUp } from '@/lib/animations';
 import { PhotoGallery } from '@/components/ui/gallery';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { effectiveStatus, pickFlagship, ddayFrom } from '@/lib/eventStatus';
+import { buildPastItems } from '@/lib/pastEvents';
 
 const STATUS_LABELS: Record<EventStatus, string> = {
   live: 'LIVE', soon: 'SOON', upcoming: 'UPCOMING', ended: 'ENDED',
@@ -139,59 +140,8 @@ export default function EventsContent({
   };
 
   // ── 지난 행사 = 종료된 상세행사(event_cards, status:'ended') + 아카이브 스토어 병합 ──
-  // 날짜(시작일) 앞 8자리(YYYYMMDD) 기준 최신순. 종료된 상세행사는 상세페이지(/events/[id])로 링크해 후기 유지.
-  const dateKey8 = (s?: string, y?: number) =>
-    (s || String(y ?? '')).replace(/[^0-9]/g, '').slice(0, 8).padEnd(8, '0');
-  const yearOf = (s?: string, fallback?: number) => {
-    const m = (s || '').match(/\d{4}/);
-    return m ? Number(m[0]) : (fallback ?? new Date().getFullYear());
-  };
-  // 정렬키/연도: 정확한 종료일(end_date)·시작일 우선 → date_text 폴백 (date_text가 "2026년"처럼 불완전해도 정확히 정렬)
-  const eventKey8 = (e: EventCard) => {
-    const d = e.endDate || e.startDate;
-    return d ? d.replace(/[^0-9]/g, '').slice(0, 8).padEnd(8, '0') : dateKey8(e.date);
-  };
-  const eventYear = (e: EventCard) => {
-    const d = e.endDate || e.startDate;
-    return d ? Number(d.slice(0, 4)) : yearOf(e.date);
-  };
-
-  type PastItem = {
-    key: string; href: string; title: string; loc?: string; year: number;
-    date?: string; thumb?: string | null; ppl?: string | number; feat?: boolean; sortKey: string;
-  };
-
-  const endedEvents: PastItem[] = filtered
-    .filter((e) => effectiveStatus(e) === 'ended')
-    .map((e) => ({
-      key: `ev-${e.id ?? e.order}`,
-      href: `/events/${e.id ?? e.order}`,
-      title: e.title,
-      loc: e.loc,
-      year: eventYear(e),
-      date: e.date,
-      thumb: e.imageData || (e.images && e.images[0]) || null,
-      feat: false,
-      sortKey: eventKey8(e),
-    }));
-
-  const archiveItems: PastItem[] = [...archives].map((a) => ({
-    key: `arc-${a.id ?? a.order}`,
-    href: `/events/archive/${a.id ?? a.order}`,
-    title: a.title,
-    loc: a.loc,
-    year: a.year,
-    date: a.date,
-    thumb: a.imageData || (a.images && a.images[0]) || null,
-    ppl: a.ppl,
-    feat: a.feat,
-    sortKey: dateKey8(a.date, a.year),
-  }));
-
-  const sortedPast = [...endedEvents, ...archiveItems].sort((a, b) => {
-    if (b.sortKey !== a.sortKey) return b.sortKey > a.sortKey ? 1 : -1;
-    return 0;
-  });
+  // 병합·정렬 로직은 lib/pastEvents 단일 소스 — 관리자 아카이브 탭과 동일.
+  const sortedPast = buildPastItems(filtered, archives);
 
   const years = [...new Set(sortedPast.map((p) => p.year))].sort((a, b) => b - a);
 
@@ -224,7 +174,7 @@ export default function EventsContent({
               {ev.loc && <span style={chipTeal}>📍 {regionOf(ev.loc) || ev.loc}</span>}
               {ev.benefit && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#C9560F', background: '#FFE7D3', borderRadius: 9999, padding: '7px 13px' }}>🎟 {ev.benefit}</span>}
             </div>
-            <span style={{ display: 'inline-block', marginTop: 20, background: '#0D7E76', color: '#fff', fontWeight: 700, fontSize: 14, padding: '12px 26px', borderRadius: 9999, alignSelf: 'flex-start' }}>{ev.ctaText?.includes('예약') ? '예약하기 →' : '자세히 보기 →'}</span>
+            <span style={{ display: 'inline-block', marginTop: 20, background: '#0D7E76', color: '#fff', fontWeight: 700, fontSize: 14, padding: '12px 26px', borderRadius: 9999, alignSelf: 'flex-start' }}>{ev.ctaText?.includes('예약') ? '예약하기 →' : (!ev.link && effectiveStatus(ev) === 'upcoming') ? '🔔 오픈 알림 받기 →' : '자세히 보기 →'}</span>
           </div>
         </div>
       </Link>

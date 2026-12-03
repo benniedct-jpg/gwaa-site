@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { sendSellerApplyEmail } from '@/lib/email';
+import { clientIp, lockedMinutes, recordFail } from '@/lib/security/rateLimit';
+
+// 공개 폼 입력 길이 제한 — 비정상적으로 긴 입력(도배·대용량 저장) 차단
+const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 
 // 프리마켓 셀러 모집 신청 (공개)
 // body: { event_id, brand_name, rep_name, phone, email?, category?, items?, needs_power?, needs_table?, vehicle?, sns?, biz_no?, privacy_agreed }
@@ -8,9 +12,15 @@ export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
 
+  // 같은 IP에서 1시간 내 10건 넘게 접수하면 1시간 제한 — 접수 확인 메일을 임의 주소로 반복 발송시키는 것 방지
+  const ip = clientIp(req.headers);
+  if (await lockedMinutes('seller-apply', ip) > 0) {
+    return NextResponse.json({ error: '신청이 너무 많이 접수되어 잠시 제한되었어요. 잠시 후 다시 시도하거나 033-813-0333으로 문의해 주세요.' }, { status: 429 });
+  }
+
   const event_id = Number(b.event_id);
-  const brand_name = String(b.brand_name ?? '').trim();
-  const rep_name = String(b.rep_name ?? '').trim();
+  const brand_name = clip(b.brand_name, 60);
+  const rep_name = clip(b.rep_name, 40);
   const phone = String(b.phone ?? '').trim();
   if (!event_id || !brand_name || !rep_name || !phone) {
     return NextResponse.json({ error: '브랜드명·대표자·연락처를 입력해 주세요.' }, { status: 400 });
@@ -19,7 +29,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: '개인정보 수집·이용 동의가 필요합니다.' }, { status: 400 });
   }
   const join_type = b.join_type === 'fee' ? 'fee' : 'sponsor';
-  const sponsor_items = String(b.sponsor_items ?? '').trim();
+  const sponsor_items = clip(b.sponsor_items, 500);
   if (join_type === 'sponsor' && !sponsor_items) {
     return NextResponse.json({ error: '후원물품 제공을 선택하셨어요. 제공하실 물품·수량을 적어주세요.' }, { status: 400 });
   }
@@ -72,15 +82,15 @@ export async function POST(req: NextRequest) {
     brand_name,
     rep_name,
     phone,
-    email: String(b.email ?? '').trim(),
-    category: String(b.category ?? '').trim(),
-    items: String(b.items ?? '').trim(),
+    email: clip(b.email, 120),
+    category: clip(b.category, 60),
+    items: clip(b.items, 1000),
     needs_power: b.needs_power === true,
     needs_table: b.needs_table === true,
-    vehicle: String(b.vehicle ?? '').trim(),
-    sns: String(b.sns ?? '').trim(),
-    biz_no: String(b.biz_no ?? '').trim(),
-    strengths: String(b.strengths ?? '').trim(),
+    vehicle: clip(b.vehicle, 40),
+    sns: clip(b.sns, 200),
+    biz_no: clip(b.biz_no, 20),
+    strengths: clip(b.strengths, 1000),
     logo_url,
     join_type,
     sponsor_items,
@@ -88,7 +98,8 @@ export async function POST(req: NextRequest) {
     status: 'pending',
   };
   const ins = await db().from('event_sellers').insert(rec).select('id').single();
-  if (ins.error) return NextResponse.json({ error: ins.error.message }, { status: 500 });
+  if (ins.error) { console.error('[sellers/apply]', ins.error.message); return NextResponse.json({ error: '신청 저장 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
+  await recordFail('seller-apply', ip, 10, 60 * 60 * 1000); // 접수 1건 기록(10건째에 1시간 제한)
 
   // 접수 확인 메일 (이메일 입력 시 · 실패해도 신청은 성공 처리)
   if (rec.email) {

@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef } from 'react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { safeLink } from '@/lib/utils';
 import { useGWAADB } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
 import { ActivityCard } from '@/types';
@@ -16,31 +16,12 @@ const TAG_COLORS: Record<string, 'green' | 'blue' | 'amber'> = {
   green: 'green', blue: 'blue', amber: 'amber',
 };
 
-function TiltCard({ card, isMobile }: { card: ActivityCard; isMobile: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useTransform(y, [-0.5, 0.5], [6, -6]);
-  const rotateY = useTransform(x, [-0.5, 0.5], [-6, 6]);
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current || isMobile) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
+function ActivityCardItem({ card, isMobile }: { card: ActivityCard; isMobile: boolean }) {
   return (
     <motion.div
-      ref={ref}
       variants={fadeUp}
-      onMouseMove={onMouseMove}
-      onMouseLeave={() => { x.set(0); y.set(0); }}
       whileHover={!isMobile ? { y: -6, boxShadow: '0 12px 40px rgba(0,0,0,0.12)', borderColor: 'rgba(18,167,157,0.3)' } : undefined}
       style={{
-        rotateX: isMobile ? undefined : rotateX,
-        rotateY: isMobile ? undefined : rotateY,
-        transformStyle: 'preserve-3d',
         background: '#fff',
         border: '1.5px solid #e5e7eb',
         borderRadius: 14,
@@ -79,7 +60,7 @@ function TiltCard({ card, isMobile }: { card: ActivityCard; isMobile: boolean })
           {card.desc}
         </p>
         <Link
-          href={card.link}
+          href={safeLink(card.link)}
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
             fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",
@@ -142,7 +123,7 @@ export default function ActivityCards({ initialData }: { initialData?: ActivityC
           gap: isMobile ? 14 : 20,
         }}>
           {cards.map((card) => (
-            <TiltCard key={card.id ?? card.order} card={card} isMobile={isMobile} />
+            <ActivityCardItem key={card.id ?? card.order} card={card} isMobile={isMobile} />
           ))}
         </div>
       </motion.div>
