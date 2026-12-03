@@ -12,45 +12,31 @@ export function formatKoreanNumber(n: number): string {
   return n.toLocaleString('ko-KR');
 }
 
+// 상단 메뉴 5개 (2026-12 개편). 기존 페이지(/education·/support·/contact 등)는 그대로 두고 푸터에서 연결.
+// children은 Nav가 쓰지 않지만 NavItem 타입 호환을 위해 남겨 둔다.
 export const NAV_MENU = [
-  { label: 'ABOUT', href: '/about', children: [
-    { label: '협회 소개',        href: '/about#intro' },
-    { label: '설립 목적 & 비전', href: '/about#vision' },
-    { label: '주요 활동 실적',   href: '/about#activities' },
-    { label: '협회 연혁',        href: '/about#history' },
+  { label: '멤버십',    href: '/mateship', children: [
+    { label: '혜택',      href: '/mateship#benefits' },
+    { label: '제휴처',    href: '/mateship#partners' },
+    { label: '가입하기',  href: '/mateship#join' },
   ]},
-  { label: 'EDUCATION', href: '/education', children: [
-    { label: '독스포츠 — 어질리티',          href: '/education#dogsports' },
-    { label: '오비디언스 교육',              href: '/education#obedience' },
-    { label: '반려동물행동지도사 국가자격증', href: '/education#license' },
-    { label: '반려동물 에티켓 교육',         href: '/education#etiquette' },
-    { label: '교육 신청',                   href: '/education#apply' },
-  ]},
-  { label: 'EVENTS', href: '/events', children: [
+  { label: '행사',      href: '/events', children: [
     { label: '다가오는 행사',     href: '/events#upcoming' },
     { label: '지난 행사 아카이브', href: '/events#archive' },
   ]},
-  { label: 'MATESHIP', href: '/mateship', children: [
-    { label: '멤버십 소개',    href: '/mateship#intro' },
-    { label: '연간 절약 계산기', href: '/mateship#calculator' },
-    { label: '전체 혜택',      href: '/mateship#benefits' },
-    { label: '제휴업체 목록',   href: '/mateship#partners' },
-    { label: '가입 방법',      href: '/mateship#join' },
-    { label: 'FAQ',           href: '/mateship#faq' },
+  { label: '반려 여행',  href: '/travel', children: [
+    { label: '여행 코스·장소',  href: '/travel' },
+    { label: '동물병원 찾기',   href: '/vets' },
+    { label: '응급 가이드',     href: '/emergency' },
   ]},
-  { label: 'TRAVEL', href: '/travel', children: [
-    { label: '반려동물 동반 지도', href: '/travel#map' },
-    { label: '전체 장소 보기',   href: '/travel#places' },
-    { label: '🏥 동물병원 찾기 (시군별 162곳)', href: '/vets' },
-    { label: '🆘 응급 가이드 · 야간 동물병원', href: '/emergency' },
+  { label: '함께하기',  href: '/partners', children: [
+    { label: '회원사 신청', href: '/partners' },
+    { label: '기업 협찬',   href: '/partners?tab=sponsor' },
   ]},
-  { label: 'SUPPORT', href: '/support', children: [
-    { label: '멤버십 가입',  href: '/mateship#join' },
-    { label: '후원 안내',    href: '/support' },
-  ]},
-  { label: 'CONTACT', href: '/contact', children: [
-    { label: '연락처',      href: '/contact#channels' },
-    { label: '카카오 채널', href: 'https://pf.kakao.com/_wipZX' },
+  { label: '협회 소개',  href: '/about', children: [
+    { label: '협회 소개',   href: '/about' },
+    { label: '교육 프로그램', href: '/education' },
+    { label: '문의하기',    href: '/contact' },
   ]},
 ];
 

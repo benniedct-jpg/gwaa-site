@@ -8,7 +8,9 @@ const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-ser
 
 const REGIONS = ['춘천','원주','강릉','속초','양양','고성','평창','홍천','인제','삼척','정선','영월','기타'];
 
-type Kind = 'travel' | 'mateship';
+// sponsor: 기업 협찬 문의. DB(proposals.kind)·관리자 화면은 그대로 두려고 kind='mateship'으로 저장하고
+// 메시지 앞에 [기업 협찬]을 붙여 구분한다(관리자 '제안접수' 탭에서 확인).
+type Kind = 'travel' | 'mateship' | 'sponsor';
 
 const COPY: Record<Kind, { title: string; sub: string; catLabel: string; catPlaceholder: string; nameLabel: string }> = {
   travel: {
@@ -24,6 +26,13 @@ const COPY: Record<Kind, { title: string; sub: string; catLabel: string; catPlac
     catLabel: '업종',
     catPlaceholder: '숙박 · 카페 · 캠핑 · 펫푸드 · 교육 등',
     nameLabel: '업체(브랜드)명',
+  },
+  sponsor: {
+    title: '기업 협찬 문의',
+    sub: '행사 현장 부스·물품·브랜드 소개 등 함께하고 싶은 방식을 남겨 주시면 담당자가 행사 일정에 맞춰 연락드릴게요.',
+    catLabel: '업종',
+    catPlaceholder: '펫푸드 · 용품 · 여행 · 금융 · 공공기관 등',
+    nameLabel: '기업(브랜드)명',
   },
 };
 
@@ -81,7 +90,12 @@ export default function ProposalModal({
       const res = await fetch('/api/data/proposals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, ...form, created_at: new Date().toISOString() }),
+        body: JSON.stringify({
+          ...form,
+          kind: kind === 'sponsor' ? 'mateship' : kind,
+          message: kind === 'sponsor' ? `[기업 협찬] ${form.message}`.trim() : form.message,
+          created_at: new Date().toISOString(),
+        }),
       });
       if (!res.ok) throw new Error('전송에 실패했어요');
       setDone(true);
@@ -134,7 +148,7 @@ export default function ProposalModal({
             ) : (
               <div style={{ padding: '30px 28px 28px' }}>
                 <p style={{ fontFamily: MONO, fontSize: 11, color: '#12A79D', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 6px' }}>
-                  {kind === 'travel' ? 'PLACE PROPOSAL' : 'PARTNERSHIP PROPOSAL'}
+                  {kind === 'travel' ? 'PLACE PROPOSAL' : kind === 'sponsor' ? 'SPONSORSHIP' : 'PARTNERSHIP PROPOSAL'}
                 </p>
                 <h3 style={{ fontFamily: BEBAS, fontSize: 27, color: '#111', letterSpacing: '0.02em', margin: '0 0 8px' }}>{c.title}</h3>
                 <p style={{ fontSize: 13, color: '#6b7280', lineHeight: 1.6, margin: '0 0 22px' }}>{c.sub}</p>

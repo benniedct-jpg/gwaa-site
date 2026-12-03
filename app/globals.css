@@ -56,10 +56,26 @@
   --text-h1:       clamp(36px, 5vw, 64px);
   --text-h2:       clamp(26px, 4vw, 48px);
   --text-h3:       clamp(18px, 2.5vw, 26px);
+  --text-hero:     clamp(34px, 5.2vw, 64px);   /* 홈 히어로 제목 */
+  --text-section:  clamp(26px, 3.2vw, 40px);   /* 섹션 제목 */
+  --text-card:     clamp(18px, 1.6vw, 21px);   /* 카드 제목 */
   --text-body-lg:  16px;
   --text-body:     15px;
   --text-sm:       13px;
   --text-xs:       12px;
+
+  /* 중립색·틴트 (2026-12 홈 개편: 인라인 hex 대신 이 토큰을 Tailwind 클래스로 사용) */
+  --color-ink:          #111111;   /* 제목 */
+  --color-ink-soft:     #374151;   /* 본문 */
+  --color-muted:        #6b7280;   /* 보조 텍스트 */
+  --color-line:         #e5e7eb;   /* 구분선·카드 테두리 */
+  --color-surface:      #f7f8f8;   /* 교대 섹션 배경 */
+  --color-teal-tint:    #edfaf8;   /* 틸 연한 배경 */
+  --color-teal-deep:    #0b5e58;   /* 틸 진한 텍스트(작은 글자 대비 확보) */
+  --color-orange-tint:  #fff4ec;   /* 오렌지 연한 배경 */
+  --color-kakao:        #fee500;   /* 카카오 채널 버튼(브랜드 규정색) */
+
+  --font-heading: var(--font-gothic), 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
   /* 레이아웃 */
   --content-max:         1280px;
@@ -68,65 +84,69 @@
 }
 
 /* ── Reset ── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* @layer base 안에 둔다: 레이어 밖에 있으면 Tailwind 유틸리티(p-6, mx-auto, bg-teal 등)를 전부 덮어써서
+   클래스가 무시됐다(그래서 예전 코드는 인라인 style만 썼음). 인라인 style은 레이어와 무관하게 계속 우선한다. */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
 
-body {
-  font-family: var(--font-sans);
-  background: #ffffff;
-  color: #111111;
-  line-height: 1.6;
-  overflow-x: hidden;
-  padding-top: 64px;
-  -webkit-tap-highlight-color: transparent;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
+  body {
+    font-family: var(--font-sans);
+    background: #ffffff;
+    color: #111111;
+    line-height: 1.6;
+    overflow-x: hidden;
+    padding-top: 64px;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 
-img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: pointer; border: none; background: none; }
-ul, ol { list-style: none; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  ul, ol { list-style: none; }
 
-/* Better text selection */
-::selection {
-  background: rgba(18,167,157, 0.15);
-  color: #111;
-}
+  /* Better text selection */
+  ::selection {
+    background: rgba(18,167,157, 0.15);
+    color: #111;
+  }
 
-/* Smooth placeholder */
-::placeholder { color: #b0b8c1; transition: opacity 0.18s; }
-:focus::placeholder { opacity: 0.5; }
+  /* Smooth placeholder */
+  ::placeholder { color: #b0b8c1; transition: opacity 0.18s; }
+  :focus::placeholder { opacity: 0.5; }
 
-/* Image quality */
-img { image-rendering: -webkit-optimize-contrast; }
+  /* Image quality */
+  img { image-rendering: -webkit-optimize-contrast; }
 
-/* Better link transitions */
-a { transition: opacity 0.15s; }
-a:hover { opacity: 0.8; }
-/* But exclude styled links */
-a[style]:hover, a[class]:hover { opacity: 1; }
+  /* Better link transitions */
+  a { transition: opacity 0.15s; }
+  a:hover { opacity: 0.8; }
+  /* But exclude styled links */
+  a[style]:hover, a[class]:hover { opacity: 1; }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #f3f4f6; }
-::-webkit-scrollbar-thumb { background: #12A79D; border-radius: 2px; }
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #f3f4f6; }
+  ::-webkit-scrollbar-thumb { background: #12A79D; border-radius: 2px; }
 
-/* ── Focus Visible ── */
-*:focus-visible {
-  outline: 2px solid #12A79D;
-  outline-offset: 3px;
-  border-radius: 4px;
+  /* ── Focus Visible ── */
+  *:focus-visible {
+    outline: 2px solid #12A79D;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 /* ── Ticker Animation ── */

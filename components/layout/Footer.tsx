@@ -13,6 +13,7 @@ const NAV_COLS = [
       { label: '협회 소개',   href: '/about' },
       { label: '협회 연혁',   href: '/about#history' },
       { label: '주요 사업',   href: '/about#activities' },
+      { label: '회원사·협찬 문의', href: '/partners' },
       { label: '문의하기',   href: '/contact' },
     ],
   },
