@@ -1,6 +1,9 @@
 // 협회 연혁 (2026-12 개편). 문구: 코덱스 초안(gwaa-review/codex-history-critique.md) 기준, 기록문 톤·한 줄.
-// 원칙: 확인된 사실만 노출. 확인 안 된 회차·월·주최·참가 인원은 빼 두고, 수현 확인 후 채운다(gwaa-review/history-plan.md 질문 1~5).
+// 원칙: 확인된 사실만 노출. 확인 안 된 회차·월·주최·참가 인원은 빼 두고, 수현 확인 후 채운다.
 // 행사별 참가 인원은 근거 확인 전까지 표기하지 않는다. 누적 참가자 4만명+만 사용.
+// [확인 필요] 대표 변경(김수현→이지영) 취임 연월 — 법인 등기 확인 필요 (codex-hist-1.md)
+// [확인 필요] 핫도그앱 협약 날짜·명칭 — 공개 자료로 확인 불가 (codex-hist-3.md)
+// [확인 필요] 사단법인 등록 연월 — 사업자 등록일 2022-07-27 (참고값, 법인 등기일과 다를 수 있음)
 
 export type HistoryKind = '축제' | '교육' | '공익' | '협약';
 
@@ -23,8 +26,14 @@ export const HISTORY: { year: number; items: HistoryItem[] }[] = [
   {
     year: 2026,
     items: [
+      { date: '2026.11', title: '가평 반려가족 레트로 문화행사 「멍춘선 1939」', place: '가평', kind: '축제' },
+      { date: '2026.10', title: '원주시 반려견 산책교육 햅삐 2기', place: '원주', kind: '교육' },
+      { date: '2026.10', title: '2026 원주시 반려동물 문화행사 「웰니스클럽」', host: '원주시 주최 · 협회 주관', place: '원주', kind: '축제' },
+      { date: '2026.09', title: '제4회 강릉시반려동물문화축제 「올림펫」', host: '강릉시 주최 · 협회 주관', place: '강릉', kind: '축제' },
+      { date: '2026.09', title: '2026 Camping with Petscout', place: '강원', kind: '축제' },
+      { date: '2026.08', title: '반려동물 동반 프라이빗 해변 — 썬베드비치', place: '고성', kind: '축제' },
+      { date: '2026.07', title: '2026 고성 미션트레킹 & 힐링 비치', place: '고성', kind: '축제' },
       { date: '2026', title: '제1회 청주시 반려동물 문화행사 「학교종이댕댕댕」', place: '청주', kind: '축제' },
-      { date: '2026', title: '원주시 반려견 산책교육 햅삐 산책크루', place: '원주', kind: '교육' },
     ],
   },
   {
@@ -35,7 +44,7 @@ export const HISTORY: { year: number; items: HistoryItem[] }[] = [
       { date: '2025.10', title: 'Mission Dog Trekking 2025', place: '고성', kind: '축제' },
       { date: '2025.08', title: 'Beach Yoga 2025 고성', place: '고성', kind: '축제' },
       { date: '2025.06', title: '2025 활짝펫', place: '가평', kind: '축제' },
-      { date: '2025.05–11', title: '원주시 반려견 산책교육 햅삐 산책크루 1·2기', place: '원주', kind: '교육' },
+      { date: '2025.05–11', title: '원주시 반려견 산책교육 햅삐 산책크루 1기', place: '원주', kind: '교육' },
     ],
   },
   {
