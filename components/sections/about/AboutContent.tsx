@@ -5,7 +5,7 @@ import CountUp from '@/components/shared/CountUp';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { staggerContainer, fadeUp } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import HistoryTimeline from './HistoryTimeline';
+import HistoryFeed from './HistoryFeed';
 
 const VALUES = [
   { label: '설립 목적', text: '반려동물과 사람이 함께 행복한 강원도 문화 조성' },
@@ -150,8 +150,8 @@ export default function AboutContent() {
         </motion.div>
       </section>
 
-      {/* 협회 연혁 — 2026-12-04 합의안 */}
-      <HistoryTimeline />
+      {/* History Feed — 2026-12 개편: 사진 중심 연도별 피드 */}
+      <HistoryFeed />
 
       {/* Stats */}
       <section style={{ padding: `${isMobile ? '48px' : '64px'} ${px}`, borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
