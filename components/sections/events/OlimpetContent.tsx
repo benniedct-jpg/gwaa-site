@@ -67,9 +67,9 @@ export default function OlimpetContent() {
         <div style={eyebrowRow}><span style={eyebrowBar(GREEN)} /><span style={eyebrowTxt(GREEN)}>PROGRAM GUIDE</span></div>
         <h2 style={h2}>알고 가면 더 즐거운 올림펫</h2>
         <p style={body}>
-          2026 강릉시 반려동물 문화행사 <b>「올림펫」</b>이 강릉종합운동장 야외공연장에서 하루 종일 열려요.
+          2026 강릉시 반려동물 문화행사 <b>「올림펫」</b>이 강릉종합운동장 야외공연장에서 하루 동안 열렸어요.
           반려견이 마음껏 뛰노는 오프리쉬 놀이터부터 셀러·체험부스, 미니게임, 포토존까지 —
-          함께 뛰고 즐기고, 나눔으로 보람까지 챙기는 하루를 준비했습니다.
+          함께 뛰고 즐기고, 나눔으로 보람까지 나눈 하루였어요.
         </p>
         <Poster src="/images/events/olimpet-2026/intro.webp" alt="2026 강릉시 반려동물 문화행사 「올림펫」 · 9월 13일(일) 10:00~17:00 강릉종합운동장 야외공연장" max={420} accent={GREEN} />
       </div>
@@ -79,17 +79,17 @@ export default function OlimpetContent() {
         <div style={eyebrowRow}><span style={eyebrowBar('#e11d48')} /><span style={eyebrowTxt('#e11d48')}>REELS CONTEST</span></div>
         <h2 style={h2}>🎬 올림펫 릴스 콘테스트 · 1등 상금 50만원</h2>
         <p style={{ ...body, marginBottom: 16 }}>
-          여러분의 시선으로 올림펫을 담아주세요. 가장 빛나는 한 편에 <b>상금 50만원</b>,
-          그리고 1등에게는 <b>GWAA 공식 크리에이터로 다음 행사 초대</b>까지!
+          올림펫의 순간을 담은 영상 가운데 가장 빛나는 한 편에 <b>상금 50만원</b>을 드렸어요.
+          1등에게는 <b>GWAA 공식 크리에이터로 다음 행사 초대</b> 기회도 있었어요.
         </p>
         <div style={{ display: 'grid', gap: 12, marginBottom: 16 }}>
-          <Step n={1} color="#e11d48">올림펫 현장에서 릴스 영상을 촬영해요 (반려동물과 함께라면 더 좋아요).</Step>
-          <Step n={2} color="#e11d48"><b>GWAA 공식 인스타그램</b>으로 영상을 DM 전송해 주세요.</Step>
-          <Step n={3} color="#e11d48">협회 심사(창의성·현장감·반려동물 매력) 후 1등 발표 — <b>팔로워 수 무관, 누구나 공평하게!</b></Step>
+          <Step n={1} color="#e11d48">올림펫 현장에서 릴스 영상을 촬영했어요 (반려동물과 함께한 영상도 좋아요).</Step>
+          <Step n={2} color="#e11d48"><b>GWAA 공식 인스타그램</b>으로 영상을 DM 전송해 참여했어요.</Step>
+          <Step n={3} color="#e11d48">협회 심사(창의성·현장감·반려동물 매력) 후 1등을 발표했어요 — <b>팔로워 수와 관계없이 심사했어요.</b></Step>
         </div>
         <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 12, padding: '13px 16px', fontSize: isMobile ? 13 : 14, color: '#9f1239', lineHeight: 1.7, wordBreak: 'keep-all' }}>
           마감 <b>9월 14일(월) 밤 12시</b> · 발표 <b>9월 셋째 주</b> GWAA 인스타그램<br />
-          사진으로 참여하고 싶다면 &lsquo;셀러브리티&rsquo; 이벤트로 응모하세요.
+          사진으로 참여하는 &lsquo;셀러브리티&rsquo; 이벤트도 진행했어요.
         </div>
         <Poster src="/images/events/olimpet-2026/reels-contest.webp" alt="올림펫 릴스 콘테스트 — 1등 상금 50만원, GWAA 공식 크리에이터 초대, GWAA 공식 인스타그램 DM 접수, 협회 심사" max={480} accent="#e11d48" />
       </div>
@@ -97,9 +97,9 @@ export default function OlimpetContent() {
       {/* 스탬프 투어 경품 */}
       <div style={section}>
         <div style={eyebrowRow}><span style={eyebrowBar('#eab308')} /><span style={eyebrowTxt('#eab308')}>STAMP TOUR</span></div>
-        <h2 style={h2}>🎁 행사 즐기고 경품 받자!</h2>
+        <h2 style={h2}>🎁 행사에서 만난 스탬프 투어와 경품</h2>
         <p style={{ ...body, marginBottom: 16 }}>
-          미션 6가지를 즐기고 스탬프를 모으면 경품 뽑기 기회! 리플렛의 스탬프 투어 6칸을 채워보세요.
+          미션 6가지를 마치고 스탬프를 모으면 경품 추첨에 참여할 수 있었어요. 리플렛의 스탬프 투어 6칸을 채우는 방식이었어요.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
           {['똥 던지기', '2m를 맞춰라', '반려견 야바위', '포토존 인증샷', '오프리쉬존 이용', '펫티켓 후원 참여'].map((m) => (
@@ -107,10 +107,10 @@ export default function OlimpetContent() {
           ))}
         </div>
         <div style={{ display: 'grid', gap: 12 }}>
-          <Step n={1} color="#eab308">스탬프는 각 프로그램 부스 인근, 지도상 <b>🍀 표시 지점</b>에서 받을 수 있어요.</Step>
-          <Step n={2} color="#eab308">스탬프 투어 <b>6칸을 모두 채워야</b> 경품이 증정돼요.</Step>
-          <Step n={3} color="#eab308">다 모으면 리플렛을 지참하고 지도상 <b>경품존 🎁 부스</b>로 오세요.</Step>
-          <Step n={4} color="#eab308">뽑기를 통해 <b>경품을 랜덤</b>으로 받아가세요!</Step>
+          <Step n={1} color="#eab308">스탬프는 각 프로그램 부스 인근, 지도상 <b>🍀 표시 지점</b>에서 받을 수 있었어요.</Step>
+          <Step n={2} color="#eab308">스탬프 투어 <b>6칸을 모두 채우면</b> 경품을 받을 수 있었어요.</Step>
+          <Step n={3} color="#eab308">스탬프를 다 모은 뒤 리플렛을 지참해 지도상 <b>경품존 🎁 부스</b>에 제출했어요.</Step>
+          <Step n={4} color="#eab308">뽑기를 통해 <b>경품을 무작위로</b> 받을 수 있었어요.</Step>
         </div>
         <Poster src="/images/events/olimpet-2026/stamptour.webp" alt="올림펫 스탬프 투어 경품 이벤트 — 똥 던지기·2m를 맞춰라·반려견 야바위·포토존·오프리쉬·펫티켓 후원 6미션 스탬프 완성 시 경품 추첨" max={420} accent="#eab308" />
       </div>
@@ -120,13 +120,13 @@ export default function OlimpetContent() {
         <div style={eyebrowRow}><span style={eyebrowBar(GREEN)} /><span style={eyebrowTxt(GREEN)}>SNS EVENT</span></div>
         <h2 style={h2}>📸 오늘의 주인공은 우리 아이 · 셀러브리티</h2>
         <p style={{ ...body, marginBottom: 18 }}>
-          축제를 즐기는 반려동물의 순간을 사진으로 남겨 인스타그램에 올려주세요.
-          가장 많은 <b>좋아요</b>를 받은 주인공에게 선물을 드립니다.
+          축제를 즐기는 반려동물의 순간을 사진으로 남겨 인스타그램에 올리는 이벤트였어요.
+          가장 많은 <b>좋아요</b>를 받은 계정에 선물을 드렸어요.
         </p>
         <div style={{ display: 'grid', gap: 12 }}>
-          <Step n={1} color={GREEN}>올림펫 현장에서 축제를 즐기는 <b>반려동물 사진</b>을 찍어주세요.</Step>
-          <Step n={2} color={GREEN}>인스타그램에 사진을 올리고 <b>#강릉시반려동물문화축제 #셀러브리티 #올림펫 #gwaa</b> 를 태그로 달아주세요.</Step>
-          <Step n={3} color={GREEN}>축제 다음날 <b>9월 14일(월) 24:00</b> 기준, 좋아요를 가장 많이 받은 계정에 선물을 드려요.</Step>
+          <Step n={1} color={GREEN}>올림펫 현장에서 축제를 즐기는 <b>반려동물 사진</b>을 찍었어요.</Step>
+          <Step n={2} color={GREEN}>인스타그램에 사진을 올리고 <b>#강릉시반려동물문화축제 #셀러브리티 #올림펫 #gwaa</b> 를 태그로 달았어요.</Step>
+          <Step n={3} color={GREEN}>축제 다음날 <b>9월 14일(월) 24:00</b> 기준, 좋아요를 가장 많이 받은 계정에 선물을 드렸어요.</Step>
         </div>
         <Poster src="/images/events/olimpet-2026/celebrity.webp" alt="셀러브리티 SNS 포토 이벤트 — 인스타그램에 반려동물 사진 업로드 후 해시태그, 좋아요 최다 계정 선물 증정" max={420} accent={GREEN} />
       </div>
@@ -135,7 +135,7 @@ export default function OlimpetContent() {
       <div style={section}>
         <div style={eyebrowRow}><span style={eyebrowBar('#F5A524')} /><span style={eyebrowTxt('#F5A524')}>SCHEDULE</span></div>
         <h2 style={h2}>시간별 프로그램</h2>
-        <p style={{ ...body, marginBottom: 16 }}>하루 종일 이어지는 무대와 프로그램. 보고 싶은 순서를 미리 체크해 두세요. <b style={{ color: '#F5A524' }}>개막식·기다리개 대회</b>는 놓치면 아쉬워요!</p>
+        <p style={{ ...body, marginBottom: 16 }}>하루 동안 무대와 프로그램이 이어졌어요. <b style={{ color: '#F5A524' }}>개막식·기다리개 대회</b>도 진행됐어요.</p>
         <div style={{ border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', marginBottom: 14 }}>
           {schedule.map(([t, emoji, c, hi], i) => (
             <div key={t} style={{ display: 'flex', alignItems: 'center', borderTop: i ? '1px solid #f0f0f0' : 'none', background: hi ? '#fffbeb' : (i % 2 ? '#fafafa' : '#fff') }}>
@@ -160,7 +160,7 @@ export default function OlimpetContent() {
         <p style={body}>
           메인 무대와 시간별 프로그램 공간, 셀러·체험부스, 미니게임존, 포토존, 그리고 반려견이 마음껏 달리는
           오프리쉬 놀이터(프라이빗·어질리티·축구·노즈워크)까지. 도착 전에 동선을 미리 봐두면 기다림 없이 알차게 즐길 수 있어요.
-          아나바다·경품존·펫티켓 후원 위치도 지도에서 확인하세요.
+          아나바다·경품존·펫티켓 후원 위치도 지도에 표시했어요.
         </p>
         <Poster src="/images/events/olimpet-2026/map.webp" alt="올림펫 행사장 지도 — 메인 무대, 셀러·체험부스, 미니게임, 포토존, 오프리쉬 놀이터, 아나바다, 펫티켓 후원 위치 안내" max={560} accent="#F5A524" />
       </div>

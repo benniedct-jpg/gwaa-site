@@ -45,7 +45,7 @@ const CALC_ITEMS = [
 
 const STATS = [
   { value: 40000, suffix: '+', label: '함께한 반려인' },
-  { value: 5,     suffix: '년+', label: '쉬지 않은 해' },
+  { value: 6,     suffix: '년째', label: '해마다 이어온 행사' },
   { value: 4,     suffix: '곳', label: '회원가 제휴처' },
 ];
 

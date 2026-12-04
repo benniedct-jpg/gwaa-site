@@ -60,7 +60,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
   const highlights: { Icon: LucideIcon; title: string; desc: string; warm?: boolean }[] = [
     { Icon: Tent, title: '일반 캠퍼도, 반려견과 함께여도', desc: '150여 개 사이트. 캠핑만 즐겨도, 반려견과 함께 와도 좋아요.' },
     { Icon: Music, title: '낮부터 밤까지, 진짜 축제', desc: '도그쇼·마켓·체험부터 밤엔 인디밴드·이박사 공연·캠프파이어·야외 영화제까지.', warm: true },
-    { Icon: Globe, title: '세계잼버리 수련장에서', desc: '고성 세계잼버리 수련장, 그 드넓은 대지 위에서 열려요.' },
+    { Icon: Globe, title: '세계잼버리 수련장에서', desc: '고성 세계잼버리 수련장의 넓은 대지에서 열렸어요.' },
     { Icon: Gift, title: '오면 받는 웰컴키트', desc: '참가자 전원에게 기념 굿즈를 드려요.' },
   ];
 
@@ -69,7 +69,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
     { Icon: Volleyball, title: '반려인 축구 오프리쉬', desc: '강아지들이 방해하는 변수 속, 반려인끼리 팀 대결.' },
     { Icon: Wind, title: '대형 노즈워크 오프리쉬', desc: '대형 노즈워크 천에 숨긴 냄새·간식을 안전하게 탐색.' },
     { Icon: Lock, title: '프라이빗 오프리쉬', desc: '겁 많고 소심한 반려견을 위한 1인 독립 공간.' },
-    { Icon: Droplets, title: '반려견 목욕차', desc: '전문 업체가 온수로 씻기고 드라이까지. 캠핑으로 지저분해진 반려견을 깔끔하게. (유료·예약제)' },
+    { Icon: Droplets, title: '반려견 목욕차', desc: '전문 업체가 온수 목욕과 드라이 서비스를 제공했어요. (유료·예약제)' },
     { Icon: Users, title: '사회성 적응 소그룹존', desc: '사회성이 서투른 반려견을 위한 적응형 소그룹 존.' },
   ];
 
@@ -186,10 +186,10 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
   ];
 
   const faqs = [
-    { q: '반려견이 없어도 참가할 수 있나요?', a: '물론입니다. 일반 캠퍼·가족·연인 모두 환영합니다. 반려견 동반은 선택이며, 무대 공연·체험부스·캠프파이어 등 대부분의 프로그램을 함께 즐기실 수 있습니다.' },
-    { q: '사이트 종류는 어떻게 되나요?', a: '모든 캠핑 사이트는 넉넉한 10×10m 대형 규격으로, 보통 6~8m인 일반 캠핑 축제보다 넓습니다. 근접 일반존(A~D) 60면, 원거리 일반존(E) 40면, 반려동물 펜스존(F1~F4) 52면, 총 152면으로 구성됩니다. 원거리 E존은 근접존 대비 2만원 저렴하고, 펜스존은 독립 울타리가 있어 반려견 활동에 좋습니다. 예약 화면에서 원하는 자리를 직접 선택하세요.' },
+    { q: '반려견이 없어도 참가할 수 있나요?', a: '네. 일반 캠퍼·가족·연인도 함께했어요. 반려견 동반은 선택이었으며, 무대 공연·체험부스·캠프파이어 등 대부분의 프로그램을 함께 즐길 수 있었어요.' },
+    { q: '사이트 종류는 어떻게 되나요?', a: '모든 캠핑 사이트는 10×10m 규격이었어요. 근접 일반존(A~D) 60면, 원거리 일반존(E) 40면, 반려동물 펜스존(F1~F4) 52면, 총 152면으로 구성됐어요. 원거리 E존은 근접존보다 2만원 저렴했고, 펜스존에는 독립 울타리가 있었어요.' },
     { q: '예방접종이 안 된 반려견도 입장 가능한가요?', a: '다른 반려견과 참가자의 안전을 위해 기본 예방접종 완료를 권장합니다. 예약 시 접종 여부를 입력받습니다.' },
-    { q: '텐트·장비가 없어도 참가할 수 있나요?', a: '네, 몸만 오셔도 됩니다. 설치가 간편한 에어텐트와 기본 장비 세트를 대여할 수 있어요 (네이버 스토어 신청 · 아래 「장비 없이 가볍게 오세요」 참고). 숙박 없이 프로그램만 즐기고 싶다면 당일권(20,000원/인)도 있습니다.' },
+    { q: '텐트·장비가 없어도 참가할 수 있나요?', a: '네, 텐트와 기본 장비를 대여할 수 있었어요. 숙박 없이 프로그램만 즐기는 당일권(20,000원/인)도 운영했어요.' },
     { q: '퇴소는 언제까지 하나요?', a: '마지막 날(9/6) 오후 5시 전까지 자유롭게 퇴장하시면 됩니다. 별도의 퇴소 절차는 없습니다.' },
     { q: '샤워실·탈의실·화장실이 있나요?', a: '샤워실과 탈의실이 마련되어 있습니다(머리 감을 공간 포함). 화장실은 각 구역 근처에 별도로 있고, 휴지도 비치할 예정이지만 개별로 조금 챙겨 오시면 더 편안합니다.' },
     { q: '설거지·조리 시설은 어떻게 되나요?', a: '개수대와 전자레인지가 있습니다. 다만 세제는 비치되지 않으니 개별로 지참해 주세요. 버너·이소가스 등 조리 장비도 미리 준비해 오시길 권합니다.' },
@@ -415,7 +415,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
             ))}
           </div>
           <div style={{ fontSize: isMobile ? 13 : 14, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, wordBreak: 'keep-all', position: 'relative' }}>
-            상품과 자세한 룰은 <b style={{ color: '#fff' }}>현장에서 공개</b>돼요 👀 — 어떤 경품이 걸렸을지, 와서 확인해보세요.
+            상품과 자세한 룰은 <b style={{ color: '#fff' }}>현장에서 공개</b>했어요 👀 — 경품 내용을 행사장에서 확인할 수 있었어요.
           </div>
         </div>
       </div>
@@ -449,7 +449,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
             <span style={{ fontSize: 13, color: '#92400e', fontWeight: 700 }}> / 1인 · 클래스별</span>
           </div>
           <span style={{ fontSize: 12.5, color: '#92400e', lineHeight: 1.6, wordBreak: 'keep-all', flex: 1, minWidth: 200 }}>
-            캠핑 이용료와 <b>별도 결제</b>이며, 원하는 클래스만 골라 예약하실 수 있어요. <b>아로마 DIY 상시체험은 1인 10,000원</b>이에요.
+            캠핑 이용료와 <b>별도 결제</b>였고, 원하는 클래스만 골라 예약하는 방식이었어요. <b>아로마 DIY 상시체험은 1인 10,000원</b>이었어요.
           </span>
         </div>
 
@@ -491,7 +491,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
           </div>
         </div>
         <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 12, lineHeight: 1.6, wordBreak: 'keep-all' }}>
-          * 강사·시간표는 현장 사정에 따라 일부 변경될 수 있습니다. 클래스 예약 방법은 예약 완료 후 별도 안내드립니다.
+          * 강사·시간표는 현장 사정에 따라 일부 변경될 수 있었어요. 클래스 예약 방법은 예약 완료 후 별도 안내했어요.
         </p>
       </div>
 
@@ -558,20 +558,20 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
           </>
         )}
         <p style={{ textAlign: 'center', fontSize: isMobile ? 14 : 15, color: GREEN_DK, fontWeight: 700, marginTop: 18, lineHeight: 1.65, wordBreak: 'keep-all' }}>
-          쏟아지는 별, 반려견과의 첫 캠핑, 캠프파이어의 밤 —<br />값을 매길 수 없는 사흘이 기다려요.
+          쏟아지는 별, 반려견과의 첫 캠핑, 캠프파이어의 밤 —<br />값을 매길 수 없는 사흘을 함께했어요.
         </p>
         <p style={{ fontSize: 12, color: '#6b7280', marginTop: 12, lineHeight: 1.7 }}>
           {rgMode ? (
             <>
               * 낭만기버 캠핑존 요금은 <b style={{ color: '#6b7280' }}>2박 3일 · 기본 2인</b> 기준. 추가 인원 <b style={{ color: '#6b7280' }}>1인당 +30,000원</b> · 반려견 <b style={{ color: '#6b7280' }}>1마리 무료</b>, 2마리부터 <b style={{ color: '#6b7280' }}>1두당 +10,000원</b>.<br />
               * 웰니스 클래스는 <b style={{ color: '#6b7280' }}>1개당 15,000원</b> (선택).<br />
-              * 원하는 자리는 아래 예약 화면에서 선택하세요.
+              * 캠핑 사이트는 예약 화면에서 선택할 수 있었어요.
             </>
           ) : (
             <>
               * <b style={{ color: '#6b7280' }}>당일권 20,000원 / 1인</b> — 숙박·웰컴키트 없이 프로그램만 이용.<br />
               * 사이트 요금은 <b style={{ color: '#6b7280' }}>2박 3일 · 기본 2인</b> 기준. 추가 인원 <b style={{ color: '#6b7280' }}>1인당 +40,000원</b> · 반려견 <b style={{ color: '#6b7280' }}>1마리 무료</b>, 2마리부터 <b style={{ color: '#6b7280' }}>1두당 +10,000원</b>.<br />
-              * 정확한 잔여석·자리 선택은 아래 예약 화면에서 확인하세요.
+              * 잔여석과 자리 선택은 예약 화면에서 확인할 수 있었어요.
             </>
           )}
         </p>
@@ -582,7 +582,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
       {/* 이용 안내 */}
       <div style={wrap}>
         <Eyebrow>INFORMATION</Eyebrow>
-        <H>오기 전에 확인하세요</H>
+        <H>행사 이용 안내</H>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 14 }}>
           {[
             { Icon: MapPin, t: '장소', d: '강원 고성군 토성면 잼버리로 244\n세계잼버리 수련장 · 주차 가능' },
@@ -604,9 +604,9 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
       {/* 장비 렌탈 — 텐트 없어도 몸만 오면 OK */}
       <div style={wrap}>
         <Eyebrow>GEAR RENTAL</Eyebrow>
-        <H>장비 없이 가볍게 오세요</H>
+        <H>캠핑 장비 대여 안내</H>
         <p style={{ fontSize: isMobile ? 14 : 15, color: MUTED, lineHeight: 1.7, margin: '-4px 0 18px', wordBreak: 'keep-all' }}>
-          텐트·캠핑 장비가 없어도 괜찮아요. <b style={{ color: '#374151' }}>몸만 오셔도 됩니다</b> — 필요한 장비만 골라 대여하세요. 설치가 간편한 <b style={{ color: '#374151' }}>에어텐트</b>부터 기본 장비 세트까지, 네이버 스토어에서 바로 신청할 수 있어요.
+          텐트·캠핑 장비가 없어도 참여할 수 있었어요. 필요한 장비를 골라 대여하는 방식이었으며, 설치가 간편한 <b style={{ color: '#374151' }}>에어텐트</b>와 기본 장비 세트를 네이버 스토어에서 신청했어요.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 14 }}>
           {rentals.map((r) => (
@@ -619,14 +619,14 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
                 <div style={{ fontSize: 16, fontWeight: 800, color: '#111' }}>{r.name}</div>
                 <p style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.65, margin: 0, wordBreak: 'keep-all', flex: 1 }}>{r.desc}</p>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, borderTop: '1px solid #f0f0f0', paddingTop: 10, marginTop: 2 }}>
-                  <span style={{ fontSize: 12, color: GREEN, fontWeight: 700, whiteSpace: 'nowrap' }}>네이버 스토어에서 신청 →</span>
+                  <span style={{ fontSize: 12, color: GREEN, fontWeight: 700, whiteSpace: 'nowrap' }}>네이버 스토어 안내 보기 →</span>
                 </div>
               </div>
             </a>
           ))}
         </div>
         <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 12, lineHeight: 1.6, wordBreak: 'keep-all' }}>
-          * 대여 품목·요금·수령 및 반납 방법은 업체(네이버 스토어) 안내를 따릅니다. 신청 전 상세 페이지에서 확인해 주세요.
+          * 대여 품목·요금·수령 및 반납 방법은 업체(네이버 스토어) 안내를 따랐어요.
         </p>
       </div>
 
@@ -637,7 +637,7 @@ export default function PetscoutContent({ recap = false }: { recap?: boolean } =
         <Eyebrow>HOT SHOWER</Eyebrow>
         <H>따뜻하게 씻고 싶다면</H>
         <p style={{ fontSize: isMobile ? 14 : 15, color: MUTED, lineHeight: 1.7, margin: '-4px 0 18px', wordBreak: 'keep-all' }}>
-          <b style={{ color: '#374151' }}>따뜻하게 씻는 건</b> 차로 가까운 사우나·온천에서 해결하세요. (잼버리장 야외 샤워실은 찬물만 나옵니다.)
+          <b style={{ color: '#374151' }}>따뜻하게 씻으려면</b> 차로 가까운 사우나·온천을 이용할 수 있었어요. (잼버리장 야외 샤워실은 찬물만 나왔어요.)
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 14 }}>
           {saunas.filter((s) => !('onsite' in s && s.onsite)).map((s) => {

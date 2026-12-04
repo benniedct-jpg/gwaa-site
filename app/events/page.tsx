@@ -33,7 +33,7 @@ export default async function EventsPage() {
         eyebrow="EVENTS"
         title="우리 애랑 뭐 하고 놀지,"
         titleAccent="여기 다 있어요"
-        desc="5년째, 강원 11곳에서 4만 명이 함께 만들어온 반려생활. 다음 이야기엔 당신 자리도 있어요."
+        desc="2021년부터 해마다 이어온 행사, 누적 참가자 4만 명+. 원주·강릉·고성·삼척·인제와 가평·청주에서 함께했어요."
       />
       <EventsContent initialEvents={events} initialArchives={archives} />
       <section style={{ padding: '40px 60px', borderBottom: '1px solid #e5e7eb', background: '#fff' }}>

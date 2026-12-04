@@ -196,10 +196,10 @@ export default function EventsContent({
           gap: 0,
         }}>
           {[
-            { value: 90,    suffix: '회+', label: '함께 만든 행사', unit: '' },
-            { value: 40000, suffix: '+',  label: '함께한 반려인', unit: '명' },
-            { value: 11,    suffix: '',   label: '발 닿은 강원',   unit: '곳' },
-            { value: 5,     suffix: '',   label: '쉬지 않은 해',   unit: '년' },
+            { value: 6,     suffix: '',   label: '해마다 이어온 행사', unit: '년째' },
+            { value: 40000, suffix: '+',  label: '누적 참가자', unit: '명' },
+            { value: 5,     suffix: '',   label: '함께한 강원 시군', unit: '곳' },
+            { value: 2,     suffix: '',   label: '함께한 강원 밖 지역', unit: '곳' },
           ].map((stat, i) => {
             const isLastInRow = isMobile ? i % 2 === 1 : i === 3;
             const isTopRow = isMobile && i < 2;
