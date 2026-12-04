@@ -35,7 +35,7 @@ export default function HappyAdmin() {
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 20px 80px', fontFamily: 'system-ui,sans-serif' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800 }}>햅삐 2기 신청 · 심사</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 800 }}>햅삐 산책크루 2기 신청 · 심사</h1>
       <p style={{ color: '#6b7280', margin: '6px 0 14px' }}>신청 {items.length}명 · 선정 <b style={{ color: '#12A79D' }}>{selCount}/15</b>
         <button onClick={csv} style={{ marginLeft: 14, padding: '6px 14px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontSize: 13 }}>CSV 내보내기</button>
         <button onClick={load} style={{ marginLeft: 8, padding: '6px 14px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontSize: 13 }}>새로고침</button>

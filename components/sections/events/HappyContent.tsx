@@ -49,10 +49,10 @@ export default function HappyContent() {
   if (RECRUIT_CLOSED) return (
     <div style={wrap}>
       <div style={{ background: '#EDFAF8', border: '1px solid #D6F5F1', borderRadius: 14, padding: isMobile ? 16 : 20 }}>
-        <div style={{ fontWeight: 800, color: GD, fontSize: 15, marginBottom: 8 }}>2026 원주시 반려견 산책교육 「햅삐」 2기 — 교육 진행 중</div>
+        <div style={{ fontWeight: 800, color: GD, fontSize: 15, marginBottom: 8 }}>2026 원주시 반려견 산책교육 「햅삐 산책크루」 2기 — 교육 종료</div>
         <ul style={{ margin: 0, paddingLeft: 18, color: '#374151', fontSize: 13.5, lineHeight: 1.85 }}>
-          <li>모집이 마감되었어요. 선정된 <b>15명</b>과 교육을 진행하고 있습니다.</li>
-          <li>교육: 2026.10.4 ~ 10.30 <b>매주 일요일 15:00~17:00</b> (우천 순연 포함)</li>
+          <li>선정된 <b>15명</b>과 4회 교육을 모두 마쳤습니다.</li>
+          <li>교육: 2026. 10. 4 · 10. 11 · 10. 18 · 11. 1 <b>(일요일)</b></li>
           <li>다음 기수 모집 소식은 <a href="https://instagram.com/gangwon_animal" target="_blank" rel="noopener noreferrer" style={{ color: GD, fontWeight: 700 }}>협회 인스타그램</a>으로 가장 먼저 알려드려요.</li>
         </ul>
       </div>
@@ -71,7 +71,7 @@ export default function HappyContent() {
     <div style={wrap}>
       {/* 안내 */}
       <div style={{ background: '#EDFAF8', border: '1px solid #D6F5F1', borderRadius: 14, padding: isMobile ? 16 : 20, marginBottom: 8 }}>
-        <div style={{ fontWeight: 800, color: GD, fontSize: 15, marginBottom: 8 }}>2026 원주시 반려견 산책교육 「햅삐」 2기 모집</div>
+        <div style={{ fontWeight: 800, color: GD, fontSize: 15, marginBottom: 8 }}>2026 원주시 반려견 산책교육 「햅삐 산책크루」 2기 모집</div>
         <ul style={{ margin: 0, paddingLeft: 18, color: '#374151', fontSize: 13.5, lineHeight: 1.85 }}>
           <li>대상: <b>문제행동이 있는 반려견</b>과 보호자 (원주시 거주)</li>
           <li>교육: 2026.10.4~10.25 <b>매주 일요일 15:00~17:00</b> (4주 4회)</li>
@@ -141,7 +141,7 @@ export default function HappyContent() {
 
       {err && <div style={{ color: '#dc2626', fontSize: 13.5, marginTop: 14, fontWeight: 600 }}>{err}</div>}
       <button onClick={submit} disabled={busy} style={{ width: '100%', marginTop: 18, padding: '15px', borderRadius: 12, border: 'none', background: busy ? '#9ca3af' : G, color: '#fff', fontSize: 16, fontWeight: 800, cursor: busy ? 'default' : 'pointer' }}>
-        {busy ? '접수 중…' : '햅삐 2기 신청하기'}
+        {busy ? '접수 중…' : '햅삐 산책크루 2기 신청하기'}
       </button>
       <p style={{ fontSize: 11.5, color: MUT, textAlign: 'center', marginTop: 10 }}>협회 심사 후 15명 선정 · 결과는 10월 2일(금) 개별 연락드립니다</p>
     </div>

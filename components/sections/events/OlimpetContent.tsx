@@ -67,11 +67,11 @@ export default function OlimpetContent() {
         <div style={eyebrowRow}><span style={eyebrowBar(GREEN)} /><span style={eyebrowTxt(GREEN)}>PROGRAM GUIDE</span></div>
         <h2 style={h2}>알고 가면 더 즐거운 올림펫</h2>
         <p style={body}>
-          제4회 강릉시 반려동물 문화축제 <b>올림펫</b>이 강릉종합운동장 야외공연장에서 하루 종일 열려요.
+          2026 강릉시 반려동물 문화행사 <b>「올림펫」</b>이 강릉종합운동장 야외공연장에서 하루 종일 열려요.
           반려견이 마음껏 뛰노는 오프리쉬 놀이터부터 셀러·체험부스, 미니게임, 포토존까지 —
           함께 뛰고 즐기고, 나눔으로 보람까지 챙기는 하루를 준비했습니다.
         </p>
-        <Poster src="/images/events/olimpet-2026/intro.webp" alt="2026 올림펫 · 제4회 강릉시 반려동물 문화축제 · 9월 13일(일) 10:00~17:00 강릉종합운동장 야외공연장" max={420} accent={GREEN} />
+        <Poster src="/images/events/olimpet-2026/intro.webp" alt="2026 강릉시 반려동물 문화행사 「올림펫」 · 9월 13일(일) 10:00~17:00 강릉종합운동장 야외공연장" max={420} accent={GREEN} />
       </div>
 
       {/* 릴스 콘테스트 (1등 50만원) — 최우선 훅 */}
