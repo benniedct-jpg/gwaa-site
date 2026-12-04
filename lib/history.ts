@@ -17,12 +17,96 @@ export type HistoryItem = {
   kind: HistoryKind;
 };
 
-export const MILESTONES: { year: string; text: string }[] = [
-  { year: '2021', text: '강원도반려동물협회 첫 자체 행사, 강원도반려동물문화축제 개최' },
-  { year: '2022', text: '강릉시와 업무협약, 재난 대비 안전키트 전달' },
-  { year: '2023', text: '강릉시 반려동물 문화행사 「올림펫」 시작' },
-  { year: '2025', text: '원주시 반려견 산책교육 「햅삐 산책크루」 시작' },
+// ── 연혁 화면 구성 (Claude × 코덱스 합의안, 2026-12-04 수현 OK) ──
+// 1) 이어 온 시리즈 3개(같은 크기 칸) 2) 2년째 이어지는 행사 3) 시작점 4) 연도별 기록(HISTORY, 접힘)
+// href: 지난 행사는 /events/archive/[id], 올해 행사 게시물은 /events/[id] (운영 DB id 기준)
+export type HistoryLink = { label: string; href?: string };
+export type SeriesYear = { year: number; items: HistoryLink[] };
+export type Series = { place: string; name: string; brand?: string; note?: string; years: SeriesYear[] };
+
+export const SERIES: Series[] = [
+  {
+    place: '강릉',
+    name: '강릉시 반려동물 문화행사',
+    brand: '「올림펫」',
+    years: [
+      { year: 2026, items: [{ label: '9월', href: '/events/4' }] },
+      { year: 2025, items: [{ label: '9월', href: '/events/archive/24' }] },
+      { year: 2024, items: [{ label: '10월', href: '/events/archive/8' }] },
+      { year: 2023, items: [{ label: '10월', href: '/events/archive/13' }] },
+    ],
+  },
+  {
+    place: '원주',
+    name: '원주시 반려동물 문화행사',
+    note: '해마다 새 이름으로 열려요',
+    years: [
+      { year: 2026, items: [{ label: '「웰니스클럽」', href: '/events/5' }] },
+      { year: 2025, items: [{ label: '「애니멀대학교」', href: '/events/archive/1' }] },
+      {
+        year: 2024,
+        items: [
+          { label: '「다함께 펫밀리」', href: '/events/archive/7' },
+          { label: '「댕댕크루전」', href: '/events/archive/15' },
+        ],
+      },
+    ],
+  },
+  {
+    place: '원주',
+    name: '원주시 반려견 산책교육',
+    brand: '「햅삐 산책크루」',
+    note: '해마다 1기·2기',
+    years: [
+      {
+        year: 2026,
+        items: [
+          { label: '1기', href: '/events/archive/17' },
+          { label: '2기', href: '/events/7' },
+        ],
+      },
+      { year: 2025, items: [{ label: '1기 · 2기', href: '/events/archive/6' }] },
+    ],
+  },
 ];
+
+export type Continuing = { place: string; name: string; with?: string; steps: { year: number; label: string; href?: string }[] };
+
+export const CONTINUING: Continuing[] = [
+  {
+    place: '고성',
+    name: '썬베드비치',
+    with: '웰니스고성과 함께',
+    steps: [
+      { year: 2025, label: '썬베드비치', href: '/events/archive/18' },
+      { year: 2026, label: '썬베드비치', href: '/events/1' },
+    ],
+  },
+  {
+    place: '고성',
+    name: '미션트레킹',
+    with: '웰니스고성과 함께',
+    steps: [
+      { year: 2025, label: '미션트레킹', href: '/events/archive/2' },
+      { year: 2026, label: '미션트레킹', href: '/events/2' },
+    ],
+  },
+  {
+    place: '가평',
+    name: '반려동물 행사',
+    steps: [
+      { year: 2025, label: '문화축제 「활짝펫」', href: '/events/archive/5' },
+      { year: 2026, label: '문화교육 행사 「멍춘선 1939」', href: '/events/8' },
+    ],
+  },
+];
+
+export const ORIGIN = {
+  year: 2021,
+  title: '2021 강원도반려동물문화축제',
+  text: '협회 최초 자체 행사 · 원주',
+  href: '/events/archive/21',
+};
 
 export const HISTORY: { year: number; items: HistoryItem[] }[] = [
   {
