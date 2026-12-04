@@ -17,12 +17,11 @@ const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-ser
 
 const BENEFITS = [
   // 수현 확인(2026-12-03): 제휴는 세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료뿐. 할인율 표기 금지.
-  { num: '01', icon: '🏨', title: '호텔 회원가', desc: '강릉 세인트존스 호텔, 원주 인터불고 호텔을 회원가로 이용해요.', color: 'blue' },
-  { num: '02', icon: '⛰️', title: '휘닉스파크 회원가', desc: '평창 휘닉스파크를 회원가로 이용해요.', color: 'amber' },
-  { num: '03', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
-  { num: '04', icon: '🎪', title: '행사 우선 참여', desc: 'GWAA 행사는 식구가 먼저예요. 금방 마감되는 인기 행사, 자리부터 맡아드릴게요.', color: 'green' },
-  { num: '05', icon: '🎓', title: '교육 프로그램 할인', desc: '어질리티·오비디언스·행동지도사 교육을 회원 할인가로. 우리 애랑 한 뼘 더 가까워져요.', color: 'blue' },
-  { num: '06', icon: '🤝', title: '반려인 네트워크', desc: '강원 반려인끼리 모여 정보도, 하루도 나눠요. 혼자보다 같이가 든든하니까요.', color: 'amber' },
+  { num: '01', icon: '🏨', title: '숙박 회원가', desc: '세인트존스(강릉)·인터불고(원주) 호텔, 휘닉스파크(평창)를 회원가로 이용해요.', color: 'blue' },
+  { num: '02', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
+  { num: '03', icon: '🎪', title: '행사 우선 참여', desc: 'GWAA 행사는 식구가 먼저예요. 금방 마감되는 인기 행사, 자리부터 맡아드릴게요.', color: 'green' },
+  { num: '04', icon: '🎓', title: '교육 프로그램 할인', desc: '어질리티·오비디언스·행동지도사 교육을 회원 할인가로. 우리 애랑 한 뼘 더 가까워져요.', color: 'blue' },
+  { num: '05', icon: '🤝', title: '반려인 네트워크', desc: '강원 반려인끼리 모여 정보도, 하루도 나눠요. 혼자보다 같이가 든든하니까요.', color: 'amber' },
 ];
 
 const FAQS = [
