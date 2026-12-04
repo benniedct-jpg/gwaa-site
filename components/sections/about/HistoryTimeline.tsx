@@ -5,7 +5,7 @@ import { CONTINUING, HISTORY, ORIGIN, SERIES, type HistoryKind } from '@/lib/his
 
 // 협회 연혁 (2026-12-04 합의안, 수현 OK)
 // 첫머리 → 이어 온 시리즈 3개(같은 크기 칸: 줄 길이로 규모를 비교하지 않게) → 2년째 이어지는 행사(작게)
-// → 시작점 2021 → 연도별 전체 기록(접힘). 문구: 코덱스 3차(작업기록/codex-연혁기획-3차_제목.md).
+// → 시작점 2021 → 연도별 전체 기록(접힘). 제목: 기존 '2021년부터 걸어온 기록' 유지(수현 2026-12-04).
 const KIND_STYLE: Record<HistoryKind, string> = {
   축제: 'bg-teal-tint text-teal-deep',
   교육: 'bg-surface text-ink-soft',
@@ -31,11 +31,8 @@ export default function HistoryTimeline() {
           <div className="max-w-xl">
             <p className="mb-2 text-sm font-bold text-teal-deep">협회 연혁</p>
             <h2 className="font-heading text-section leading-tight font-extrabold tracking-[-0.03em] text-balance text-ink">
-              해마다 이어 온 행사
+              2021년부터 걸어온 기록
             </h2>
-            <p className="mt-3 text-body leading-relaxed text-pretty text-ink-soft">
-              2021년부터 반려동물 문화행사와 산책교육을 해마다 이어 왔습니다.
-            </p>
           </div>
           <p className="shrink-0 md:text-right">
             <span className="block text-sm text-muted">누적 참가자</span>
