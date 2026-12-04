@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   const { error: upErr } = await db().from('bookings')
     .update({ tshirt_sizes: [...existing, ...added], amount: (Number(booking.amount) || 0) + expected, class_payment_ids: [...usedIds, paymentId] })
     .eq('id', booking.id);
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+  if (upErr) { console.error('[classes/purchase]', upErr.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   return NextResponse.json({ ok: true, added, total: expected });
 }

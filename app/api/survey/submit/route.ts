@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
+import { submitLimit } from '@/lib/security/rateLimit';
 
 // 만족도조사 제출 (공개)
 // 공개 폼 입력 길이 제한 — 비정상적으로 긴 입력(도배·대용량 저장) 차단
 const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
+
+  const waitMin = await submitLimit('survey', req.headers, 200);
+  if (waitMin > 0) return NextResponse.json({ error: `제출이 너무 많아 잠시 제한되었어요. 약 ${waitMin}분 후 다시 시도해 주세요.` }, { status: 429 });
+
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
 
   const event_id = Number(b.event_id);

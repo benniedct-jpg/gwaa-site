@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     .eq('order_id', order_id)
     .neq('status', 'paid')
     .select('id');
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+  if (upErr) { console.error('[bookings/confirm]', upErr.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
   // 동시에 들어온 다른 확인 요청이 이미 확정했으면 입장권 메일을 다시 보내지 않는다
   if (!confirmed?.length) return NextResponse.json({ ok: true, already: true });
 

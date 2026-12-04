@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     let q = db().from('bookings').select('*').order('id', { ascending: false });
     if (eventId) q = q.eq('event_id', eventId);
     const { data, error } = await q;
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error('[bookings]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
     return NextResponse.json(data ?? []);
   }
 
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
     const rows = await activeBookings(eventId);
     return NextResponse.json(rows.map((r) => ({ site: r.site, booking_dates: r.booking_dates ?? [] })), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    console.error('[bookings]', e); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 });
   }
 }
 
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
     created_at: new Date().toISOString(),
   };
   const { data, error } = await db().from('bookings').insert(record).select('id, order_id, amount, ticket_token').single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[bookings]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   // 계좌이체 예약(=미입금 접수)엔 접수 즉시 '입금 안내' 메일 자동 발송.
   // (카드는 성공 시 입장권 메일, 실패·취소 시 /api/bookings/remind 에서 발송)
@@ -123,8 +123,11 @@ export async function PATCH(req: NextRequest) {
   const map: Record<string, string> = { cancel: 'cancelled', confirm: 'paid', pending: 'pending' };
   const status = map[body.action || ''];
   if (!status) return NextResponse.json({ error: '허용되지 않은 작업입니다.' }, { status: 400 });
-  const { data, error } = await db().from('bookings').update({ status }).eq('id', id).select('*').single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // 허용 상태 전이: 확정은 대기(pending)에서만, 대기 복원은 취소·대기에서만 (취소 건 확정·확정 반복 시 입장권 재발송 방지)
+  const FROM: Record<string, string[]> = { cancel: ['pending', 'paid'], confirm: ['pending'], pending: ['cancelled', 'pending'] };
+  const { data, error } = await db().from('bookings').update({ status }).eq('id', id).in('status', FROM[body.action || '']).select('*').maybeSingle();
+  if (error) { console.error('[bookings]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
+  if (!data) return NextResponse.json({ error: '지금 상태에서는 할 수 없는 작업이에요. 새로고침 후 다시 확인해 주세요.' }, { status: 409 });
 
   // 입금확정 시 입장권(QR) 이메일 자동 발송 — 확정 자체는 성공 처리하고, 메일 결과는 mail 필드로 반환(실패해도 확정은 유지)
   let mail: { sent: boolean; reason?: string } | undefined;

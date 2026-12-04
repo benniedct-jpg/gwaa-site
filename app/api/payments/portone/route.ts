@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     status: 'pending',
     agree_privacy: !!agreePrivacy,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[payments/portone]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   return NextResponse.json({ ok: true });
 }

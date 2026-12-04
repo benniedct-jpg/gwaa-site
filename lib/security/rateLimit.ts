@@ -51,3 +51,13 @@ export async function clearFails(scope: string, ip: string): Promise<void> {
   if (!supaConfigured()) return;
   try { await db().from('admin_login_attempts').delete().eq('ip', `${scope}:${ip}`); } catch { /* noop */ }
 }
+
+/** 공개 폼 제출 횟수 제한 — 같은 IP에서 1시간에 max건을 넘기면 lockMs 동안 막는다.
+ *  (2026-12-05 보안점검: 신청·설문 스팸 대량 등록 방지) 막히면 남은 분을, 통과면 0을 돌려준다. */
+export async function submitLimit(scope: string, headers: Headers, max = 10, lockMs = 60 * 60 * 1000): Promise<number> {
+  const ip = clientIp(headers);
+  const mins = await lockedMinutes(scope, ip);
+  if (mins > 0) return mins;
+  await recordFail(scope, ip, max, lockMs); // 제출 1건을 1회로 센다
+  return 0;
+}

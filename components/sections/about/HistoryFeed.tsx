@@ -123,11 +123,7 @@ export default function HistoryFeed() {
                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
                             {/* Participant badge */}
-                            {item.ppl && (
-                              <div className="absolute right-2 top-2 rounded-full bg-teal-deep/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                                {item.ppl}명+
-                              </div>
-                            )}
+                            {/* 행사별 참가 인원은 근거 확인 전까지 표시하지 않음 */}
 
                             {/* Title overlay */}
                             <div className="absolute bottom-0 left-0 right-0 p-3">

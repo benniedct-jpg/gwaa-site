@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     checked_in_at: b.checked_in_at || new Date().toISOString(),
     checkin_count: (Number(b.checkin_count) || 0) + 1,
   }).eq('ticket_token', token);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[tickets/checkin]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   return NextResponse.json({
     ok: true, already,

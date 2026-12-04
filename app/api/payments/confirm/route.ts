@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   const { error: upErr } = await db().from('bookings').update({
     status: 'paid', payment_key: paymentKey, paid_at: new Date().toISOString(), ticket_token: token,
   }).eq('order_id', orderId);
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+  if (upErr) { console.error('[payments/confirm]', upErr.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   // 4) 입장권 메일 발송 (실패해도 예약/결제는 유효)
   const updated: Booking = { ...b, status: 'paid', ticket_token: token };

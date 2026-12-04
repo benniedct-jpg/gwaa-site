@@ -153,7 +153,7 @@ export default function ArchiveDetailPage() {
           <div style={{ display: 'flex', gap: 16, fontFamily: MONO, fontSize: 10, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', flexWrap: 'wrap' }}>
             {event.date && <span>{event.date}</span>}
             {event.place && <><span style={{ color: 'rgba(255,255,255,0.2)' }}>·</span><span>{event.place}</span></>}
-            {event.ppl && <><span style={{ color: 'rgba(255,255,255,0.2)' }}>·</span><span>{event.ppl}명 참가</span></>}
+            {/* 행사별 참가 인원은 근거 확인 전까지 표시하지 않음 */}
           </div>
         </motion.div>
       </div>

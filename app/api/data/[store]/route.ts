@@ -5,6 +5,7 @@ import { verifyAdmin } from '@/lib/adminAuth';
 import { revalidatePath } from 'next/cache';
 import fs from 'fs';
 import path from 'path';
+import { submitLimit } from '@/lib/security/rateLimit';
 
 // 스토어 변경 시 즉시 갱신할 공개 페이지 (관리자 저장 → 사이트 즉시 반영)
 const REVALIDATE_PATHS: Record<string, string[]> = {
@@ -210,6 +211,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sto
   const isPublicSubmit = store in PUBLIC_POST;
   if (!isPublicSubmit && !isAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (isPublicSubmit && !isAuthorized(req)) {
+    const waitMin = await submitLimit(`form-${store}`, req.headers, 30);
+    if (waitMin > 0) return NextResponse.json({ error: `신청이 너무 많아 잠시 제한되었어요. 약 ${waitMin}분 후 다시 시도해 주세요.` }, { status: 429 });
   }
 
   if (!isSupabaseConfigured()) {

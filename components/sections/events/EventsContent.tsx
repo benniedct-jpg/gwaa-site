@@ -399,7 +399,8 @@ export default function EventsContent({
                               {arc.title}
                             </h3>
                             <p style={{ fontFamily: MONO, fontSize: 13, color: '#9ca3af', margin: '0 0 24px' }}>
-                              {[arc.ppl ? `${arc.ppl}명 참가` : null, arc.date].filter(Boolean).join(' · ')}
+                              {/* 행사별 참가 인원은 근거 확인 전까지 표시하지 않음 (누적 4만명+만 사용) */}
+                              {arc.date}
                             </p>
                             <span style={{
                               alignSelf: 'flex-start',

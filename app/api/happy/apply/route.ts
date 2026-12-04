@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { verifyAdmin } from '@/lib/adminAuth';
+import { submitLimit } from '@/lib/security/rateLimit';
 
 const PROGRAM = 'happy-2';
 // 공개 폼 입력 길이 제한 — 비정상적으로 긴 입력(도배·대용량 저장) 차단
@@ -9,6 +10,10 @@ const clip = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 // 공개 신청 접수
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
+
+  const waitMin = await submitLimit('happy', req.headers, 30);
+  if (waitMin > 0) return NextResponse.json({ error: `신청이 너무 많아 잠시 제한되었어요. 약 ${waitMin}분 후 다시 시도해 주세요.` }, { status: 429 });
+
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const guardian_name = clip(b.guardian_name, 40);
   const phone = String(b.phone ?? '').trim();
@@ -39,7 +44,7 @@ export async function GET(req: NextRequest) {
   if (!verifyAdmin(req.cookies.get('gwaa_admin_auth')?.value)) return NextResponse.json({ error: '권한이 없습니다.' }, { status: 401 });
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
   const { data, error } = await db().from('happy_applications').select('*').eq('program', PROGRAM).order('created_at', { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[happy/apply]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
   return NextResponse.json({ items: data ?? [] }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -53,6 +58,6 @@ export async function PATCH(req: NextRequest) {
   if (typeof b.selected === 'boolean') upd.selected = b.selected;
   if (b.status) upd.status = b.status;
   const { error } = await db().from('happy_applications').update(upd).eq('id', b.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[happy/apply]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }

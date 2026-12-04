@@ -5,12 +5,11 @@ import { nextExpiry } from '@/lib/membership/register';
 const MONTHLY = 10000;
 
 // 매월 자동청구: 만료일이 도래한(빌링키 보유) 활성 회원에게 회비를 정기결제하고 만료일 연장.
-// Vercel Cron이 CRON_SECRET을 Authorization: Bearer 로 보냄. 수동 호출은 ?key= 로도 허용.
+// Vercel Cron이 CRON_SECRET을 Authorization: Bearer 로 보냄. (?key= 방식은 비밀값이 주소 로그에 남아 제거, 2026-12-05)
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const bearer = req.headers.get('authorization');
-  const keyParam = req.nextUrl.searchParams.get('key');
-  const authorized = !!secret && (bearer === `Bearer ${secret}` || keyParam === secret);
+  const authorized = !!secret && bearer === `Bearer ${secret}`;
   if (!authorized) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
@@ -20,7 +19,7 @@ export async function GET(req: NextRequest) {
   const today = new Date().toISOString().slice(0, 10);
   const { data: due, error } = await db().from('members').select('*')
     .eq('status', 'active').not('billing_key', 'is', null).lte('expires_at', today);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[cron/billing]', error.message); return NextResponse.json({ error: 'db' }, { status: 500 }); }
 
   const members = (due as Record<string, unknown>[]) || [];
   let charged = 0, failed = 0;

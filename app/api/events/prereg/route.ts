@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { submitLimit } from '@/lib/security/rateLimit';
 
 const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
 export async function POST(req: NextRequest) {
   try {
+  const waitMin = await submitLimit('prereg', req.headers, 50);
+  if (waitMin > 0) return NextResponse.json({ error: `신청이 너무 많아 잠시 제한되었어요. 약 ${waitMin}분 후 다시 시도해 주세요.` }, { status: 429 });
     const body = await req.json();
     const { event_id, name, phone, workshops, count } = body as {
       event_id: number; name: string; phone: string; workshops: string[]; count: string;

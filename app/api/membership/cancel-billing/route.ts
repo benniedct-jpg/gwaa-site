@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   const { error } = await db().from('members')
     .update({ billing_key: null, note: '정기결제 해지(회원 요청)' })
     .eq('id', s.memberId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error('[membership/cancel-billing]', error.message); return NextResponse.json({ error: '처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' }, { status: 500 }); }
 
   return NextResponse.json({ ok: true });
 }
