@@ -29,9 +29,16 @@ export async function registerOrExtendMember(opts: {
   const match = members.find((m) => normPhone(m.phone as string) === phone);
 
   if (match) {
+    // 같은 전화번호의 기존 회원인데 이름이 다르면 덮어쓰지 않는다 (남의 번호로 결제해 회원정보·빌링키를 바꾸고
+    // 이름+전화번호 로그인으로 그 회원이 되는 공격 차단, 2026-12-05). 협회가 수동 확인.
+    const same = (a: unknown, b: unknown) => String(a ?? '').replace(/\s/g, '') === String(b ?? '').replace(/\s/g, '');
+    if (match.name && opts.name && !same(match.name, opts.name)) {
+      console.error('[membership/register] 이름 불일치 — 수동 확인 필요', { memberId: match.id });
+      return false;
+    }
     const patch: Record<string, unknown> = {
       status: 'active',
-      name: opts.name || match.name,
+      name: match.name || opts.name,
       email: opts.email || match.email,
       plan: 'monthly',
       expires_at: nextExpiry(match.expires_at as string),

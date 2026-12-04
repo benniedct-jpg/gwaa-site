@@ -1,5 +1,6 @@
 import { readToken } from '@/lib/membership/token';
 import { dbGet } from '@/lib/db/serverDB';
+import { isMemberValid } from '@/lib/membership/validity';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export default async function MemberVerifyPage({ params }: { params: Promise<{ t
       state = 'expired';
     } else {
       const m = (await dbGet('members', q.memberId)) as Record<string, unknown> | null;
-      if (m && m.status === 'active') {
+      if (isMemberValid(m)) {
         state = 'valid';
         member = m;
       } else if (m) {
@@ -42,7 +43,7 @@ export default async function MemberVerifyPage({ params }: { params: Promise<{ t
         <div style={{ width: 84, height: 84, borderRadius: '50%', background: t.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, margin: '0 auto 20px', lineHeight: 1 }}>
           {t.icon}
         </div>
-        <p style={{ fontSize: 12, color: t.accent, letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>GWAA 메이트십</p>
+        <p style={{ fontSize: 12, color: t.accent, letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>GWAA 메이트쉽</p>
         <h1 style={{ fontSize: 23, color: '#111', fontWeight: 800, margin: '0 0 8px' }}>{t.title}</h1>
         <p style={{ fontSize: 14, color: '#6b7280', lineHeight: 1.6, margin: '0 0 24px' }}>{t.sub}</p>
 

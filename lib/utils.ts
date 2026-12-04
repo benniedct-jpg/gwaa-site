@@ -60,3 +60,13 @@ export function safeLink(link: string | null | undefined, fallback = '/'): strin
     return fallback;
   }
 }
+
+/** 관리자 입력 링크를 화면에 쓰기 전 검사 — http(s)·사이트 내부 경로(/…)·전화·메일만 허용.
+ *  javascript: 같은 위험한 주소는 fallback으로 바꾼다 (2026-12-05 보안점검). */
+export function safeHref(v: unknown, fallback = '/events'): string {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s) return fallback;
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (/^(https?:|tel:|mailto:)/i.test(s)) return s;
+  return fallback;
+}

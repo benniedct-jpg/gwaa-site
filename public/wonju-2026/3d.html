@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>웰니스 클럽 3D 행사장 미리보기 · 제4회 원주시 반려동물 문화행사</title>
-<meta name="description" content="10.17(토) 로아노크광장에서 열리는 제4회 원주시 반려동물 문화행사 WELLNESS CLUB 행사장을 3D로 미리 둘러보세요. 무대 시간표, 셀러·체험부스, 오프리쉬존, 푸드트럭, 주차장 위치 안내.">
+<title>웰니스 클럽 3D 행사장 미리보기 · 2026 원주시 반려동물 문화행사</title>
+<meta name="description" content="10.17(토) 로아노크광장에서 열리는 2026 원주시 반려동물 문화행사 WELLNESS CLUB 행사장을 3D로 미리 둘러보세요. 무대 시간표, 셀러·체험부스, 오프리쉬존, 푸드트럭, 주차장 위치 안내.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="웰니스 클럽 3D 행사장 미리보기">
-<meta property="og:description" content="제4회 원주시 반려동물 문화행사 · 10.17(토) 10:00–17:00 · 로아노크광장 일원. 행사장을 3D로 미리 둘러보세요.">
+<meta property="og:description" content="2026 원주시 반려동물 문화행사 · 10.17(토) 10:00–17:00 · 로아노크광장 일원. 행사장을 3D로 미리 둘러보세요.">
 <meta property="og:image" content="https://gwaa.or.kr/wonju-2026/og-3d.jpg">
 <meta property="og:url" content="https://gwaa.or.kr/wonju-2026/3d.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -259,7 +259,7 @@ body.nav #quick{display:none}
   <div id="labels"></div>
 
   <div class="top">
-    <div class="brand panel"><b>WELLNESS CLUB</b><span>제4회 원주시 반려동물 문화행사 · 10.17(토) 10:00–17:00 · 로아노크광장 일원 (원주시 봉산동 899-2)</span></div>
+    <div class="brand panel"><b>WELLNESS CLUB</b><span>2026 원주시 반려동물 문화행사 · 10.17(토) 10:00–17:00 · 로아노크광장 일원 (원주시 봉산동 899-2)</span></div>
     <div class="ctrls">
       <button class="btn btn-list" id="btnList" aria-expanded="false">장소 목록</button>
       <div class="seg" role="group" aria-label="보기 방식">
@@ -344,7 +344,7 @@ body.nav #quick{display:none}
   <div class="note">끌어서 회전 · 휠/두 손가락으로 확대</div>
   <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
     <div class="win">
-      <small>제4회 원주시 반려동물 문화행사 · WELLNESS CLUB</small>
+      <small>2026 원주시 반려동물 문화행사 · WELLNESS CLUB</small>
       <h1 id="wT">행사장을 미리 둘러보세요</h1>
       <p>10.17(토) 10:00–17:00 · 로아노크광장 일원 (원주시 봉산동 899-2)</p>
       <h2>집에서 미리 보기</h2>
@@ -1049,7 +1049,7 @@ function capturePhoto(){ photoPending=false; const prevDog=dogG&&dogG.position.c
   const sc=Math.max(W_/src.width, H_/src.height); const sw=W_/sc, sh=H_/sc; g.drawImage(src,(src.width-sw)/2,(src.height-sh)/2*.9,sw,sh,0,0,W_,H_);
   g.fillStyle='rgba(18,48,42,.92)'; g.fillRect(0,H_-230,W_,230); g.fillStyle='#e4f2ea'; g.textAlign='left';
   g.font='bold 66px "Do Hyeon", "IBM Plex Sans KR", sans-serif'; g.fillText((dogCfg.name||'우리 강아지')+'와 WELLNESS CLUB', 56, H_-135);
-  g.font='500 34px "IBM Plex Sans KR", sans-serif'; g.fillStyle='#cde6d8'; g.fillText('제4회 원주시 반려동물 문화행사 · 10.17(토) · 로아노크광장', 56, H_-72);
+  g.font='500 34px "IBM Plex Sans KR", sans-serif'; g.fillStyle='#cde6d8'; g.fillText('2026 원주시 반려동물 문화행사 · 10.17(토) · 로아노크광장', 56, H_-72);
   g.fillStyle='#ff6a3d'; g.fillRect(0,H_-230,W_,8); g.font='500 26px "IBM Plex Mono", monospace'; g.fillStyle='#e4f2ea'; g.textAlign='right'; g.fillText('gwaa.or.kr/wonju-2026', W_-48, 70);
   const url=cv.toDataURL('image/jpeg',.9); $('#photoImg').src=url; $('#photoDl').href=url; $('#photoDl').download='wellness-club-'+(dogCfg.name||'dog')+'.jpg';
   const share=$('#photoShare'); share.onclick=async()=>{ try{ const blob=await (await fetch(url)).blob(); const file=new File([blob],'wellness-club.jpg',{type:'image/jpeg'});

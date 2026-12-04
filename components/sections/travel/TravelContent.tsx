@@ -9,6 +9,7 @@ import { COURSES } from '@/lib/travelCourses';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { safeHref } from '@/lib/utils';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -191,7 +192,7 @@ function EventMode({ event, isMobile, px, py }: { event: EventItem; isMobile: bo
                 <p style={{ fontFamily: MONO, fontSize: 13, color: '#374151' }}>📍 {event.loc}</p>
               </div>
               <Link
-                href={event.link || '/events'}
+                href={safeHref(event.link)}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   fontFamily: MONO, fontSize: 12, fontWeight: 700,

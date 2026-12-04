@@ -10,7 +10,7 @@ const REFRESH_SEC = 45;
 
 interface Me {
   name: string; member_no: string; status: string;
-  region?: string; joined_at?: string; expires_at?: string; recurring?: boolean;
+  region?: string; joined_at?: string; expires_at?: string; recurring?: boolean; expired?: boolean;
 }
 
 export default function MembershipCardPage() {
@@ -76,9 +76,9 @@ export default function MembershipCardPage() {
         {/* 회원증 카드 */}
         <div style={{ background: 'linear-gradient(150deg,#12A79D,#0D7E76)', borderRadius: 26, padding: '26px 26px 30px', color: '#fff', boxShadow: '0 24px 60px rgba(18,167,157,0.35)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
-            <span style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.14em', fontWeight: 700, opacity: 0.9 }}>GWAA 메이트십</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.14em', fontWeight: 700, opacity: 0.9 }}>GWAA 메이트쉽</span>
             <span style={{ fontFamily: MONO, fontSize: 11, background: 'rgba(255,255,255,0.22)', padding: '4px 10px', borderRadius: 9999, fontWeight: 700 }}>
-              {me.status === 'active' ? '활성 회원' : me.status}
+              {me.status !== 'active' ? '비활성' : me.expired ? '기간 만료 · 갱신 필요' : '활성 회원'}
             </span>
           </div>
 

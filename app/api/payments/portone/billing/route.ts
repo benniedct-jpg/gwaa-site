@@ -43,5 +43,8 @@ export async function POST(req: NextRequest) {
   });
   const memberRegistered = await registerOrExtendMember({ name, phone, email, billingKey });
 
+  if (!memberRegistered) {
+    return NextResponse.json({ error: '결제는 완료됐지만 기존 회원 정보와 달라 자동 등록하지 못했어요. 033-813-0333으로 연락 주시면 바로 처리해 드릴게요.' }, { status: 409 });
+  }
   return NextResponse.json({ ok: true, memberRegistered });
 }

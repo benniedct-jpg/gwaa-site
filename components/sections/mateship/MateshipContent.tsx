@@ -347,20 +347,18 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                   whileHover={!isMobile ? { y: -3, boxShadow: '0 8px 24px rgba(0,0,0,0.08)' } : undefined}
                   style={{ borderRadius: 14, overflow: 'hidden', border: '1.5px solid #e5e7eb' }}
                 >
-                  <Link
-                    href={`/mateship/${p.id ?? p.order}`}
-                    style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}
-                  >
+                  {/* 상세 페이지(지난 요금표)는 닫아 둠 — 카드만 보여 준다 */}
+                  <div style={{ display: 'block', color: 'inherit' }}>
                     <div style={{ position: 'relative', height: 70, background: p.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>
                       {p.imageData ? <img src={p.imageData} alt={p.name} style={{ height: 50, objectFit: 'contain' }} /> : p.icon}
                       <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 9.5, fontWeight: 800, color: '#0D7E76', background: 'rgba(255,255,255,0.92)', padding: '2px 7px', borderRadius: 9999 }}>회원 전용</span>
                     </div>
                     <div style={{ padding: '12px 14px' }}>
                       <h3 style={{ fontSize: 13, fontWeight: 700, color: '#111', marginBottom: 3 }}>{p.name}</h3>
-                      <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 3 }}>{[p.region, p.type].filter(Boolean).join(' · ')}</p>
+                      <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 3 }}>{[p.region, p.type].filter((v) => v && v !== '-').join(' · ')}</p>
                       <p style={{ fontSize: 12, color: '#12A79D', fontWeight: 700 }}>✨ {p.discount}</p>
                     </div>
-                  </Link>
+                  </div>
                 </motion.div>
               ))}
             </div>

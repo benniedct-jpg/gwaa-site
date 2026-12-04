@@ -18,6 +18,7 @@ import OpenAlert from '@/components/sections/events/OpenAlert';
 import GapyeongPreReg from '@/components/sections/events/GapyeongPreReg';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { effectiveStatus } from '@/lib/eventStatus';
+import { safeHref } from '@/lib/utils';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -607,7 +608,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
                 {event.ctaText || '무료 사전예약 →'}
               </button>
             ) : event.link ? (
-              <Link href={event.link} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+              <Link href={safeHref(event.link)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
                 {event.ctaText || '신청하기 →'}
               </Link>
             ) : (

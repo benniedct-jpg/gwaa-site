@@ -16,8 +16,9 @@ const CONFIRMED = [
 // ⑤ 함께하는 곳 — 확인된 제휴처 + 업체·기업 참여 버튼.
 export default function PartnersStrip({ partners }: { partners: MateshipPartner[] }) {
   const list = CONFIRMED.map((c) => {
-    const hit = partners.find((p) => p.name?.replace(/\s/g, '').includes(c.match));
-    return { ...c, href: hit?.id ? `/mateship/${hit.id}` : '/mateship#partners' };
+    // 제휴처 상세 페이지(/mateship/[id])는 지난 요금표만 있어 닫아 둠 → 목록으로 연결
+    void partners;
+    return { ...c, href: '/mateship#partners' };
   });
 
   return (
