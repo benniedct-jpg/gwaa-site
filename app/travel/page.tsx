@@ -1,17 +1,15 @@
 import PageHero from '@/components/shared/PageHero';
 import SeoTags from '@/components/ui/SeoTags';
 import TravelContent from '@/components/sections/travel/TravelContent';
-import { fetchStore } from '@/lib/db/serverFetch';
-import { TravelPlace } from '@/types';
 
 export const revalidate = 60;
 
 export const metadata = {
-  title: '반려동물 여행 | GWAA 강원도반려동물협회',
-  description: '강원도 반려동물 동반 여행 가이드. 18개 지역별 카페, 호텔, 캠핑, 공원 정보를 제공합니다.',
+  title: '강원 반려 가이드 | GWAA 강원도반려동물협회',
+  description: '강원 반려 여행 코스부터 야간 응급 거점까지. 행사 현장 근처 여행 코스, 24시간 동물병원 빠른 연결.',
   openGraph: {
-    title: '반려동물 여행 | GWAA 강원도반려동물협회',
-    description: '강원도 반려동물 동반 여행 가이드. 18개 지역별 카페, 호텔, 캠핑, 공원 정보를 제공합니다.',
+    title: '강원 반려 가이드 | GWAA 강원도반려동물협회',
+    description: '강원 반려 여행 코스부터 야간 응급 거점까지. 행사 현장 근처 여행 코스, 24시간 동물병원 빠른 연결.',
     url: 'https://gwaa.or.kr/travel',
     siteName: 'GWAA 강원도반려동물협회',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
@@ -21,18 +19,16 @@ export const metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export default async function TravelPage() {
-  const places = await fetchStore<TravelPlace>('travel_places');
-
+export default function TravelPage() {
   return (
     <>
       <PageHero
-        eyebrow="PET-FRIENDLY TRAVEL"
-        title="강원도 반려동물"
-        titleAccent="여행 가이드"
-        desc="강원도 전역의 반려동물 동반 가능한 카페, 호텔, 캠핑장, 공원, 관광지를 소개합니다."
+        eyebrow="GANGWON PET GUIDE"
+        title="강원 반려"
+        titleAccent="가이드"
+        desc="다가오는 행사 근처 코스부터 야간 응급 거점까지 — 강원 반려 여행에 필요한 모든 것."
       />
-      <TravelContent initialData={places} />
+      <TravelContent />
       <section style={{ padding: '40px 60px', borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
         <SeoTags page="travel" />
       </section>

@@ -24,10 +24,10 @@ export const NAV_MENU = [
     { label: '다가오는 행사',     href: '/events#upcoming' },
     { label: '지난 행사 아카이브', href: '/events#archive' },
   ]},
-  { label: '반려 여행',  href: '/travel', children: [
-    { label: '여행 코스·장소',  href: '/travel' },
-    { label: '동물병원 찾기',   href: '/vets' },
-    { label: '응급 가이드',     href: '/emergency' },
+  { label: '강원 가이드',  href: '/travel', children: [
+    { label: '여행·안전 가이드',  href: '/travel' },
+    { label: '동물병원 찾기',     href: '/vets' },
+    { label: '응급 가이드',       href: '/emergency' },
   ]},
   { label: '함께하기',  href: '/partners', children: [
     { label: '회원사 신청', href: '/partners' },
