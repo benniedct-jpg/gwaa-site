@@ -33,10 +33,14 @@ export async function POST(req: NextRequest) {
   }
 
   const token = (booking.ticket_token as string | undefined) || newTicketToken();
-  const { error: upErr } = await db().from('bookings')
+  const { data: confirmed, error: upErr } = await db().from('bookings')
     .update({ status: 'paid', payment_key: paymentId, paid_at: new Date().toISOString(), ticket_token: token })
-    .eq('order_id', order_id);
+    .eq('order_id', order_id)
+    .neq('status', 'paid')
+    .select('id');
   if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+  // 동시에 들어온 다른 확인 요청이 이미 확정했으면 입장권 메일을 다시 보내지 않는다
+  if (!confirmed?.length) return NextResponse.json({ ok: true, already: true });
 
   let ticketSent = false;
   try {

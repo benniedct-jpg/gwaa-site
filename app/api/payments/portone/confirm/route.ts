@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { registerOrExtendMember } from '@/lib/membership/register';
+import { MEMBERSHIP_FEE } from '@/app/api/membership/join/route';
 
 // 결제 검증: 포트원 결제 단건 조회로 실제 승인·금액을 대조한 뒤 완료 처리
 export async function POST(req: NextRequest) {
@@ -33,14 +34,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: '결제 금액이 일치하지 않습니다.' }, { status: 400 });
   }
 
-  const { error: upErr } = await db().from('payments')
+  // pending → paid 를 한 번만 바꾼다(동시 요청 중복 처리 방지). 바뀐 행이 없으면 이미 다른 요청이 처리함.
+  const { data: updated, error: upErr } = await db().from('payments')
     .update({ status: 'paid', paid_at: new Date().toISOString() })
-    .eq('payment_id', paymentId);
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+    .eq('payment_id', paymentId)
+    .eq('status', 'pending')
+    .select('payment_id');
+  if (upErr) return NextResponse.json({ error: '결제 확인 중 오류가 발생했습니다.' }, { status: 500 });
+  if (!updated?.length) return NextResponse.json({ ok: true, already: true });
 
-  // 회비 결제면 회원 자동 등록/갱신 (단건 결제 경로)
+  // 회비 결제면 회원 자동 등록/갱신 — 서버가 정한 연회비와 같을 때만 (금액 위변조 방어 이중 확인)
   let memberRegistered = false;
-  if (row.kind === 'membership') {
+  if (row.kind === 'membership' && Number(row.amount) === MEMBERSHIP_FEE) {
     memberRegistered = await registerOrExtendMember({
       name: row.name as string, phone: row.phone as string, email: row.email as string,
     });

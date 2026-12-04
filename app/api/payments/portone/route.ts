@@ -11,7 +11,12 @@ export async function POST(req: NextRequest) {
   };
   const { paymentId, kind, amount, name, phone, email, agreePrivacy } = body;
 
-  if (!paymentId || !kind || !amount || amount < 1000) {
+  // 이 경로는 후원(자유 금액) 전용. 멤버십은 금액을 서버가 정하는 정기결제(billing)·가입(join) 경로만 쓴다.
+  // (kind=membership + 임의 금액으로 준비 → confirm에서 회원 등록되던 금액 위변조 경로 차단, 2026-12-04 보안점검)
+  if (kind !== 'donation') {
+    return NextResponse.json({ error: '결제 정보가 올바르지 않습니다.' }, { status: 400 });
+  }
+  if (!paymentId || !/^[A-Za-z0-9_-]{6,64}$/.test(paymentId) || !Number.isInteger(amount) || !amount || amount < 1000 || amount > 10_000_000) {
     return NextResponse.json({ error: '결제 정보가 올바르지 않습니다.' }, { status: 400 });
   }
   if (!name || !phone || !email) {
