@@ -7,9 +7,10 @@ import ActionLink from '@/components/ui/ActionLink';
 // 행사 DB 대표 이미지는 대부분 글자 포스터라 홈에서는 난잡해 보인다 → 협회가 찍은 현장 사진을 골라 고정.
 // (행사명은 _행사_슬러그_매핑표.md 기준. 사진을 바꿀 땐 같은 사진이 히어로·여행 코스와 겹치지 않게)
 const MOMENTS = [
+  // 앞 두 장은 관람객이 붐비는 현장 컷 — 행사별 인원 숫자 대신 사진으로 규모를 보여준다 (2026-12-05)
+  { src: '/images/events/gapyeong-2025/09.webp',     title: '가평 활짝펫', year: 2025, alt: '어질리티 경기장을 빙 둘러선 관람객' },
+  { src: '/images/events/wonju-2025/09.webp',        title: '원주 애니멀대학교', year: 2025, alt: '어질리티 시연을 지켜보는 관람객' },
   { src: '/images/events/gangwon-fest-2023/03.webp', title: '강릉 올림펫', year: 2023, alt: '보호자를 올려다보는 스패니얼' },
-  { src: '/images/events/gapyeong-2025/06.webp',     title: '가평 활짝펫', year: 2025, alt: '산 아래 잔디 운동장에서 열린 어질리티' },
-  { src: '/images/events/walk-edu-2025/25.webp',     title: '햅삐 산책교육', year: 2025, alt: '잔디밭에 엎드려 쉬는 반려견' },
   { src: '/images/events/playground-2024/26.webp',   title: '원주 이동식 운동장', year: 2024, alt: '허들을 뛰어넘는 반려견' },
   { src: '/images/events/dangdang-crew/06.webp',     title: '원주 댕댕크루전', year: 2024, alt: '인사를 나누는 반려견 두 마리' },
   { src: '/images/events/wonju-2024/03.webp',        title: '원주 다함께 펫밀리', year: 2024, alt: '부스 체험에 참여한 보호자와 반려견' },

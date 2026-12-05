@@ -8,6 +8,7 @@ import { STORES } from '@/lib/db/gwaaDB';
 import { MateshipPartner } from '@/types';
 import Eyebrow from '@/components/ui/Eyebrow';
 import CountUp from '@/components/shared/CountUp';
+import { yearsRunning } from '@/lib/gwaa';
 import { staggerContainer, fadeUp } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import ProposalModal from '@/components/shared/ProposalModal';
@@ -43,9 +44,10 @@ const CALC_ITEMS = [
   { label: '사료·간식',        icon: '🥩', unit: '회', max: 12, saving: 12000 },
 ];
 
-const STATS = [
+// 연차는 해마다 자동 계산 (렌더 시점에 계산해야 해가 바뀌어도 맞음)
+const getStats = () => [
   { value: 40000, suffix: '+', label: '함께한 반려인' },
-  { value: 6,     suffix: '년째', label: '해마다 이어온 행사' },
+  { value: yearsRunning(), suffix: '년째', label: '해마다 이어온 행사' },
   { value: 4,     suffix: '곳', label: '회원가 제휴처' },
 ];
 
@@ -63,7 +65,7 @@ function SocialProof() {
           gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
         }}
       >
-        {STATS.map((stat, i) => (
+        {getStats().map((stat, i, all) => (
           <motion.div
             key={i}
             variants={fadeUp}
@@ -71,8 +73,8 @@ function SocialProof() {
             style={{
               textAlign: 'center',
               padding: isMobile ? '36px 20px' : '52px 0',
-              borderBottom: isMobile && i < STATS.length - 1 ? '1px solid #e5e7eb' : 'none',
-              borderRight: !isMobile && i < STATS.length - 1 ? '1px solid #e5e7eb' : 'none',
+              borderBottom: isMobile && i < all.length - 1 ? '1px solid #e5e7eb' : 'none',
+              borderRight: !isMobile && i < all.length - 1 ? '1px solid #e5e7eb' : 'none',
             }}
           >
             <div style={{ fontFamily: BEBAS, fontSize: isMobile ? 'clamp(40px,10vw,56px)' : 'clamp(48px,5.5vw,64px)', color: '#12A79D', lineHeight: 1, letterSpacing: '0.02em', marginBottom: 10 }}>

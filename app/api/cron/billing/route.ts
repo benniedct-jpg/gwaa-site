@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { nextExpiry } from '@/lib/membership/register';
+import { todayKst } from '@/lib/membership/validity';
 
 const MONTHLY = 10000;
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   const pSecret = process.env.PORTONE_API_SECRET;
   if (!pSecret) return NextResponse.json({ ok: true, skipped: 'PORTONE_API_SECRET 미설정' });
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayKst();
   const { data: due, error } = await db().from('members').select('*')
     .eq('status', 'active').not('billing_key', 'is', null).lte('expires_at', today);
   if (error) { console.error('[cron/billing]', error.message); return NextResponse.json({ error: 'db' }, { status: 500 }); }
@@ -55,5 +56,12 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, checked: members.length, charged, failed });
+  // 만료 자동 처리: 유효기간이 3일 넘게 지난 활성 회원 → '만료'.
+  // (정기결제 회원은 청구 실패 시 3일간 위 청구를 다시 시도한 뒤 만료. 회원증은 만료일 다음날부터 이미 '기간 만료'로 표시됨)
+  const grace = new Date(Date.now() + 9 * 3600 * 1000 - 3 * 86400000).toISOString().slice(0, 10);
+  const { data: expiredRows, error: expErr } = await db().from('members')
+    .update({ status: 'expired' }).eq('status', 'active').lt('expires_at', grace).select('id');
+  if (expErr) console.error('[cron/billing] expire', expErr.message);
+
+  return NextResponse.json({ ok: true, checked: members.length, charged, failed, expired: expiredRows?.length ?? 0 });
 }

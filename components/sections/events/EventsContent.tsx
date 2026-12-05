@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { yearsRunning } from '@/lib/gwaa';
 import { useGWAADB } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
 import { EventCard, ArchiveEvent, EventStatus } from '@/types';
@@ -196,7 +197,7 @@ export default function EventsContent({
           gap: 0,
         }}>
           {[
-            { value: 6,     suffix: '',   label: '해마다 이어온 행사', unit: '년째' },
+            { value: yearsRunning(), suffix: '', label: '해마다 이어온 행사', unit: '년째' },
             { value: 40000, suffix: '+',  label: '누적 참가자', unit: '명' },
             { value: 5,     suffix: '',   label: '함께한 강원 시군', unit: '곳' },
             { value: 2,     suffix: '',   label: '함께한 강원 밖 지역', unit: '곳' },
