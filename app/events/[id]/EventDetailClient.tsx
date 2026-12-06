@@ -19,6 +19,7 @@ import GapyeongPreReg from '@/components/sections/events/GapyeongPreReg';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { effectiveStatus } from '@/lib/eventStatus';
 import { safeHref } from '@/lib/utils';
+import { optimizedSrc } from '@/lib/utils';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -545,7 +546,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
                           <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.25)' }} />
                           {/* 전체가 보이는 이미지 */}
                           <img
-                            src={img}
+                            src={optimizedSrc(img, 828)}
                             alt={`${event.title} ${i + 1}`}
                             draggable={false}
                             style={{ position: 'relative', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }}

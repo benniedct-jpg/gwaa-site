@@ -14,6 +14,7 @@ import { staggerContainer, fadeUp } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { effectiveStatus, pickFlagship, ddayFrom } from '@/lib/eventStatus';
 import { buildPastItems } from '@/lib/pastEvents';
+import { optimizedSrc } from '@/lib/utils';
 
 const STATUS_LABELS: Record<EventStatus, string> = {
   live: 'LIVE', soon: 'SOON', upcoming: 'UPCOMING', ended: 'ENDED',
@@ -86,13 +87,13 @@ function CardImage({
       {/* 색-매칭 프로스티드 배경 */}
       <div aria-hidden style={{
         position: 'absolute', inset: 0,
-        backgroundImage: `url(${src})`, backgroundSize: 'cover', backgroundPosition: 'center',
+        backgroundImage: `url(${optimizedSrc(src, 64)})`, backgroundSize: 'cover', backgroundPosition: 'center',
         filter: 'blur(30px) saturate(1.55)', transform: 'scale(1.4)', opacity: 0.5,
       }} />
       <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.28)' }} />
       {/* 액자에 담긴 포스터/사진 */}
       <img
-        src={src}
+        src={optimizedSrc(src, 640)}
         alt={alt}
         loading="lazy"
         style={{

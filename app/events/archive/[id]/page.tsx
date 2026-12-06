@@ -10,6 +10,7 @@ import { ArchiveEvent } from '@/types';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { dedupeImages } from '@/lib/galleryImages';
 import FlowingGallery from '@/components/ui/FlowingGallery';
+import { optimizedSrc } from '@/lib/utils';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -289,7 +290,7 @@ export default function ArchiveDetailPage() {
               {allImages.map((img, i) => (
                 <img
                   key={i}
-                  src={img}
+                  src={optimizedSrc(img, 828)}
                   loading="lazy"
                   alt=""
                   onClick={() => setLightboxIdx(posterImages.length + i)}

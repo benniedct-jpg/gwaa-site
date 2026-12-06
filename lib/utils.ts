@@ -70,3 +70,13 @@ export function safeHref(v: unknown, fallback = '/events'): string {
   if (/^(https?:|tel:|mailto:)/i.test(s)) return s;
   return fallback;
 }
+
+// 원본 사진(1~3MB)을 그대로 내려보내지 않고 Next 이미지 최적화로 줄여서 보낸다 (2026-12-06 속도 개선).
+// 사이트 내부 경로와 Supabase Storage 이미지만 변환, 그 외(data:, 외부 링크)는 그대로.
+const OPTIMIZABLE_REMOTE = 'https://hanvzguytjjmrwbhfoei.supabase.co/storage/';
+export function optimizedSrc(src: string | null | undefined, width: 64 | 384 | 640 | 828 | 1080 | 1200 = 640): string {
+  if (!src) return '';
+  const local = src.startsWith('/') && !src.startsWith('//') && !src.startsWith('/_next/');
+  if (!local && !src.startsWith(OPTIMIZABLE_REMOTE)) return src;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+}

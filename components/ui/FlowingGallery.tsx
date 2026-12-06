@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { dedupeImages, seededShuffle } from '@/lib/galleryImages';
+import { optimizedSrc } from '@/lib/utils';
 
 /* 흐르는 후기 갤러리 — 여러 열이 서로 반대 방향으로 무한 스크롤.
    중복 사진은 대표 한 장으로 통일하고, 전체를 랜덤 믹싱해 비슷한 컷이 뭉치지 않게 한다. */
@@ -61,7 +62,7 @@ export default function FlowingGallery({
                     style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', width: '100%', borderRadius: 12, overflow: 'hidden', lineHeight: 0 }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p} alt="" loading="lazy" style={{ width: '100%', display: 'block', borderRadius: 12, border: '1px solid #ececec' }} />
+                    <img src={optimizedSrc(p, 640)} alt="" loading="lazy" style={{ width: '100%', display: 'block', borderRadius: 12, border: '1px solid #ececec' }} />
                   </button>
                 ))}
               </div>
@@ -80,7 +81,7 @@ export default function FlowingGallery({
       {lightbox && (
         <div onClick={() => setLightbox(null)} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, cursor: 'zoom-out' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 8, display: 'block' }} />
+          <img src={optimizedSrc(lightbox, 1200)} alt="" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 8, display: 'block' }} />
         </div>
       )}
     </div>

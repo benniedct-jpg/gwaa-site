@@ -1,6 +1,7 @@
 import { DEFAULTS } from '@/lib/db/defaults';
 import { STORES } from '@/lib/db/stores';
 import { HISTORY, type HistoryKind } from '@/lib/history';
+import { optimizedSrc } from '@/lib/utils';
 
 type ArchiveItem = {
   order: number;
@@ -130,7 +131,7 @@ export default function HistoryFeed() {
                           <div className="relative aspect-[4/3]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={item.imageData}
+                              src={optimizedSrc(item.imageData, 640)}
                               alt={item.title}
                               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                               loading="lazy"

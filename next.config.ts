@@ -17,6 +17,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    qualities: [75],
+    remotePatterns: [{ protocol: 'https', hostname: 'hanvzguytjjmrwbhfoei.supabase.co', pathname: '/storage/v1/object/public/**' }],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
