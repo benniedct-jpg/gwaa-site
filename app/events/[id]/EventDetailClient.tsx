@@ -356,7 +356,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
             <div style={{ marginBottom: 40 }}>
               {/* 훅 문장 */}
               <p style={{ fontSize: isMobile ? 18 : 22, fontWeight: 800, color: '#111', lineHeight: 1.4, marginBottom: 24, wordBreak: 'keep-all', letterSpacing: '-0.015em' }}>
-                10월 17일 토요일, 로아노크광장이 통째로 반려견의 하루가 됩니다.
+                10월 17일 토요일, 로아노크광장이 통째로 반려견의 하루가 됐어요.
               </p>
               {/* 핵심 정보 — 아이콘+라벨 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
@@ -381,10 +381,10 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
               </div>
               {/* 본문 2문장 */}
               <p style={{ fontSize: isMobile ? 14.5 : 16, color: '#374151', lineHeight: 1.85, marginBottom: 14, wordBreak: 'keep-all' }}>
-                반려견과 나란히 걷고, 목줄 풀고 마음껏 뛰고, 도장 모아 경품까지 받아 가는 하루.
+                반려견과 나란히 걷고, 목줄 풀고 마음껏 뛰고, 도장 모아 경품까지 받아 간 하루.
               </p>
               <p style={{ fontSize: isMobile ? 14.5 : 16, color: '#374151', lineHeight: 1.85, marginBottom: 20, wordBreak: 'keep-all' }}>
-                반려동물이 없어도 괜찮아요 — 구경만 와도 충분합니다.
+                반려동물이 없어도 함께할 수 있었어요.
               </p>
               {/* 크레딧 */}
               <p style={{ fontSize: isMobile ? 12.5 : 13, color: '#9ca3af', lineHeight: 1.6 }}>
