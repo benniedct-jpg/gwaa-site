@@ -593,7 +593,12 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
           )}
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', paddingTop: 8 }}>
-            {bookingOpen ? (
+            {effectiveStatus(event) === 'ended' ? (
+              // 끝난 행사엔 DB의 '신청하기' 문구가 남아 있어도 신청 버튼처럼 보이지 않게
+              <span style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#f3f4f6', color: '#6b7280', fontSize: 14, fontWeight: 700 }}>
+                종료된 행사
+              </span>
+            ) : bookingOpen ? (
               <button
                 onClick={() => document.getElementById('booking-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                 style={{ display: 'inline-flex', padding: isMobile ? '11px 24px' : '13px 30px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}
