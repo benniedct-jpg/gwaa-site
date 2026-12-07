@@ -8,7 +8,7 @@ import { ArchiveEvent } from '@/types';
 import { dedupeImages } from '@/lib/galleryImages';
 import { EVENT_META } from '@/lib/events/meta';
 import EventDetailTemplate from '@/components/sections/events/EventDetailTemplate';
-import { introFor } from '@/lib/events/records';
+import { introFor, programsFor } from '@/lib/events/records';
 
 // 지난 행사 기록 상세 — 끝난 행사(/events/N)와 같은 공통 틀(EventDetailTemplate)
 export default function ArchiveDetailPage() {
@@ -47,6 +47,7 @@ export default function ArchiveDetailPage() {
       organizer={event.organizer}
       part={event.part}
       desc={introFor(key, event.desc)}
+      programs={programsFor(key)}
       heroImg={m?.cover}
       posters={posters}
       photos={photos}

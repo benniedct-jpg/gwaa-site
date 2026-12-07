@@ -8,8 +8,8 @@ import type { RecordVideo } from '@/lib/events/records';
 import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from './EventBits';
 
 // 끝난 행사 상세 공통 틀 — /events/N(끝난 행사)과 /events/archive/N이 같은 순서로 보인다.
-// 머리 → 소개 + 공식 포스터 + 행사 정보 → 그날의 기록(사진·영상) → 진행 요약 → 당시 행사 안내(접힘) → 꼬리
-// 문구: 코덱스(작업기록/codex-끝난행사-진행요약.md)
+// 머리 → 소개(문단·프로그램 칩·행사 정보 | 공식 포스터) → 현장 기록(사진·영상) → 당시 행사 안내(접힘) → 후원 → 꼬리
+// 구성·문구: 코덱스 회의(작업기록/codex-행사소개-회의.md, codex-행사소개-3차.md)
 
 export type EventDetailTemplateProps = {
   selfKey: string;
@@ -26,7 +26,8 @@ export type EventDetailTemplateProps = {
   posters: string[];
   photos: string[];
   videos?: RecordVideo[];
-  summary?: string[];
+  /** 프로그램 칩(lib/events/program-chips.json) */
+  programs?: string[];
   credit?: string;
   info?: React.ReactNode;
   /** 후원·협력 로고 — 접힌 안내와 별개로 항상 보인다 */
@@ -43,6 +44,7 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
   const heroIsPoster = !!hero && p.posters.includes(hero);
   const sidePosters = p.posters.filter((x) => x !== hero);
   const videos = p.videos ?? [];
+  const programs = p.programs ?? [];
   const facts = [
     { k: '일시', v: p.date },
     { k: '장소', v: p.place },
@@ -88,17 +90,24 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
         </div>
       </div>
 
-      {/* ── 소개 + 공식 포스터 + 행사 정보 ── */}
+      {/* ── 소개: 문단 → 프로그램 → 행사 정보 | 공식 포스터 (모바일은 정보 다음에 포스터) ── */}
       <section className={`${SECTION} py-12 md:py-16`}>
         <div className={`${INNER} grid gap-10 md:grid-cols-[1fr_300px] md:items-start md:gap-14`}>
           <div>
             <h2 className={H2}>행사 소개</h2>
-            {p.desc && <p className="mt-5 text-[16px] leading-[1.9] break-keep whitespace-pre-line text-ink-soft md:text-[17px]">{p.desc}</p>}
-          </div>
-          <div className="space-y-8">
-            {sidePosters.length > 0 && <OfficialPoster posters={sidePosters} title={p.title} />}
+            {p.desc && <p className="mt-5 max-w-[640px] text-[16px] leading-[1.9] break-keep whitespace-pre-line text-ink-soft md:text-[17px]">{p.desc}</p>}
+            {programs.length > 0 && (
+              <div className="mt-7">
+                <h3 className="text-sm font-bold text-muted">프로그램</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {programs.map((x) => (
+                    <li key={x} className="rounded-full bg-teal-tint px-3.5 py-1.5 text-sm font-semibold break-keep text-teal-deep">{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {facts.length > 0 && (
-              <dl className="divide-y divide-line border-y border-line">
+              <dl className="mt-8 max-w-[640px] divide-y divide-line border-y border-line">
                 {facts.map((f) => (
                   <div key={f.k} className="grid grid-cols-[72px_1fr] gap-3 py-3 text-sm">
                     <dt className="font-bold text-muted">{f.k}</dt>
@@ -107,7 +116,9 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
                 ))}
               </dl>
             )}
+            {p.credit && <p className="mt-4 text-sm text-muted">{p.credit}</p>}
           </div>
+          {sidePosters.length > 0 && <OfficialPoster posters={sidePosters} title={p.title} />}
         </div>
       </section>
 
@@ -156,33 +167,17 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
         </section>
       )}
 
-      {/* ── 진행 요약 + 당시 행사 안내(접힘) ── */}
-      {(p.summary?.length || p.info) && (
-        <section className={`${SECTION} border-t border-line py-12 md:py-16`}>
+      {/* ── 당시 행사 안내(접힘) ── */}
+      {p.info && (
+        <section className={`${SECTION} border-t border-line py-10 md:py-12`}>
           <div className={INNER}>
-            {p.summary && p.summary.length > 0 && (
-              <>
-                <h2 className={H2}>이렇게 진행했어요</h2>
-                <ul className="mt-5 space-y-2.5">
-                  {p.summary.map((s) => (
-                    <li key={s} className="flex gap-3 text-base leading-relaxed break-keep text-ink-soft">
-                      <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-teal" />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-                {p.credit && <p className="mt-5 text-sm text-muted">{p.credit}</p>}
-              </>
-            )}
-            {p.info && (
-              <details className="group mt-8 rounded-xl border border-line">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
-                  당시 행사 안내 보기
-                  <ChevronDown className="size-5 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-                </summary>
-                <div className="border-t border-line px-1 py-6 md:px-5">{p.info}</div>
-              </details>
-            )}
+            <details className="group rounded-xl border border-line">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 text-base font-bold text-ink [&::-webkit-details-marker]:hidden">
+                당시 행사 안내 보기
+                <ChevronDown className="size-5 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+              </summary>
+              <div className="border-t border-line px-1 py-6 md:px-5">{p.info}</div>
+            </details>
           </div>
         </section>
       )}

@@ -4,6 +4,7 @@
 
 import recapMedia from './recap-media.json';
 import introCopy from './intro-copy.json';
+import programChips from './program-chips.json';
 
 export type RecordVideo = { src: string; poster?: string };
 export type EventRecord = { photos?: string[]; videos?: RecordVideo[]; summary?: string[]; organizer?: string };
@@ -59,6 +60,10 @@ const RECAP_SLUG: Record<string, string> = {
 // 행사 소개 본문(코덱스 문구, 작업기록/codex-행사소개-재작성.md). DB 원문보다 우선 — 배포로만 바뀌도록 코드에 둔다.
 export function introFor(key: string, fallback?: string): string | undefined {
   return (introCopy as Record<string, string>)[key] || fallback;
+}
+
+export function programsFor(key: string): string[] {
+  return (programChips as Record<string, string[]>)[key] ?? [];
 }
 
 export function eventRecord(key: string): EventRecord {

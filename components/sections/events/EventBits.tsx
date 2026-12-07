@@ -191,7 +191,7 @@ export function OfficialPoster({ posters, title }: { posters: string[]; title: s
         className="block w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-surface p-3"
         aria-label={`${title} 포스터 크게 보기`}
       >
-        <img src={optimizedSrc(cur, 640)} alt={`${title} 공식 포스터`} className="mx-auto block max-h-[520px] w-auto max-w-full rounded-md object-contain" />
+        <img src={optimizedSrc(cur, 640)} alt={`${title} 공식 포스터`} className="mx-auto block max-h-[340px] w-auto md:max-h-[520px] max-w-full rounded-md object-contain" />
       </button>
       {posters.length > 1 && (
         <ul className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
