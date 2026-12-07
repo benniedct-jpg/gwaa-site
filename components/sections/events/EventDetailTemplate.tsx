@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { Bell, ChevronDown, Flag, Flower2, Footprints, GraduationCap, Leaf, Medal, Shield, Tent, TrainFront } from 'lucide-react';
+import type { EventConcept, ConceptIcon } from '@/lib/events/concepts';
 import FlowingGallery from '@/components/ui/FlowingGallery';
 import { optimizedSrc } from '@/lib/utils';
 import { detailMeta } from '@/lib/events/items';
@@ -32,6 +33,13 @@ export type EventDetailTemplateProps = {
   info?: React.ReactNode;
   /** 후원·협력 로고 — 접힌 안내와 별개로 항상 보인다 */
   sponsors?: React.ReactNode;
+  /** 행사 콘셉트(색·말·소품) — lib/events/concepts.ts */
+  concept?: EventConcept;
+};
+
+const ICONS: Record<ConceptIcon, typeof Leaf> = {
+  campus: GraduationCap, train: TrainFront, camp: Tent, medal: Medal, leaf: Leaf,
+  bell: Bell, flag: Flag, flower: Flower2, shield: Shield, walk: Footprints,
 };
 
 const SECTION = 'px-5 md:px-10 lg:px-15';
@@ -45,6 +53,14 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
   const sidePosters = p.posters.filter((x) => x !== hero);
   const videos = p.videos ?? [];
   const programs = p.programs ?? [];
+  const c = p.concept;
+  const Icon = c ? ICONS[c.icon] : null;
+  // 콘셉트 색: 없으면 협회 기본(청록)
+  const themeVars = {
+    '--c-ink': c?.ink ?? 'var(--color-teal-deep)',
+    '--c-tint': c?.accent ? `color-mix(in srgb, ${c.accent} 16%, white)` : 'var(--color-teal-tint)',
+    '--c-accent': c?.accent ?? 'var(--color-teal)',
+  } as React.CSSProperties;
   const facts = [
     { k: '일시', v: p.date },
     { k: '장소', v: p.place },
@@ -59,7 +75,7 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white" style={themeVars}>
       {/* ── 머리 ── */}
       <div className="relative h-[70vh] min-h-[420px] overflow-hidden bg-ink md:h-[64vh]">
         {hero && heroIsPoster && (
@@ -82,6 +98,12 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
           <h1 className="mt-3 max-w-[900px] font-heading text-[clamp(30px,5vw,56px)] leading-[1.1] font-black tracking-[-0.03em] break-keep text-white">
             {p.title}
           </h1>
+          {c?.tagline && (
+            <p className="mt-3 flex items-center gap-2 text-[clamp(16px,1.8vw,20px)] font-bold break-keep text-white">
+              {Icon && <Icon className="size-5 shrink-0" aria-hidden />}
+              {c.tagline}
+            </p>
+          )}
           {p.subtitle && <p className="mt-2 max-w-[700px] text-base leading-relaxed text-white/80">{p.subtitle}</p>}
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/90">
             {p.date && <span>{p.date}</span>}
@@ -95,13 +117,17 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
         <div className={`${INNER} grid gap-10 md:grid-cols-[1fr_300px] md:items-start md:gap-14`}>
           <div>
             <h2 className={H2}>행사 소개</h2>
+            <span aria-hidden className="mt-3 block h-1 w-10 rounded-full bg-[var(--c-accent)]" />
             {p.desc && <p className="mt-5 max-w-[640px] text-[16px] leading-[1.9] break-keep whitespace-pre-line text-ink-soft md:text-[17px]">{p.desc}</p>}
             {programs.length > 0 && (
               <div className="mt-7">
-                <h3 className="text-sm font-bold text-muted">프로그램</h3>
+                <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--c-ink)]">
+                  {Icon && <Icon className="size-4" aria-hidden />}
+                  {c?.label ?? '프로그램'}
+                </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {programs.map((x) => (
-                    <li key={x} className="rounded-full bg-teal-tint px-3.5 py-1.5 text-sm font-semibold break-keep text-teal-deep">{x}</li>
+                    <li key={x} className="rounded-full bg-[var(--c-tint)] px-3.5 py-1.5 text-sm font-semibold break-keep text-[var(--c-ink)]">{x}</li>
                   ))}
                 </ul>
               </div>

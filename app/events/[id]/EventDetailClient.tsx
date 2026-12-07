@@ -22,6 +22,7 @@ import { effectiveStatus } from '@/lib/eventStatus';
 import { safeHref } from '@/lib/utils';
 import { optimizedSrc } from '@/lib/utils';
 import { detailMeta } from '@/lib/events/items';
+import { conceptFor } from '@/lib/events/concepts';
 import { EVENT_META } from '@/lib/events/meta';
 import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from '@/components/sections/events/EventBits';
 import EventDetailTemplate from '@/components/sections/events/EventDetailTemplate';
@@ -204,6 +205,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
         photos={rec.photos ?? allImages.filter((src) => !posters.includes(src))}
         videos={rec.videos}
         programs={programsFor(key)}
+        concept={conceptFor(key)}
         info={
           event.id === 4 ? <OlimpetContent />
             : event.id === 5 ? <WellnessContent infoOnly />

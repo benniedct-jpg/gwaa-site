@@ -6,6 +6,7 @@ import { useGWAADBItem } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
 import { ArchiveEvent } from '@/types';
 import { dedupeImages } from '@/lib/galleryImages';
+import { conceptFor } from '@/lib/events/concepts';
 import { EVENT_META } from '@/lib/events/meta';
 import EventDetailTemplate from '@/components/sections/events/EventDetailTemplate';
 import { introFor, programsFor } from '@/lib/events/records';
@@ -48,6 +49,7 @@ export default function ArchiveDetailPage() {
       part={event.part}
       desc={introFor(key, event.desc)}
       programs={programsFor(key)}
+      concept={conceptFor(key)}
       heroImg={m?.cover}
       posters={posters}
       photos={photos}
