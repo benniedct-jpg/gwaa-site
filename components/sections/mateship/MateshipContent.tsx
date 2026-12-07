@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import BenefitSuggest from './BenefitSuggest';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGWAADB } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
@@ -32,6 +33,8 @@ const FAQS = [
   { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요. 협회 소속 훈련사의 어질리티 클럽도 회원가(월 300,000원)로 이용할 수 있어요.' },
   { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
   { q: '혜택은 언제부터 쓸 수 있나요?', a: '가입이 확인되면 폰에서 바로 쓰는 디지털 회원증(QR)을 발급해 드려요. 실물 카드 없이, 제휴처에서 QR만 보여주면 끝이에요.' },
+  // 수현 확인(2026-12-07): 환불 없음, 해지만 가능. 해지하면 다음 달부터 취소(정기결제 해지 화면 문구와 동일).
+  { q: '환불이나 해지는 어떻게 돼요?', a: '이미 결제한 회비는 환불되지 않아요. 해지는 언제든 할 수 있고, 해지하면 다음 달부터 취소돼요.' },
   { q: '사료 회원가는 어떻게 받아요?', a: '로그인 후 디지털 회원증 화면에서 회원 전용 할인가로 구매하실 수 있어요. 비회원에게 새어나가지 않도록 회원만 접근하는 방식이라, 혜택은 오롯이 식구들 몫이에요.' },
 ];
 
@@ -322,6 +325,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
               </motion.div>
             ))}
           </div>
+          <BenefitSuggest />
         </motion.div>
       </section>
 

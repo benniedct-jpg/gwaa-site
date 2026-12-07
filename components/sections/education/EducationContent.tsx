@@ -393,7 +393,7 @@ export default function EducationContent() {
             {/* 연회비 계산 */}
             <motion.div variants={fadeUp} custom={0.08} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px' }}>
               <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MATESHIP · 회원 가입 계산</div>
-              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>어질리티 클럽을 다니면 첫 달부터 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)} 더 아껴요</div>
+              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>어질리티 클럽, 회원이면 매달 {won(PRICE_LIST - PRICE_MEMBER)} 아껴요</div>
               <dl style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: 0 }}>
                 {[
                   { k: '어질리티 정가', v: `월 ${won(PRICE_LIST)}` },
@@ -407,7 +407,7 @@ export default function EducationContent() {
                   </div>
                 ))}
               </dl>
-              <p style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.6, margin: '14px 0 18px', wordBreak: 'keep-all' }}>회원가는 가입 즉시 적용돼요. 첫 달 차이 {won(PRICE_LIST - PRICE_MEMBER)}에서 연회비 {won(MEMBERSHIP_FEE)}을 빼도 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)}이 남아요. 메이트쉽은 호텔·리조트·사료 제휴 혜택도 함께 받을 수 있어요.</p>
+              <p style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.6, margin: '14px 0 18px', wordBreak: 'keep-all' }}>회원가는 가입 즉시 적용돼요. 연회비 {won(MEMBERSHIP_FEE)}은 첫 달 할인 {won(PRICE_LIST - PRICE_MEMBER)}만으로 돌려받고도 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)}이 남아요. 메이트쉽은 호텔·리조트·사료 제휴 혜택도 함께 받을 수 있어요.</p>
               <Link href="/mateship" style={{ display: 'block', padding: '12px 18px', borderRadius: 9999, border: '1.5px solid #12A79D', color: '#12A79D', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>메이트쉽 가입 안내 보기 →</Link>
             </motion.div>
           </div>
