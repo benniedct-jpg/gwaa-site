@@ -16,7 +16,7 @@ const TOC_ITEMS = [
   { id: 'curriculum', label: '12주 커리큘럼' },
   { id: 'instructor', label: '협회 소속 훈련사' },
   { id: 'pricing', label: '회원가' },
-  { id: 'more', label: '그 외 교육' },
+  { id: 'more', label: '사전 신청 교육' },
   { id: 'apply', label: '문의·신청' },
 ];
 
@@ -414,13 +414,13 @@ export default function EducationContent() {
         </motion.div>
       </section>
 
-      {/* 그 외 교육 — 운영 여부 확인 전: 문의로만 */}
+      {/* 그 외 교육 — 정원이 차면 개강(사전 신청) */}
       <section id="more" style={{ padding: `${py} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <motion.div variants={fadeUp} style={{ marginBottom: 28 }}>
             <Eyebrow text="MORE" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>그 외 교육 문의</h2>
-            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>아래 교육은 개설 여부와 일정을 문의해 주시면 안내해 드려요.</p>
+            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>그 외 교육 · 사전 신청</h2>
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>아래 교육은 신청을 먼저 받고, 정원이 차면 개강해요. 개강이 정해지면 신청하신 분께 일정을 안내해 드려요.</p>
           </motion.div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)', gap: isMobile ? 12 : 16, maxWidth: 900, margin: '0 auto' }}>
             {[
@@ -430,7 +430,7 @@ export default function EducationContent() {
               <motion.div key={c.title} variants={fadeUp} custom={i * 0.06} style={{ border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '18px 16px' : 24, display: 'flex', flexDirection: 'column' }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 6 }}>{c.title}</div>
                 <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.65, fontWeight: 400, marginBottom: 14, wordBreak: 'keep-all', flex: 1 }}>{c.desc}</p>
-                <button onClick={() => scrollTo('apply')} style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: 700, color: '#12A79D', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>개설·일정 문의 →</button>
+                <button onClick={() => scrollTo('apply')} style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: 700, color: '#12A79D', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>사전 신청하기 →</button>
               </motion.div>
             ))}
           </div>
@@ -478,7 +478,7 @@ export default function EducationContent() {
                           <option value="ag-adv">어질리티 고급반</option>
                           <option value="ag-comp">어질리티 대회반</option>
                         </optgroup>
-                        <optgroup label="그 외 교육 (개설·일정 문의)">
+                        <optgroup label="그 외 교육 (정원이 차면 개강 · 사전 신청)">
                           <option value="ob-basic">오비디언스(복종) 훈련</option>
                           <option value="license">반려동물행동지도사 자격 준비</option>
                         </optgroup>

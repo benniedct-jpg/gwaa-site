@@ -4,10 +4,10 @@ import EducationContent from '@/components/sections/education/EducationContent';
 
 export const metadata = {
   title: '교육 프로그램 | GWAA 강원도반려동물협회',
-  description: '강원도반려동물협회 교육 — 협회 소속 훈련사의 어질리티 클럽(메이트쉽 회원가), 원주시와 함께하는 무료 산책·펫티켓 교육 햅삐 산책크루, 오비디언스 교육 문의.',
+  description: '강원도반려동물협회 교육 — 협회 소속 훈련사의 어질리티 클럽(메이트쉽 회원가), 원주시와 함께하는 무료 산책·펫티켓 교육 햅삐 산책크루, 오비디언스·행동지도사 자격 준비 과정 사전 신청(정원이 차면 개강).',
   openGraph: {
     title: '교육 프로그램 | GWAA 강원도반려동물협회',
-    description: '강원도반려동물협회 교육 — 협회 소속 훈련사의 어질리티 클럽(메이트쉽 회원가), 원주시와 함께하는 무료 산책·펫티켓 교육 햅삐 산책크루, 오비디언스 교육 문의.',
+    description: '강원도반려동물협회 교육 — 협회 소속 훈련사의 어질리티 클럽(메이트쉽 회원가), 원주시와 함께하는 무료 산책·펫티켓 교육 햅삐 산책크루, 오비디언스·행동지도사 자격 준비 과정 사전 신청(정원이 차면 개강).',
     url: 'https://gwaa.or.kr/education',
     siteName: 'GWAA 강원도반려동물협회',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
