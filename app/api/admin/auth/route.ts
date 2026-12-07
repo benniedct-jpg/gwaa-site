@@ -11,7 +11,8 @@ const WINDOW_MS = 60 * 60 * 1000; // 1시간 내 실패만 누적(오래된 실�
 
 function clientIp(req: NextRequest): string {
   const xff = req.headers.get('x-forwarded-for') || '';
-  return xff.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
+  // Vercel 프록시가 계산한 클라이언트 IP(x-real-ip)를 우선 — 위조 가능한 헤더 값에 의존하지 않음
+  return req.headers.get('x-real-ip') || xff.split(',')[0].trim() || 'unknown';
 }
 
 type Attempt = { ip: string; fail_count: number; locked_until: string | null; last_fail: string | null };

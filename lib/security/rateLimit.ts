@@ -10,7 +10,8 @@ const WINDOW_MS = 60 * 60 * 1000;
 
 export function clientIp(headers: Headers): string {
   const xff = headers.get('x-forwarded-for') || '';
-  return xff.split(',')[0].trim() || headers.get('x-real-ip') || 'unknown';
+  // Vercel 프록시가 계산한 클라이언트 IP(x-real-ip)를 우선 — 위조 가능한 헤더 값에 의존하지 않음
+  return headers.get('x-real-ip') || xff.split(',')[0].trim() || 'unknown';
 }
 
 /** 현재 잠금 상태면 남은 분(올림)을, 아니면 0을 돌려준다. */

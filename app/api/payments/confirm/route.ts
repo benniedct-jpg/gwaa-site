@@ -6,11 +6,9 @@ import { sendTicketEmail } from '@/lib/email';
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
   const secretKey = process.env.TOSS_SECRET_KEY;
-  // 시크릿키 미설정 = 테스트 모드: 토스 승인 단계를 건너뛰고 입장권만 발급(시연용).
-  // 실제 운영 전 반드시 TOSS_SECRET_KEY를 설정해 실제 승인이 이뤄지도록 해야 함.
-  const testMode = !secretKey;
-  // 운영에서 시크릿키가 없으면 '승인 없이 결제완료 처리'가 되어 누구나 무료 입장권을 발급받을 수 있으므로 차단.
-  if (testMode && process.env.NODE_ENV === 'production') {
+  // 보안 점검(2026-12-07): 시크릿키가 없으면 환경과 관계없이 거부 — '승인 없이 입장권 발급' 경로 제거.
+  const testMode = false;
+  if (!secretKey) {
     return NextResponse.json({ error: '이 결제 경로는 현재 사용하지 않습니다.' }, { status: 503 });
   }
 

@@ -150,8 +150,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ stor
   }
 
   // 개인정보 스토어는 인증된 관리자 응답이라도 절대 공개(엣지) 캐시 금지 — 캐시 포이즈닝으로 개인정보 유출 방지
-  const PRIVATE_STORE = store === 'subscribers' || store === 'applications' || store === 'proposals' || store === 'members';
-  const CACHE = (id || PRIVATE_STORE) ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300';
+  // 보안 점검(2026-12-07): 허용 목록 방식 — 새 스토어는 기본 캐시 금지
+  const PUBLIC_CACHE_STORES: string[] = ['hero_images','activity_cards','event_cards','archive_events','travel_places','mateship_partners','lookbook_items','gallery_items','page_hashtags'];
+  const CACHE = (!id && PUBLIC_CACHE_STORES.includes(store)) ? 'public, s-maxage=60, stale-while-revalidate=300' : 'no-store';
 
   try {
     if (id) {
