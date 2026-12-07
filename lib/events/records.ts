@@ -57,9 +57,10 @@ const RECAP_SLUG: Record<string, string> = {
   'ev-8': 'gapyeong-2026',
 };
 
-// 행사 소개 본문(코덱스 문구, 작업기록/codex-행사소개-재작성.md). DB 원문보다 우선 — 배포로만 바뀌도록 코드에 둔다.
-export function introFor(key: string, fallback?: string): string | undefined {
-  return (introCopy as Record<string, string>)[key] || fallback;
+// 행사 소개 본문 — 2026-12-07 DB로 이전 완료(scripts/migrate-intro-to-db.mjs). 이제 DB(관리자 수정)가 우선이고,
+// intro-copy.json은 DB 값이 비었을 때만 쓰는 예비 문구.
+export function introFor(key: string, dbDesc?: string): string | undefined {
+  return dbDesc?.trim() ? dbDesc : (introCopy as Record<string, string>)[key];
 }
 
 export function programsFor(key: string): string[] {
