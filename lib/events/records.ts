@@ -3,6 +3,7 @@
 // 새 후기는 scripts/add-event-media.mjs 가 lib/events/recap-media.json 에 자동 기록 → RECAP_SLUG 로 행사와 연결.
 
 import recapMedia from './recap-media.json';
+import introCopy from './intro-copy.json';
 
 export type RecordVideo = { src: string; poster?: string };
 export type EventRecord = { photos?: string[]; videos?: RecordVideo[]; summary?: string[]; organizer?: string };
@@ -54,6 +55,11 @@ const SUMMARY: Record<string, { summary: string[]; organizer?: string }> = {
 const RECAP_SLUG: Record<string, string> = {
   'ev-8': 'gapyeong-2026',
 };
+
+// 행사 소개 본문(코덱스 문구, 작업기록/codex-행사소개-재작성.md). DB 원문보다 우선 — 배포로만 바뀌도록 코드에 둔다.
+export function introFor(key: string, fallback?: string): string | undefined {
+  return (introCopy as Record<string, string>)[key] || fallback;
+}
 
 export function eventRecord(key: string): EventRecord {
   const auto = (recapMedia as Record<string, EventRecord>)[RECAP_SLUG[key] ?? ''];

@@ -25,7 +25,7 @@ import { detailMeta } from '@/lib/events/items';
 import { EVENT_META } from '@/lib/events/meta';
 import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from '@/components/sections/events/EventBits';
 import EventDetailTemplate from '@/components/sections/events/EventDetailTemplate';
-import { eventRecord } from '@/lib/events/records';
+import { eventRecord, introFor } from '@/lib/events/records';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -198,7 +198,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
         date={event.date}
         place={event.loc}
         organizer={rec.organizer}
-        desc={event.desc}
+        desc={introFor(key, event.desc)}
         heroImg={m?.cover}
         posters={posters}
         photos={rec.photos ?? allImages.filter((src) => !posters.includes(src))}
