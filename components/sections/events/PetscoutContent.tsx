@@ -350,7 +350,7 @@ export default function PetscoutContent({ recap = false, skipRecap = false }: { 
             ))}
           </div>
         </div>
-        <p style={{ fontSize: 12, color: '#6b7280', marginTop: 10 }}>* 야외 프로그램은 기상·현장 상황에 따라 변동될 수 있습니다.</p>
+        <p style={{ fontSize: 12, color: '#6b7280', marginTop: 10 }}>* 야외 프로그램은 기상·현장 상황에 따라 변경될 수 있습니다.</p>
       </div>
 
       {/* PET ZONE */}
@@ -382,7 +382,7 @@ export default function PetscoutContent({ recap = false, skipRecap = false }: { 
             <span key={b.name} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 9999, background: '#f9fafb', border: '1px solid #e8e8e8', fontSize: 13.5, fontWeight: 600, color: '#374151', wordBreak: 'keep-all' }}>{b.name}<span style={{ fontSize: 11, fontWeight: 700, color: '#6b7280' }}>{b.price}</span></span>
           ))}
         </div>
-        <p style={{ fontSize: 12, color: '#6b7280', marginTop: 14, lineHeight: 1.6 }}>천연 연고 만들기(사람·반려견 함께 쓸 수 있어요)·동물등록·행동교정 상담부터 숲속 사우나·아침 명상·요가까지 무료로 즐기실 수 있어요. 코닥 포토부스만 2,000원이며, 이 외에도 일부 유료 체험부스가 별도 운영됩니다.</p>
+        <p style={{ fontSize: 12, color: '#6b7280', marginTop: 14, lineHeight: 1.6 }}>천연 연고 만들기(사람·반려견 함께 사용 가능)·동물등록·행동교정 상담부터 숲속 사우나·아침 명상·요가까지 무료 프로그램으로 운영했어요. 코닥 포토부스만 2,000원이며, 이 외에도 일부 유료 체험부스가 별도 운영됩니다.</p>
       </div>
 
       {/* 더 즐길거리 */}
@@ -407,7 +407,7 @@ export default function PetscoutContent({ recap = false, skipRecap = false }: { 
         <div style={{ background: 'linear-gradient(135deg,#0D7E76,#0A5F59)', borderRadius: 16, padding: isMobile ? '22px 20px' : '30px 32px', color: '#fff', position: 'relative', overflow: 'hidden' }}>
           <div aria-hidden style={{ position: 'absolute', right: -10, top: -10, fontSize: 120, opacity: 0.12, lineHeight: 1 }}>🎁</div>
           <div style={{ fontSize: isMobile ? 17 : 20, fontWeight: 800, lineHeight: 1.35, wordBreak: 'keep-all', position: 'relative' }}>
-            무대에서 펼쳐지는 참여 게임, <span style={{ color: '#BFF3EC' }}>참여만 해도 경품 찬스</span> 🎯
+            무대 참여 게임과 <span style={{ color: '#BFF3EC' }}>경품 안내</span> 🎯
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '14px 0 12px', position: 'relative' }}>
             {['카톡 채널 빙고', '초성 퀴즈', '강아지 장기자랑', '버스킹 장기자랑', '깜짝 미션'].map((g) => (
@@ -429,7 +429,7 @@ export default function PetscoutContent({ recap = false, skipRecap = false }: { 
           <span style={{ display: 'inline-block', background: WARM, color: '#3a2600', fontSize: 12, fontWeight: 800, letterSpacing: '0.04em', padding: '4px 11px', borderRadius: 9999, marginBottom: isMobile ? 10 : 14 }}>유료 · 선택 예약</span>
         </div>
         <p style={{ fontSize: isMobile ? 14 : 15, color: MUTED, lineHeight: 1.7, margin: '-4px 0 16px', wordBreak: 'keep-all' }}>
-          자연 속에서 몸과 마음을 깨우는 특별한 시간. <b style={{ color: '#374151' }}>국내 최고 전문가들과 함께하는</b> 웰니스 클래스를 만나보세요. (낭만기버 웰니스존)
+          자연 속에서 몸과 마음을 깨우는 특별한 시간. <b style={{ color: '#374151' }}>국내 최고 전문가들과 함께한</b> 웰니스 클래스입니다. (낭만기버 웰니스존)
         </p>
 
         {/* 웰니스 감성 배너 */}

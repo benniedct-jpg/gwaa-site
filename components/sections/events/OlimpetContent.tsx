@@ -159,7 +159,7 @@ export default function OlimpetContent() {
         <h2 style={h2}>한눈에 보는 행사장 동선</h2>
         <p style={body}>
           메인 무대와 시간별 프로그램 공간, 셀러·체험부스, 미니게임존, 포토존, 그리고 반려견이 마음껏 달리는
-          오프리쉬 놀이터(프라이빗·어질리티·축구·노즈워크)까지. 도착 전에 동선을 미리 봐두면 기다림 없이 알차게 즐길 수 있어요.
+          오프리쉬 놀이터(프라이빗·어질리티·축구·노즈워크)까지. 행사장 동선과 아나바다·경품존·펫티켓 후원 위치를 지도에서 확인할 수 있어요.
           아나바다·경품존·펫티켓 후원 위치도 지도에 표시했어요.
         </p>
         <Poster src="/images/events/olimpet-2026/map.webp" alt="올림펫 행사장 지도 — 메인 무대, 셀러·체험부스, 미니게임, 포토존, 오프리쉬 놀이터, 아나바다, 펫티켓 후원 위치 안내" max={560} accent="#F5A524" />
@@ -169,7 +169,7 @@ export default function OlimpetContent() {
       <div style={section}>
         <div style={eyebrowRow}><span style={eyebrowBar(GREEN)} /><span style={eyebrowTxt(GREEN)}>OFF-LEASH</span></div>
         <h2 style={h2}>🐾 테마별 오프리쉬 놀이터</h2>
-        <p style={{ ...body, marginBottom: 16 }}>목줄을 풀고 마음껏 뛰노는 네 가지 테마 놀이터. 우리 아이 성향에 맞는 곳에서 신나게 즐겨요.</p>
+        <p style={{ ...body, marginBottom: 16 }}>목줄을 풀고 마음껏 뛰노는 네 가지 테마 놀이터. 반려견 성향에 맞춰 이용할 수 있어요.</p>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
           {[
             { en: 'AGILITY', ko: '어질리티 놀이터', desc: '목줄을 풀고 마음껏 뛰노는 놀이터', chips: ['소·중형견 오프리쉬 · 15kg 미만', '대형견 오프리쉬 · 15kg 이상'] },

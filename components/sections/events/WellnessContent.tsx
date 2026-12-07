@@ -220,10 +220,10 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
             <div style={{ padding: isMobile ? '20px 20px 24px' : '28px 26px 32px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.12em', color: '#8fbfb8', fontWeight: 700 }}>10.17 (토) · 로아노크광장</div>
               <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 800, lineHeight: 1.3, letterSpacing: '-0.01em', wordBreak: 'keep-all' }}>
-                행사장을 3D로<br />미리 둘러보세요
+                3D로 보는<br />행사장
               </div>
               <p style={{ fontSize: isMobile ? 13 : 14, color: '#a8d4cc', lineHeight: 1.7, margin: 0, wordBreak: 'keep-all' }}>
-                무대 시간표, 셀러·체험부스, 오프리쉬존, 주차장 위치를 하늘에서 보고, 걸어서도 가볼 수 있어요.
+                무대 시간표와 셀러·체험부스, 오프리쉬존, 주차장 위치를 하늘에서 확인하고 걸어서 둘러볼 수 있어요.
               </p>
               {/* 기능 뱃지 */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -234,7 +234,7 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
               {/* CTA */}
               <div style={{ marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 18px', borderRadius: 8, background: '#ff6a3d', color: '#12302a', fontSize: 14, fontWeight: 700, alignSelf: 'flex-start' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                3D로 행사장 미리보기
+                3D 행사장 보기
               </div>
             </div>
           </div>
@@ -247,8 +247,8 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
         <h2 style={h2}>한눈에 보는 행사장 동선</h2>
         <p style={body}>
           메인 무대와 헬스케어·웰니스 존, 셀러 프리마켓과 체험·미니게임, 포토존, 그리고 반려견이 마음껏 달리는
-          오프리쉬 놀이터(소형견·대형견·프라이빗·노즈워크 미로찾기)까지. 도착 전에 동선을 미리 봐두면
-          기다림 없이 알차게 즐길 수 있어요. 푸드존·유기견 입양 홍보 위치도 지도에서 확인하세요.
+          오프리쉬 놀이터(소형견·대형견·프라이빗·노즈워크 미로찾기)까지. 행사장 동선과
+          푸드존·유기견 입양 홍보 위치를 지도에서 확인할 수 있어요.
         </p>
         <Poster src="/images/events/wonju-2026/map.webp" alt="웰니스클럽 행사장 지도 — 메인무대, 헬스케어, 셀러 프리마켓, 미니게임, 포토존, 오프리쉬 놀이터(소형견·대형견·프라이빗·노즈워크), 푸드존, 유기견 홍보 위치 안내" max={760} accent="#f59e0b" />
       </div>
@@ -291,7 +291,7 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
         <div style={eyebrowRow}><span style={eyebrowBar('#e11d48')} /><span style={eyebrowTxt('#e11d48')}>STAGE TIMETABLE</span></div>
         <h2 style={h2}>시간별 무대 프로그램</h2>
         <p style={{ ...body, marginBottom: 20, wordBreak: 'keep-all' }}>
-          메인 무대에서 하루 종일 공연과 체험이 이어져요. 원하는 프로그램을 미리 체크해 두세요.
+          메인 무대에서 하루 종일 공연과 체험이 이어져요. 시간대별 프로그램은 아래와 같아요.
         </p>
         <div style={{ border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden' }}>
           {/* 헤더 */}
@@ -342,10 +342,10 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
       {/* 셀러부스 소개 */}
       <div style={section}>
         <div style={eyebrowRow}><span style={eyebrowBar('#2563eb')} /><span style={eyebrowTxt('#2563eb')}>SELLER BOOTHS</span></div>
-        <h2 style={h2}>18개 셀러부스를 만나보세요</h2>
+        <h2 style={h2}>18개 셀러부스</h2>
         <p style={{ ...body, marginBottom: 20, wordBreak: 'keep-all' }}>
           반려동물 용품·수제간식·굿즈·캐리커처까지 18팀이 한자리에 모였어요.
-          번호는 위 행사장 지도의 <b style={{ color: '#2563eb' }}>파란 부스 번호</b>와 같아요 — 가고 싶은 부스를 미리 찜해 두세요.
+          번호는 위 행사장 지도의 <b style={{ color: '#2563eb' }}>파란 부스 번호</b>와 같아요.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, 1fr)', gap: isMobile ? 8 : 10 }}>
           {[
@@ -468,8 +468,8 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
         <div style={eyebrowRow}><span style={eyebrowBar('#eab308')} /><span style={eyebrowTxt('#eab308')}>MINI GAME · STAMP TOUR</span></div>
         <h2 style={h2}>미니게임 5개 깨고 경품 받기</h2>
         <p style={{ ...body, marginBottom: 20, wordBreak: 'keep-all' }}>
-          행사장 곳곳의 미니게임을 즐기고 QR 스탬프를 모아 보세요. 도장을 모두 모으면 경품존에서
-          경품으로 바꿔 드립니다.
+          행사장 곳곳의 미니게임에 참여하고 QR 스탬프를 모을 수 있어요. 스탬프를 모두 모으면 경품존에서
+          경품으로 교환할 수 있어요.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: isMobile ? 8 : 10 }}>
           {['똥 던지기 게임', '2m를 맞춰라', '반려견 야바위', '유혹을 이겨라', '꼬순내 휘날리며'].map((name) => (
@@ -499,7 +499,7 @@ export default function WellnessContent({ infoOnly = false }: { infoOnly?: boole
         <h2 style={h2}>오시는 길 · 주차 안내</h2>
         <p style={{ ...body, marginBottom: 16 }}>
           행사장은 <b>원주천 로아노크광장</b>(원주시 봉산동 899-2)입니다. 원주천을 따라 이어지는 공원으로,
-          아래 지도에서 <b>행사장소</b>와 <b>주차장(P)</b> 위치를 미리 확인하고 오세요.
+          아래 지도에서 <b>행사장소</b>와 <b>주차장(P)</b> 위치를 확인할 수 있어요.
         </p>
         <div style={{ display: 'grid', gap: 12, marginBottom: 4 }}>
           <Step n={1} color="#0ea5e9" isMobile={isMobile}>행사장소 · <b>원주천 로아노크광장</b> (원주시 봉산동 899-2)</Step>

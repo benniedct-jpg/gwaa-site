@@ -7,10 +7,14 @@
 //
 // 하는 일 (매번 같은 규칙)
 //   사진 → public/images/events/<슬러그>/recap/photo-NN.webp
-//          (촬영 시각 순, 회전 보정, 가로 최대 1600px, webp q80, 위치정보 등 메타데이터 제거)
+//          (촬영 시각 순, 회전 보정, 가로 최대 1600·세로 최대 2400px, webp q82, 위치정보 등 메타데이터 제거)
+//   ※ 상세 페이지 연결: lib/events/records.ts 의 RECAP_SLUG 에 '행사키 → 슬러그'가 있어야 한다(멍춘선 ev-8 → gapyeong-2026 등록됨)
 //   영상 → _video_upload/<슬러그>/clip-NN.mp4  (H.264 · 가로 최대 1280 · faststart)
 //          + public/images/events/<슬러그>/recap/clip-NN-poster.webp (대표 화면)
-//          ※ 영상 파일은 용량 때문에 사이트에 직접 넣지 않는다 → Supabase 스토리지(gwaa-videos)에 올린다.
+//          ※ 2026-12 변경: 영상도 사이트 안(public/images/events/<슬러그>/recap/clip-NN.mp4)에 둔다.
+//            Supabase 무료 트래픽(월 5GB) 초과 위험 때문. 세로·가로 모두 긴 변 최대 1280, H.264 CRF 23.
+//          아이폰 HDR(HLG·PQ) 영상은 SDR로 톤매핑해 색이 바래지 않게 한다.
+//   목록 → lib/events/recap-media.json 에 자동 기록 → 행사 상세 '현장 기록'에 바로 반영(코드 수정 불필요)
 //   중복 → 내용이 같은 파일은 한 번만(같은 실행 안 + 이전 실행분). 기록: scripts/media-manifests/<슬러그>.json
 //
 // 하지 않는 일
@@ -37,7 +41,7 @@ const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--m
 const [slug, srcArg] = positional;
 const DRY = flag('--dry-run');
 const MAX_W = Number(opt('--max-width', 1600));
-const QUALITY = Number(opt('--quality', 80));
+const QUALITY = Number(opt('--quality', 82));
 
 function die(msg) { console.error(`✖ ${msg}`); process.exit(1); }
 if (!slug || !srcArg) die('사용법: node scripts/add-event-media.mjs <슬러그> <원본폴더> [--dry-run]');
@@ -49,13 +53,28 @@ if (!(MAX_W >= 400 && MAX_W <= 4000) || !(QUALITY >= 40 && QUALITY <= 95)) die('
 
 const EVENT_DIR = path.join(ROOT, 'public', 'images', 'events', slug);
 const OUT_DIR = path.join(EVENT_DIR, 'recap');
-const VIDEO_DIR = path.join(ROOT, '_video_upload', slug);
+const VIDEO_DIR = OUT_DIR; // 영상도 사이트 안에
+const RECAP_JSON = path.join(ROOT, 'lib', 'events', 'recap-media.json');
 const MANIFEST = path.join(ROOT, 'scripts', 'media-manifests', `${slug}.json`);
 const isNewEvent = !fs.existsSync(EVENT_DIR);
 
 // ── 도구 확인 ─────────────────────────────────────────
 const has = (cmd) => spawnSync(cmd, ['-version'], { stdio: 'ignore' }).status === 0 || spawnSync('which', [cmd], { stdio: 'ignore' }).status === 0;
-const HAS_FFMPEG = has('ffmpeg');
+// ffmpeg: PATH → FFMPEG 환경변수 → 파이썬 imageio-ffmpeg 내장 바이너리 순
+function findFfmpeg() {
+  if (process.env.FFMPEG && fs.existsSync(process.env.FFMPEG)) return process.env.FFMPEG;
+  if (has('ffmpeg')) return 'ffmpeg';
+  const r = spawnSync('python3', ['-c', 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'], { encoding: 'utf8' });
+  const p = (r.stdout || '').trim();
+  return r.status === 0 && p && fs.existsSync(p) ? p : null;
+}
+const FFMPEG = findFfmpeg();
+const HAS_FFMPEG = !!FFMPEG;
+// 아이폰 HDR 영상 여부(HLG=arib-std-b67, PQ=smpte2084)
+function isHdr(p) {
+  const r = spawnSync(FFMPEG, ['-hide_banner', '-i', p], { encoding: 'utf8' });
+  return /arib-std-b67|smpte2084/.test(r.stderr || '');
+}
 const HAS_SIPS = process.platform === 'darwin' && spawnSync('which', ['sips'], { stdio: 'ignore' }).status === 0;
 let sharp;
 try { sharp = (await import('sharp')).default; } catch { die('sharp 를 불러오지 못했습니다. 프로젝트 폴더에서 npm install 후 다시 실행하세요.'); }
@@ -111,7 +130,7 @@ function heicToJpeg(p) {
   return r.status === 0 && fs.existsSync(out) ? out : null;
 }
 
-const report = { photos: [], clips: [], dup: [], skipped: [] };
+const report = { photos: [], clips: [], dup: [], skipped: [], notes: [] };
 
 // ── 사진 ──────────────────────────────────────────────
 const photoJobs = [];
@@ -136,7 +155,7 @@ for (const job of photoJobs) {
   const name = `photo-${pad(pi)}.webp`;
   const outRel = path.posix.join('/images/events', slug, 'recap', name);
   try {
-    const pipeline = sharp(input).rotate().resize({ width: MAX_W, withoutEnlargement: true }).webp({ quality: QUALITY });
+    const pipeline = sharp(input).rotate().resize({ width: MAX_W, height: Math.round(MAX_W * 1.5), fit: 'inside', withoutEnlargement: true }).webp({ quality: QUALITY });
     if (!DRY) {
       fs.mkdirSync(OUT_DIR, { recursive: true });
       const dest = path.join(OUT_DIR, name);
@@ -155,11 +174,12 @@ for (const job of photoJobs) {
 }
 
 // ── 영상 ──────────────────────────────────────────────
-let ci = nextIndex(OUT_DIR, /^clip-(\d+)-poster\.webp$/);
+// 영상 번호는 mp4·포스터 둘 다 보고 정한다(한쪽만 남은 경우에도 겹치지 않게)
+let ci = Math.max(nextIndex(OUT_DIR, /^clip-(\d+)-poster\.webp$/), nextIndex(OUT_DIR, /^clip-(\d+)\.mp4$/));
 const videoJobs = videos.map((p) => ({ src: p, md5: null, time: fs.statSync(p).mtimeMs })).sort((a, b) => a.time - b.time || a.src.localeCompare(b.src));
 for (const job of videoJobs) {
   const rel = path.relative(SRC, job.src);
-  if (!HAS_FFMPEG) { report.skipped.push(`${rel} → ffmpeg 가 없어 영상 변환을 건너뜀 (brew install ffmpeg)`); continue; }
+  if (!HAS_FFMPEG) { report.skipped.push(`${rel} → ffmpeg 가 없어 영상 변환을 건너뜀 (pip3 install imageio-ffmpeg 또는 brew install ffmpeg)`); continue; }
   job.md5 = md5(job.src);
   if (seen.has(job.md5)) { report.dup.push(`${rel} → 이미 올라가 있음(${seen.get(job.md5)})`); continue; }
   if (runSeen.has(job.md5)) { report.dup.push(`${rel} → 이번 묶음 안에서 중복`); continue; }
@@ -173,18 +193,31 @@ for (const job of videoJobs) {
     if (fs.existsSync(mp4)) die(`이미 있는 파일을 덮어쓰려 했습니다: ${mp4}`);
     try {
       // 카톡·아이폰 HEVC 는 웹에서 재생이 안 되므로 H.264 로 통일. 짝수 해상도, 가로 최대 1280, 스트리밍용 faststart.
-      execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-i', job.src,
-        '-vf', "scale='min(1280,iw)':-2", '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', mp4], { stdio: ['ignore', 'ignore', 'pipe'] });
+      // 긴 변 최대 1280(세로 영상은 높이 기준), 원본보다 키우지 않음. HDR이면 SDR(bt709)로 톤매핑.
+      const fit = "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'";
+      const hdr = isHdr(job.src);
+      const vf = hdr
+        ? `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,${fit}`
+        : `${fit},format=yuv420p`;
+      execFileSync(FFMPEG, ['-n', '-loglevel', 'error', '-i', job.src,
+        '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-profile:v', 'high',
+        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+        '-map_metadata', '-1', '-map_chapters', '-1', // 촬영 위치(GPS)·기기 정보 제거
+        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', mp4], { stdio: ['ignore', 'ignore', 'pipe'] });
+      if (hdr) report.notes.push(`${rel} → HDR 영상이라 SDR로 색 보정`);
       const frame = path.join(TMP, `${base}.jpg`);
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1', '-i', mp4, '-frames:v', '1', frame], { stdio: 'ignore' });
-      if (!fs.existsSync(frame)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-frames:v', '1', frame], { stdio: 'ignore' }); // 1초 미만 영상
+      execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', '1', '-i', mp4, '-frames:v', '1', frame], { stdio: 'ignore' });
+      if (!fs.existsSync(frame)) execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', mp4, '-frames:v', '1', frame], { stdio: 'ignore' }); // 1초 미만 영상
       await sharp(frame).resize({ width: 1280, withoutEnlargement: true }).webp({ quality: QUALITY }).toFile(path.join(OUT_DIR, `${base}-poster.webp`));
     } catch (e) {
+      // 반쯤 만들어진 파일이 남아 다음 번호를 꼬이게 하지 않도록 정리
+      for (const p of [mp4, path.join(OUT_DIR, `${base}-poster.webp`)]) fs.rmSync(p, { force: true });
       report.skipped.push(`${rel} → 영상 변환 실패 (${String(e.stderr || e.message || e).slice(0, 80).trim()})`);
       continue;
     }
-    report.clips.push({ video: path.relative(ROOT, mp4), poster: posterRel, from: rel, mb: +(fs.statSync(mp4).size / 1048576).toFixed(1) });
+    const mb = +(fs.statSync(mp4).size / 1048576).toFixed(1);
+    if (mb > 40) report.notes.push(`${rel} → ${mb}MB로 큽니다. 1분 이내로 잘라 다시 넣는 걸 권장`);
+    report.clips.push({ video: path.relative(ROOT, mp4), poster: posterRel, from: rel, mb });
   } else {
     report.clips.push({ video: path.relative(ROOT, mp4), poster: posterRel, from: rel, mb: null });
   }
@@ -196,6 +229,18 @@ for (const job of videoJobs) {
 if (!DRY && (report.photos.length || report.clips.length)) {
   fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
   fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
+  // 상세 '현장 기록'용 목록 — 이 행사 슬러그의 사진·영상 전체(번호순)를 다시 적는다
+  const num = (f) => Number(f.match(/(\d+)/)?.[1] ?? 0);
+  const listed = fs.readdirSync(OUT_DIR).sort((a, b) => num(a) - num(b) || a.localeCompare(b)); // photo-100이 photo-11 앞에 오지 않게
+  const recap = fs.existsSync(RECAP_JSON) ? JSON.parse(fs.readFileSync(RECAP_JSON, 'utf8')) : {};
+  recap[slug] = {
+    photos: listed.filter((f) => /^photo-\d+\.webp$/.test(f)).map((f) => `/images/events/${slug}/recap/${f}`),
+    videos: listed.filter((f) => /^clip-\d+\.mp4$/.test(f)).map((f) => ({
+      src: `/images/events/${slug}/recap/${f}`,
+      poster: `/images/events/${slug}/recap/${f.replace('.mp4', '-poster.webp')}`,
+    })),
+  };
+  fs.writeFileSync(RECAP_JSON, JSON.stringify(recap, null, 2) + '\n');
 }
 fs.rmSync(TMP, { recursive: true, force: true });
 
@@ -209,9 +254,10 @@ console.log(line);
 console.log(`사진 ${report.photos.length}장 → public/images/events/${slug}/recap/`);
 for (const p of report.photos) console.log(`  ${path.basename(p.out)}  ← ${p.from}${p.kb != null ? `  (${p.w}×${p.h}, ${p.kb}KB)` : ''}`);
 if (report.clips.length) {
-  console.log(`영상 ${report.clips.length}개 → _video_upload/${slug}/  (Supabase 스토리지 gwaa-videos/events/${slug}/ 에 올릴 것)`);
+  console.log(`영상 ${report.clips.length}개 → public/images/events/${slug}/recap/`);
   for (const c of report.clips) console.log(`  ${path.basename(c.video)}  ← ${c.from}${c.mb != null ? `  (${c.mb}MB)` : ''}`);
 }
+if (report.notes.length) { console.log('참고'); for (const n of report.notes) console.log(`  ${n}`); }
 if (report.dup.length) { console.log(`중복 ${report.dup.length}건 (건너뜀)`); for (const d of report.dup) console.log(`  ${d}`); }
 if (report.skipped.length) { console.log(`처리 못 함 ${report.skipped.length}건`); for (const s of report.skipped) console.log(`  ${s}`); }
 console.log(line);

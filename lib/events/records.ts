@@ -1,5 +1,8 @@
 // 끝난 행사 '그날의 기록' — 행사 후기 사진·영상 (운영 사이트에 올라간 것 그대로, 중복 제외)
 // 키: 'ev-<event_cards.id>'. 지난 행사 기록(archive)은 DB images를 그대로 쓴다.
+// 새 후기는 scripts/add-event-media.mjs 가 lib/events/recap-media.json 에 자동 기록 → RECAP_SLUG 로 행사와 연결.
+
+import recapMedia from './recap-media.json';
 
 export type RecordVideo = { src: string; poster?: string };
 export type EventRecord = { photos?: string[]; videos?: RecordVideo[]; summary?: string[]; organizer?: string };
@@ -47,6 +50,17 @@ const SUMMARY: Record<string, { summary: string[]; organizer?: string }> = {
   'ev-8': { summary: ["가평 음악역 1939에서 열렸어요", "멍다방 신청곡·빙고·댕댕자랑", "어쿠스틱 라이브와 7080 공연", "샴푸·치약·케이크 만들기 워크숍", "건강검진·입양 상담·피크닉존"] },
 };
 
+// 행사 ↔ 사진 폴더 슬러그 (public/images/events/<슬러그>/recap)
+const RECAP_SLUG: Record<string, string> = {
+  'ev-8': 'gapyeong-2026',
+};
+
 export function eventRecord(key: string): EventRecord {
-  return { ...EVENT_RECORDS[key], ...SUMMARY[key] };
+  const auto = (recapMedia as Record<string, EventRecord>)[RECAP_SLUG[key] ?? ''];
+  const base = EVENT_RECORDS[key] ?? {};
+  return {
+    photos: base.photos ?? (auto?.photos?.length ? auto.photos : undefined),
+    videos: base.videos ?? (auto?.videos?.length ? auto.videos : undefined),
+    ...SUMMARY[key],
+  };
 }
