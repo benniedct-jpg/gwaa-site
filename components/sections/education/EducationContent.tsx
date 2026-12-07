@@ -152,7 +152,7 @@ export default function EducationContent() {
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 12 : 20, maxWidth: 900, margin: '0 auto' }}>
             {[
               { tag: '회원가 교육', title: '어질리티 클럽', desc: `협회 소속 훈련사와 장애물을 함께 넘는 독스포츠 클럽이에요. 메이트쉽 회원은 월 ${won(PRICE_MEMBER)}(정가 ${won(PRICE_LIST)})이에요.`, cta: '어질리티 클럽 보기 →', onClick: () => scrollTo('agility'), href: undefined as string | undefined, accent: '#12A79D' },
-              { tag: '무료 · 원주시', title: '햅삐 산책크루', desc: '원주시와 함께 해마다 1기·2기로 운영하는 반려견 산책교육이에요. 지자체 사업이라 무료로 참여해요. 모집 일정은 행사 소식으로 안내해요.', cta: '지난 기수 기록 보기 →', onClick: undefined, href: '/events/7', accent: '#1b6e32' },
+              { tag: '무료 · 원주시', title: '햅삐 산책크루', desc: '원주시와 함께 해마다 1기·2기로 운영하는 반려견 산책교육이에요. 산책 실습과 펫티켓 교육을 함께 진행하고, 지자체 사업이라 무료로 참여해요.', cta: '지난 기수 기록 보기 →', onClick: undefined, href: '/events/7', accent: '#1b6e32' },
             ].map((c) => (
               <motion.div key={c.title} variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 16, padding: isMobile ? '22px 18px' : '30px 28px', display: 'flex', flexDirection: 'column' }}>
                 <span style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 9999, background: `color-mix(in srgb, ${c.accent} 12%, white)`, color: c.accent, marginBottom: 12 }}>{c.tag}</span>
@@ -393,7 +393,7 @@ export default function EducationContent() {
             {/* 연회비 계산 */}
             <motion.div variants={fadeUp} custom={0.08} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px' }}>
               <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MATESHIP · 회원 가입 계산</div>
-              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>한 달 수강료 차이가 연회비보다 커요</div>
+              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>가입 첫 달부터 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)} 더 아껴요</div>
               <dl style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: 0 }}>
                 {[
                   { k: '어질리티 정가', v: `월 ${won(PRICE_LIST)}` },
@@ -407,7 +407,7 @@ export default function EducationContent() {
                   </div>
                 ))}
               </dl>
-              <p style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.6, margin: '14px 0 18px', wordBreak: 'keep-all' }}>회원가 적용 시점과 등록 조건은 문의 때 안내해 드려요. 메이트쉽은 호텔·리조트·사료 제휴 혜택도 함께 받을 수 있어요.</p>
+              <p style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.6, margin: '14px 0 18px', wordBreak: 'keep-all' }}>회원가는 가입 즉시 적용돼요. 첫 달 차이 {won(PRICE_LIST - PRICE_MEMBER)}에서 연회비 {won(MEMBERSHIP_FEE)}을 빼도 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)}이 남아요. 메이트쉽은 호텔·리조트·사료 제휴 혜택도 함께 받을 수 있어요.</p>
               <Link href="/mateship" style={{ display: 'block', padding: '12px 18px', borderRadius: 9999, border: '1.5px solid #12A79D', color: '#12A79D', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>메이트쉽 가입 안내 보기 →</Link>
             </motion.div>
           </div>
@@ -422,11 +422,10 @@ export default function EducationContent() {
             <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>그 외 교육 문의</h2>
             <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>아래 교육은 개설 여부와 일정을 문의해 주시면 안내해 드려요.</p>
           </motion.div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 16, maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)', gap: isMobile ? 12 : 16, maxWidth: 900, margin: '0 auto' }}>
             {[
               { title: '오비디언스(복종) 훈련', desc: '앉아·기다려·이리와 같은 기초 복종부터 사회화, 짖음·당김 같은 문제행동까지 보호자와 함께 연습하는 훈련이에요.' },
               { title: '반려동물행동지도사 자격 준비', desc: '반려동물행동지도사 자격 시험을 준비하는 분을 위한 이론·실기 과정이에요.' },
-              { title: '반려동물 에티켓 교육', desc: '산책·카페·숙소 등 공공장소 예절과 보호자의 책임을 함께 배우는 교육이에요.' },
             ].map((c, i) => (
               <motion.div key={c.title} variants={fadeUp} custom={i * 0.06} style={{ border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '18px 16px' : 24, display: 'flex', flexDirection: 'column' }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 6 }}>{c.title}</div>
@@ -482,9 +481,8 @@ export default function EducationContent() {
                         <optgroup label="그 외 교육 (개설·일정 문의)">
                           <option value="ob-basic">오비디언스(복종) 훈련</option>
                           <option value="license">반려동물행동지도사 자격 준비</option>
-                          <option value="etiquette">반려동물 에티켓 교육</option>
                         </optgroup>
-                        <option value="happy">햅삐 산책크루 (원주시 무료) 모집 문의</option>
+                        <option value="happy">햅삐 산책크루 · 펫티켓 교육 (원주시 무료) 모집 문의</option>
                       </select>
                       {errors.course && <p style={{ fontSize: 12, color: '#ef4444', marginTop: 4 }}>{errors.course}</p>}
                     </div>
