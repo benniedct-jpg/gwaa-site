@@ -1847,7 +1847,7 @@ export default function AdminPage() {
                 </label>
               </div>
               <p style={{ fontSize: 11, color: '#9ca3af', margin: '-6px 0 14px', lineHeight: 1.6 }}>※ 셀러 모집을 켜면 홈 배너·/sellers·행사 상세에 신청 버튼이 노출돼요. 만족도조사를 켜면 /survey QR 설문이 이 행사로 연결됩니다.</p>
-              <div style={fieldStyle}><label style={labelStyle}>짧은 설명 (카드용)</label><textarea value={editEvent.desc || ''} onChange={(e) => setEditEvent((p) => ({ ...p, desc: e.target.value }))} rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
+              <div style={fieldStyle}><label style={labelStyle}>행사 소개 (카드·상세 첫 문단)</label><textarea value={editEvent.desc || ''} onChange={(e) => setEditEvent((p) => ({ ...p, desc: e.target.value }))} rows={3} style={{ ...inputStyle, resize: 'vertical' }} /><p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0 0', lineHeight: 1.6 }}>행사 상세 페이지의 '행사 소개' 첫 문단으로 보여요 (2~3문장 권장). 포스터 배치·프로그램 칩·콘셉트 색·현장 영상은 Claude가 코드로 관리하니 바꿀 땐 요청해 주세요.</p></div>
               <div style={fieldStyle}><label style={labelStyle}>상세 내용</label><textarea value={editEvent.content || ''} onChange={(e) => setEditEvent((p) => ({ ...p, content: e.target.value }))} rows={5} placeholder="행사 소개, 일정, 참가 방법 등 자세한 내용" style={{ ...inputStyle, resize: 'vertical' }} /></div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div style={fieldStyle}><label style={labelStyle}>상태</label>
@@ -1954,7 +1954,7 @@ export default function AdminPage() {
                 <div style={fieldStyle}><label style={labelStyle}>운영 역할 (PART)</label><input value={editArchive.part || ''} onChange={(e) => setEditArchive((p) => ({ ...p, part: e.target.value }))} placeholder="프로젝트 자체 기획 · 제작 · 운영" style={inputStyle} /></div>
                 <div style={fieldStyle}><label style={labelStyle}>주최 (ORGANIZER)</label><input value={editArchive.organizer || ''} onChange={(e) => setEditArchive((p) => ({ ...p, organizer: e.target.value }))} placeholder="가평군" style={inputStyle} /></div>
               </div>
-              <div style={fieldStyle}><label style={labelStyle}>개요 (OVERVIEW)</label><textarea value={editArchive.desc || ''} onChange={(e) => setEditArchive((p) => ({ ...p, desc: e.target.value }))} rows={5} placeholder="행사의 목적, 성격, 주요 콘텐츠를 설명하는 전체 소개글을 작성하세요." style={{ ...inputStyle, resize: 'vertical' }} /></div>
+              <div style={fieldStyle}><label style={labelStyle}>행사 소개 (상세 첫 문단)</label><textarea value={editArchive.desc || ''} onChange={(e) => setEditArchive((p) => ({ ...p, desc: e.target.value }))} rows={4} placeholder="어떤 행사였는지·누가 함께했는지·무엇이 남았는지 2~3문장 (해요체)" style={{ ...inputStyle, resize: 'vertical' }} /><p style={{ fontSize: 12, color: '#6b7280', margin: '6px 0 0', lineHeight: 1.6 }}>행사 상세 페이지의 '행사 소개' 첫 문단으로 보여요 (2~3문장 권장). 포스터 배치·프로그램 칩·콘셉트 색·현장 영상은 Claude가 코드로 관리하니 바꿀 땐 요청해 주세요.</p></div>
               <div style={fieldStyle}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600, color: '#374151' }}>
                   <input type="checkbox" checked={editArchive.feat ?? false} onChange={(e) => setEditArchive((p) => ({ ...p, feat: e.target.checked }))} style={{ width: 16, height: 16 }} />
