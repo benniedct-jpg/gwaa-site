@@ -425,14 +425,14 @@ export default function ContactContent() {
                 메이트쉽 가입하기 →
               </Link>
               <Link
-                href="/events"
+                href="/education"
                 style={{
                   display: 'inline-flex', padding: '10px 20px', borderRadius: 9999,
                   border: '1.5px solid #e5e7eb', color: '#374151', fontSize: 13, fontWeight: 700,
                   textDecoration: 'none',
                 }}
               >
-                행사 일정 보기
+                교육 프로그램 보기
               </Link>
             </div>
           </motion.div>
