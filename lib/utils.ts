@@ -35,7 +35,6 @@ export const NAV_MENU = [
   ]},
   { label: '협회 소개',  href: '/about', children: [
     { label: '협회 소개',   href: '/about' },
-    { label: '교육 프로그램', href: '/education' },
     { label: '문의하기',    href: '/contact' },
   ]},
 ];

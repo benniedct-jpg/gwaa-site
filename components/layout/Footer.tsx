@@ -21,7 +21,6 @@ const NAV_COLS = [
     heading: '프로그램',
     links: [
       { label: '행사 일정',   href: '/events' },
-      { label: '교육 프로그램', href: '/education' },
       { label: '반려동물 여행', href: '/travel' },
       { label: '동물병원 찾기', href: '/vets' },
       { label: '응급 가이드 · 야간 동물병원', href: '/emergency' },

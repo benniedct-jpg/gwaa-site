@@ -136,7 +136,7 @@ export const TYPES: Record<string, TravelType> = {
     course: '잔디 공원 피크닉 · 소규모 클래스와 모임',
     tips: ['그늘 자리를 먼저 확보해 주세요', '간식은 다른 친구들과 나눠도 되는지 보호자에게 먼저 물어보세요'],
     match: 'AMP',
-    cta: { label: '교육·클래스 보기', href: '/education' },
+    cta: { label: '행사 일정 보기', href: '/events' },
   },
   CMQ: {
     code: 'CMQ', emoji: '🍃', name: '산바람 힐링러',
