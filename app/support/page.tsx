@@ -89,7 +89,7 @@ export default function SupportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const amount = kind === 'membership' ? 10000 : donateAmount;
+  const amount = kind === 'membership' ? 20000 : donateAmount;
 
   const orderName = kind === 'membership' ? 'GWAA 멤버십 회비' : 'GWAA 후원금';
 
@@ -221,7 +221,7 @@ export default function SupportPage() {
 
       {/* 유형 선택 */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-        <button onClick={() => setKind('membership')} style={tab(kind === 'membership')}>멤버십 회비<br /><span style={{ fontSize: 12, fontWeight: 500 }}>월 10,000원</span></button>
+        <button onClick={() => setKind('membership')} style={tab(kind === 'membership')}>멤버십 회비<br /><span style={{ fontSize: 12, fontWeight: 500 }}>월 20,000원</span></button>
         <button onClick={() => setKind('donation')} style={tab(kind === 'donation')}>후원금<br /><span style={{ fontSize: 12, fontWeight: 500 }}>원하는 금액</span></button>
       </div>
 
@@ -262,7 +262,7 @@ export default function SupportPage() {
       {/* 정기결제 자동청구 고지 (회비) */}
       {kind === 'membership' && (
         <p style={{ fontSize: 11.5, color: '#6b7280', lineHeight: 1.6, marginBottom: 10, background: '#f9fafb', borderRadius: 8, padding: '10px 12px' }}>
-          🔄 <b>정기결제 안내</b> — 카드 등록 후 <b>매월 10,000원이 자동으로 결제</b>되며, 회원 자격이 매월 갱신됩니다. 해지는 협회(033-813-0333) 또는 마이페이지에서 언제든 가능하며, 해지 시 다음 달부터 청구되지 않습니다.
+          🔄 <b>정기결제 안내</b> — 카드 등록 후 <b>매월 20,000원이 자동으로 결제</b>되며, 회원 자격이 매월 갱신됩니다. 해지는 협회(033-813-0333) 또는 마이페이지에서 언제든 가능하며, 해지 시 다음 달부터 청구되지 않습니다.
         </p>
       )}
 
@@ -274,7 +274,7 @@ export default function SupportPage() {
       {msg && <p style={{ fontSize: 13, color: '#dc2626', marginBottom: 14, lineHeight: 1.5 }}>{msg}</p>}
 
       <button onClick={pay} disabled={busy} style={{ width: '100%', padding: '16px', borderRadius: 12, background: GREEN, color: '#fff', fontWeight: 700, fontSize: 16, border: 'none', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 }}>
-        {busy ? '결제 진행 중...' : (kind === 'membership' ? '월 10,000원 정기결제 시작' : `${amount.toLocaleString()}원 후원하기`)}
+        {busy ? '결제 진행 중...' : (kind === 'membership' ? '월 20,000원 정기결제 시작' : `${amount.toLocaleString()}원 후원하기`)}
       </button>
     </main>
   );

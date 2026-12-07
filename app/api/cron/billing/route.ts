@@ -3,7 +3,7 @@ import { supaConfigured, db } from '@/lib/bookingsDb';
 import { nextExpiry } from '@/lib/membership/register';
 import { todayKst } from '@/lib/membership/validity';
 
-const MONTHLY = 10000;
+const MONTHLY = 20000; // 수현 결정(2026-12-07): 월회비 2만원(연회비 12만원이 반값). PG 정기결제 채널 확보 전까지 비활성.
 
 // 매월 자동청구: 만료일이 도래한(빌링키 보유) 활성 회원에게 회비를 정기결제하고 만료일 연장.
 // Vercel Cron이 CRON_SECRET을 Authorization: Bearer 로 보냄. (?key= 방식은 비밀값이 주소 로그에 남아 제거, 2026-12-05)

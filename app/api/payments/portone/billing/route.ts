@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { registerOrExtendMember } from '@/lib/membership/register';
 
-const MONTHLY = 10000;
+const MONTHLY = 20000; // 수현 결정(2026-12-07): 월회비 2만원(연회비 12만원이 반값). PG 정기결제 채널 확보 전까지 비활성.
 
 // 정기결제: 발급된 빌링키로 첫 달 회비를 즉시 결제하고 회원 등록(빌링키 저장)
 export async function POST(req: NextRequest) {
