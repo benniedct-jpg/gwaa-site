@@ -22,7 +22,7 @@ export const EVENT_META: Record<string, EventMeta> = {
   // ── event_cards (상세 행사) ──
   'ev-1': { category: '여름 시즌', sort: '20260710', region: '고성', cover: `${I}/beach-gosung-2025/02.webp`, title: '고성 썬베드비치' },
   'ev-2': { category: '축제', sort: '20260718', region: '고성', cover: `${I}/gosung-2026/recap/vid2.jpg`, title: '고성 미션트레킹 & 힐링 비치' },
-  'ev-3': { category: '축제', sort: '20260904', region: '고성', cover: `${I}/jamboree-2026/recap/p26.webp`, title: 'Camping with Petscout' },
+  'ev-3': { category: '축제', sort: '20260904', region: '고성', cover: `${I}/jamboree-2026/recap/p10.webp`, title: 'Camping with Petscout' },
   'ev-4': { category: '축제', sort: '20260913', region: '강릉', cover: `${I}/olimpet-2026/recap/p16.webp` },
   'ev-7': { category: '교육', sort: '20261004', region: '원주' },
   'ev-5': { category: '축제', sort: '20261017', region: '원주', cover: `${I}/wonju-2026/recap/photo-11.webp` },
