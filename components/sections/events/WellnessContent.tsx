@@ -49,7 +49,7 @@ function Poster({ src, alt, max, accent }: { src: string; alt: string; max: numb
   );
 }
 
-export default function WellnessContent() {
+export default function WellnessContent({ infoOnly = false }: { infoOnly?: boolean } = {}) {
   const isMobile = useIsMobile();
   const [zoom, setZoom] = useState<string | null>(null);
 
@@ -72,6 +72,8 @@ export default function WellnessContent() {
 
   return (
     <div style={wrap}>
+      {/* 끝난 행사 공통 틀에서는 사진·영상은 '현장 기록'으로 옮겨 보여주므로 여기선 숨김 */}
+      {!infoOnly && (<>
       {/* 리캡 — 드론 영상 */}
       <div style={section}>
         <div style={eyebrowRow}><span style={eyebrowBar(TEAL)} /><span style={eyebrowTxt(TEAL)}>RECAP</span></div>
@@ -164,6 +166,8 @@ export default function WellnessContent() {
         .sketch-photo { transition: transform 0.25s ease, box-shadow 0.25s ease; }
         .sketch-photo:hover { transform: rotate(0deg) translateY(-4px) scale(1.04) !important; box-shadow: 0 16px 36px rgba(17,24,39,0.26) !important; z-index: 2; position: relative; }
       `}</style>
+
+      </>)}
 
       {/* 라이트박스 — 사진·영상 공용 */}
       {zoom && (

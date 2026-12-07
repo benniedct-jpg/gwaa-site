@@ -23,6 +23,8 @@ import { optimizedSrc } from '@/lib/utils';
 import { detailMeta } from '@/lib/events/items';
 import { EVENT_META } from '@/lib/events/meta';
 import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from '@/components/sections/events/EventBits';
+import EventDetailTemplate from '@/components/sections/events/EventDetailTemplate';
+import { eventRecord } from '@/lib/events/records';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -180,6 +182,37 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [lightboxIdx, closeLightbox, prev, next]);
+
+  // ── 끝난 행사: 지난 행사 기록과 같은 공통 틀(EventDetailTemplate) ──
+  if (effectiveStatus(event) === 'ended') {
+    const key = `ev-${event.id}`;
+    const rec = eventRecord(key);
+    const m = EVENT_META[key];
+    const posters = m?.posters ?? (m?.cover ? [] : allImages);
+    return (
+      <EventDetailTemplate
+        selfKey={key}
+        title={event.title}
+        loc={event.loc}
+        date={event.date}
+        place={event.loc}
+        organizer={rec.organizer}
+        desc={event.desc}
+        heroImg={m?.cover}
+        posters={posters}
+        photos={rec.photos ?? allImages.filter((src) => !posters.includes(src))}
+        videos={rec.videos}
+        summary={rec.summary}
+        info={
+          event.id === 4 ? <OlimpetContent />
+            : event.id === 5 ? <WellnessContent infoOnly />
+            : event.id === 3 ? <PetscoutContent recap skipRecap />
+            : event.id === 7 ? <HappyContent />
+            : undefined
+        }
+      />
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', background: '#fff' }}>
