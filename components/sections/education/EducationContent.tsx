@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import Eyebrow from '@/components/ui/Eyebrow';
-import CountUp from '@/components/shared/CountUp';
 import { staggerContainer, fadeUp } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
 
@@ -15,20 +14,19 @@ const TOC_ITEMS = [
   { id: 'agility', label: '어질리티 클럽' },
   { id: 'grades', label: '등급 체계' },
   { id: 'curriculum', label: '12주 커리큘럼' },
-  { id: 'instructor', label: '전문 강사진' },
-  { id: 'pricing', label: '수강료' },
-  { id: 'obedience', label: 'OB 훈련' },
-  { id: 'license', label: '국가자격증' },
-  { id: 'etiquette', label: '에티켓 교육' },
-  { id: 'apply', label: '신청' },
+  { id: 'instructor', label: '협회 소속 훈련사' },
+  { id: 'pricing', label: '회원가' },
+  { id: 'more', label: '그 외 교육' },
+  { id: 'apply', label: '문의·신청' },
 ];
 
-const WHY_CARDS = [
-  { icon: '🚶', title: '산책이 즐거워져요', desc: '끌려다니지 않고, 옆에 나란히 걷는 산책의 즐거움을 경험해요.' },
-  { icon: '🏠', title: '분리불안이 줄어요', desc: '혼자 있는 시간을 편안하게 받아들이는 법을 배워요.' },
-  { icon: '🤝', title: '유대감이 깊어져요', desc: '같은 목표를 향해 함께 성장하면서 신뢰와 교감이 쌓여요.' },
-  { icon: '🎉', title: '함께가 더 즐거워요', desc: '카페·캠핑·여행 어디서나 자연스럽게 함께할 수 있어요.' },
-];
+// 2026-12-07 개편(코덱스 회의 작업기록/codex-교육페이지-회의.md + 수현 확인 사실)
+// 확인된 것: 협회 소속 훈련사 염지혜·이력, 어질리티 클럽 정가 월 500,000원 → 회원 300,000원, 협회 공식 수료증, 햅삐 산책크루(원주시·무료).
+// 확인 전: OB·자격증·에티켓 운영 여부·가격, 장기 결제 할인, 장소·요일 → '문의'로만 안내.
+const PRICE_LIST = 500000;
+const PRICE_MEMBER = 300000;
+const MEMBERSHIP_FEE = 120000; // 메이트쉽 연회비(확정)
+const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
 const GRADES = [
   {
@@ -139,30 +137,32 @@ export default function EducationContent() {
 
   return (
     <>
-      {/* Why Education */}
+      {/* 교육 안내 — 유료 회원 교육 vs 지자체 무료 교육 */}
       <section style={{ padding: `${isMobile ? '48px' : '64px'} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <motion.div variants={fadeUp} style={{ textAlign: 'center', marginBottom: 28 }}>
-            <Eyebrow text="WHY EDUCATION" />
+            <Eyebrow text="EDUCATION" />
             <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px, 4vw, 44px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>
-              왜 우리 강아지에게 <span style={{ color: '#12A79D' }}>교육이 필요할까요?</span>
+              협회 교육을 <span style={{ color: '#12A79D' }}>안내해요</span>
             </h2>
-            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400 }}>
-              교육은 강아지를 통제하기 위한 게 아니에요. <strong>일상이 더 편안해지고, 함께가 더 즐거워지는 경험</strong>이에요.
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, wordBreak: 'keep-all' }}>
+              협회 소속 훈련사가 진행하는 어질리티 클럽과, 원주시와 함께 운영하는 무료 산책교육이 있어요.
             </p>
           </motion.div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 12 : 16, maxWidth: 1100, margin: '0 auto' }}>
-            {WHY_CARDS.map((c, i) => (
-              <motion.div
-                key={i}
-                variants={fadeUp}
-                custom={i * 0.08}
-                whileHover={!isMobile ? { y: -4, boxShadow: '0 12px 36px rgba(0,0,0,0.1)', borderColor: '#12A79D' } : undefined}
-                style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '20px 16px' : '28px 22px', textAlign: 'center' }}
-              >
-                <div style={{ fontSize: isMobile ? 32 : 42, marginBottom: 10 }}>{c.icon}</div>
-                <div style={{ fontSize: isMobile ? 13 : 15, fontWeight: 700, color: '#111', marginBottom: 6 }}>{c.title}</div>
-                <div style={{ fontSize: 13, color: '#374151', lineHeight: 1.6, fontWeight: 400 }}>{c.desc}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 12 : 20, maxWidth: 900, margin: '0 auto' }}>
+            {[
+              { tag: '회원가 교육', title: '어질리티 클럽', desc: `협회 소속 훈련사와 장애물을 함께 넘는 독스포츠 클럽이에요. 메이트쉽 회원은 월 ${won(PRICE_MEMBER)}(정가 ${won(PRICE_LIST)})이에요.`, cta: '어질리티 클럽 보기 →', onClick: () => scrollTo('agility'), href: undefined as string | undefined, accent: '#12A79D' },
+              { tag: '무료 · 원주시', title: '햅삐 산책크루', desc: '원주시와 함께 해마다 1기·2기로 운영하는 반려견 산책교육이에요. 지자체 사업이라 무료로 참여해요. 모집 일정은 행사 소식으로 안내해요.', cta: '지난 기수 기록 보기 →', onClick: undefined, href: '/events/7', accent: '#1b6e32' },
+            ].map((c) => (
+              <motion.div key={c.title} variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 16, padding: isMobile ? '22px 18px' : '30px 28px', display: 'flex', flexDirection: 'column' }}>
+                <span style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 9999, background: `color-mix(in srgb, ${c.accent} 12%, white)`, color: c.accent, marginBottom: 12 }}>{c.tag}</span>
+                <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 8 }}>{c.title}</div>
+                <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.7, fontWeight: 400, marginBottom: 18, wordBreak: 'keep-all', flex: 1 }}>{c.desc}</p>
+                {c.href ? (
+                  <Link href={c.href} style={{ alignSelf: 'flex-start', fontSize: 13, fontWeight: 700, color: c.accent, textDecoration: 'none' }}>{c.cta}</Link>
+                ) : (
+                  <button onClick={c.onClick} style={{ alignSelf: 'flex-start', fontSize: 13, fontWeight: 700, color: c.accent, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>{c.cta}</button>
+                )}
               </motion.div>
             ))}
           </div>
@@ -326,15 +326,15 @@ export default function EducationContent() {
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(18,167,157,.05) 1px, transparent 1px)', backgroundSize: '24px 24px', pointerEvents: 'none' }} />
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <motion.div variants={fadeUp} style={{ marginBottom: 36 }}>
-            <Eyebrow text="EXPERT INSTRUCTOR" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>전문 강사진</h2>
-            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560 }}>국제 대회에서 국가대표팀을 이끈 글로벌 스탠다드 코칭을 전수합니다.</p>
+            <Eyebrow text="INSTRUCTOR" />
+            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>협회 소속 훈련사</h2>
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>염지혜 훈련사는 WISE DOG SCHOOL을 운영하며 협회 교육과 활동을 함께하고 있어요.</p>
           </motion.div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '280px 1fr', gap: isMobile ? 20 : 64, alignItems: 'start', position: 'relative' }}>
             <motion.div variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '24px 20px' : '32px 28px', textAlign: 'center' }}>
               <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#EDFAF8', border: '2px solid rgba(18,167,157,0.3)', margin: '0 auto 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36 }}>🏆</div>
               <div style={{ fontFamily: BEBAS, fontSize: 24, color: '#111', marginBottom: 4 }}>염지혜</div>
-              <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 14, fontWeight: 400 }}>WISE DOG SCHOOL 대표 / 헤드코치</div>
+              <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 14, fontWeight: 400 }}>협회 소속 훈련사 · WISE DOG SCHOOL 대표</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {['KKC 1급 공인 훈련사', '어질리티 국가대표 (3년 연속)', '세계대회 팀 리더'].map((b) => (
                   <div key={b} style={{ fontSize: 11, padding: '7px 12px', borderRadius: 9999, background: '#EDFAF8', border: '1px solid rgba(18,167,157,0.3)', color: '#12A79D' }}>{b}</div>
@@ -365,201 +365,75 @@ export default function EducationContent() {
         </motion.div>
       </section>
 
-      {/* Pricing */}
+      {/* Pricing — 정가·회원가 + 연회비 계산 */}
       <section id="pricing" style={{ padding: `${py} ${px}`, background: '#f8fafb', borderBottom: '1px solid #e5e7eb' }}>
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <motion.div variants={fadeUp} style={{ marginBottom: 32 }}>
             <Eyebrow text="PRICING" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>수강료 안내</h2>
-            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560 }}>협회 메이트쉽 회원은 모든 교육 과정에서 할인 혜택을 받습니다.</p>
+            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>어질리티 클럽 회원가</h2>
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>메이트쉽 회원은 어질리티 클럽을 월 {won(PRICE_MEMBER)}에 이용할 수 있어요. 다른 교육의 회원가는 문의해 주세요.</p>
           </motion.div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 16 : 24, maxWidth: 900, margin: '0 auto' }}>
             {/* Monthly */}
-            <motion.div variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px', position: 'relative' }}>
-              <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MONTHLY · 월 결제</div>
-              <div style={{ fontSize: 13, color: '#9ca3af', textDecoration: 'line-through', marginBottom: 2 }}>비회원 월 500,000원</div>
-              <div style={{ fontFamily: BEBAS, fontSize: isMobile ? 38 : 48, color: '#111', lineHeight: 1, marginBottom: 2 }}>300,000<span style={{ fontSize: 18, color: '#6b7280' }}>원/월</span></div>
-              <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 20 }}>협회 메이트쉽 회원 전용 할인가</div>
+            <motion.div variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #12A79D', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px', position: 'relative' }}>
+              <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MONTHLY · 월 수강료</div>
+              <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 4 }}>정가 월 {won(PRICE_LIST)}</div>
+              <div style={{ fontFamily: BEBAS, fontSize: isMobile ? 38 : 48, color: '#111', lineHeight: 1, marginBottom: 2 }}>{PRICE_MEMBER.toLocaleString('ko-KR')}<span style={{ fontSize: 18, color: '#6b7280' }}>원/월</span></div>
+              <div style={{ fontSize: 13, color: '#0b5e58', fontWeight: 700, marginBottom: 20 }}>메이트쉽 회원가</div>
               <hr style={{ border: 'none', borderTop: '1px solid #e5e7eb', margin: '16px 0' }} />
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
-                {['반별 주간 정기 훈련 (평일·주말반)', '전문 훈련사 1:1 목표 설정', '매 수업 후 진도 기록 관리', '레벨테스트 참가 자격', '클럽 합동 훈련 참여'].map((item) => (
+                {['주간 정기 훈련', '훈련사와 1:1 목표 설정', '매 수업 후 진도 기록', '레벨테스트 참가', '과정 수료 시 협회 공식 수료증 발급'].map((item) => (
                   <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', fontWeight: 400 }}>
                     <span style={{ color: '#12A79D', fontWeight: 700, flexShrink: 0 }}>✓</span>{item}
                   </li>
                 ))}
               </ul>
-              <button onClick={() => scrollTo('apply')} style={{ display: 'block', width: '100%', padding: '11px 18px', borderRadius: 9999, border: '1.5px solid #12A79D', background: 'transparent', color: '#12A79D', fontSize: 12, fontWeight: 700, cursor: 'pointer', textAlign: 'center' }}>월 결제로 시작하기 →</button>
+              <button onClick={() => scrollTo('apply')} style={{ display: 'block', width: '100%', padding: '12px 18px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: 'none', textAlign: 'center' }}>회원가로 어질리티 문의하기 →</button>
             </motion.div>
-            {/* 6 Months */}
-            <motion.div variants={fadeUp} custom={0.08} style={{ background: '#fff', border: '1.5px solid #12A79D', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px', position: 'relative' }}>
-              <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#12A79D', color: '#fff', fontFamily: MONO, fontSize: 12, letterSpacing: '0.04em', fontWeight: 700, padding: '5px 16px', borderRadius: 9999 }}>BEST VALUE</div>
-              <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>6MONTHS · 6개월 일시결제</div>
-              <div style={{ fontSize: 13, color: '#9ca3af', textDecoration: 'line-through', marginBottom: 2 }}>비회원 3,000,000원</div>
-              <div style={{ fontFamily: BEBAS, fontSize: isMobile ? 32 : 48, color: '#111', lineHeight: 1, marginBottom: 2 }}>1,620,000<span style={{ fontSize: 18, color: '#6b7280' }}>원</span></div>
-              <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 20 }}>월 270,000원 수준 <span style={{ background: '#D6F5F1', color: '#0A5F59', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 9999, marginLeft: 4 }}>10% 추가 할인</span></div>
-              <hr style={{ border: 'none', borderTop: '1px solid #e5e7eb', margin: '16px 0' }} />
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
-                {['월 결제 혜택 전체 포함', '6개월 장기 등록 할인 10% 추가 적용', '협회 회원가 + 추가 할인 동시 적용', '스타터 키트 우선 제공', '수료 시 협회 공식 수료증 발급'].map((item) => (
-                  <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', fontWeight: 400 }}>
-                    <span style={{ color: '#12A79D', fontWeight: 700, flexShrink: 0 }}>✓</span>{item}
-                  </li>
+            {/* 연회비 계산 */}
+            <motion.div variants={fadeUp} custom={0.08} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px' }}>
+              <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MATESHIP · 회원 가입 계산</div>
+              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>한 달 수강료 차이가 연회비보다 커요</div>
+              <dl style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: 0 }}>
+                {[
+                  { k: '어질리티 정가', v: `월 ${won(PRICE_LIST)}` },
+                  { k: '메이트쉽 회원가', v: `월 ${won(PRICE_MEMBER)}` },
+                  { k: '한 달 차이', v: won(PRICE_LIST - PRICE_MEMBER), strong: true },
+                  { k: '메이트쉽 연회비', v: won(MEMBERSHIP_FEE) },
+                ].map((r) => (
+                  <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 10, borderBottom: '1px solid #f1f3f5', fontSize: 14 }}>
+                    <dt style={{ color: '#6b7280' }}>{r.k}</dt>
+                    <dd style={{ margin: 0, fontWeight: r.strong ? 800 : 600, color: r.strong ? '#0b5e58' : '#111', fontVariantNumeric: 'tabular-nums' }}>{r.v}</dd>
+                  </div>
                 ))}
-              </ul>
-              <button onClick={() => scrollTo('apply')} style={{ display: 'block', width: '100%', padding: '11px 18px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer', border: 'none', textAlign: 'center' }}>6개월 등록으로 절약하기 →</button>
-              <div style={{ background: '#EDFAF8', border: '1px solid rgba(18,167,157,0.3)', borderRadius: 8, padding: '12px 14px', fontSize: 12, color: '#12A79D', lineHeight: 1.6, marginTop: 14 }}>
-                💡 메이트쉽 비회원도 신청 가능합니다. 가입 후 즉시 회원가 적용.{' '}
-                <Link href="/mateship" style={{ color: '#12A79D', textDecoration: 'underline' }}>가입하기 →</Link>
-              </div>
+              </dl>
+              <p style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.6, margin: '14px 0 18px', wordBreak: 'keep-all' }}>회원가 적용 시점과 등록 조건은 문의 때 안내해 드려요. 메이트쉽은 호텔·리조트·사료 제휴 혜택도 함께 받을 수 있어요.</p>
+              <Link href="/mateship" style={{ display: 'block', padding: '12px 18px', borderRadius: 9999, border: '1.5px solid #12A79D', color: '#12A79D', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>메이트쉽 가입 안내 보기 →</Link>
             </motion.div>
           </div>
         </motion.div>
       </section>
 
-      {/* Completion Benefits */}
-      <section style={{ padding: `${py} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
+      {/* 그 외 교육 — 운영 여부 확인 전: 문의로만 */}
+      <section id="more" style={{ padding: `${py} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <motion.div variants={fadeUp} style={{ marginBottom: 32 }}>
-            <Eyebrow text="COMPLETION BENEFITS" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>수료하면 이런 게 따라와요</h2>
+          <motion.div variants={fadeUp} style={{ marginBottom: 28 }}>
+            <Eyebrow text="MORE" />
+            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>그 외 교육 문의</h2>
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>아래 교육은 개설 여부와 일정을 문의해 주시면 안내해 드려요.</p>
           </motion.div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)', gap: isMobile ? 12 : 16, maxWidth: 700, margin: '0 auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 12 : 16, maxWidth: 1100, margin: '0 auto' }}>
             {[
-              { icon: '🎖️', title: '공식 수료증', desc: '강원도반려동물협회의 공식 수료증을 발급해 드려요.' },
-              { icon: '📣', title: '협회 활동 우선권', desc: '세미나·특강·시범 행사 등 협회 활동에 먼저 초대돼요.' },
-            ].map((b, i) => (
-              <motion.div key={i} variants={fadeUp} custom={i * 0.07} whileHover={!isMobile ? { borderColor: '#12A79D' } : undefined} style={{ border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '18px 16px' : 24 }}>
-                <div style={{ fontSize: 26, marginBottom: 10 }}>{b.icon}</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 5 }}>{b.title}</div>
-                <div style={{ fontSize: 13, color: '#374151', lineHeight: 1.6, fontWeight: 400 }}>{b.desc}</div>
+              { title: '오비디언스(복종) 훈련', desc: '앉아·기다려·이리와 같은 기초 복종부터 사회화, 짖음·당김 같은 문제행동까지 보호자와 함께 연습하는 훈련이에요.' },
+              { title: '반려동물행동지도사 자격 준비', desc: '반려동물행동지도사 자격 시험을 준비하는 분을 위한 이론·실기 과정이에요.' },
+              { title: '반려동물 에티켓 교육', desc: '산책·카페·숙소 등 공공장소 예절과 보호자의 책임을 함께 배우는 교육이에요.' },
+            ].map((c, i) => (
+              <motion.div key={c.title} variants={fadeUp} custom={i * 0.06} style={{ border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '18px 16px' : 24, display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 6 }}>{c.title}</div>
+                <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.65, fontWeight: 400, marginBottom: 14, wordBreak: 'keep-all', flex: 1 }}>{c.desc}</p>
+                <button onClick={() => scrollTo('apply')} style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: 700, color: '#12A79D', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>개설·일정 문의 →</button>
               </motion.div>
             ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* OB Obedience */}
-      <section id="obedience" style={{ padding: `${py} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
-        <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 24 : 64, alignItems: 'start' }}>
-            <motion.div variants={fadeUp}>
-              <span style={{ display: 'inline-block', fontFamily: MONO, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', padding: '5px 12px', borderRadius: 9999, marginBottom: 14, background: '#dbeafe', color: '#1e40af' }}>OBEDIENCE · OB 훈련</span>
-              <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(26px,3.5vw,44px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1.1, marginBottom: 10 }}>오비디언스 — 교감 복종 훈련</h2>
-              <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, marginBottom: 20 }}>보호자의 신호에 반려견이 침착하게 반응하도록 <strong>함께 호흡 맞추는</strong> 훈련이에요.</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
-                {[
-                  { tag: '운영 방식', title: '2인 1조 팀 운영', items: ['팀당 총 1시간 30분 수업', '1두당 20분씩 2타임 진행', '휴식 및 피드백 포함'] },
-                  { tag: '목표 인원', title: '20명 정예 구성', items: ['소규모 집중 관리', '훈련사 개별 목표 설정', '종목 간 교차 체험 가능'] },
-                ].map((c) => (
-                  <div key={c.tag} style={{ background: '#f8fafb', border: '1px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '16px 12px' : 24 }}>
-                    <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.04em', color: '#2563eb', marginBottom: 6 }}>{c.tag}</div>
-                    <div style={{ fontSize: isMobile ? 13 : 15, fontWeight: 700, color: '#111', marginBottom: 8 }}>{c.title}</div>
-                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      {c.items.map((item) => (
-                        <li key={item} style={{ fontSize: 12, color: '#374151', fontWeight: 400, lineHeight: 1.5, paddingLeft: 12, position: 'relative' }}>
-                          <span style={{ position: 'absolute', left: 0, color: '#2563eb', fontWeight: 700 }}>·</span>{item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 6, marginBottom: 18 }}>
-                {[{ name: '초급', target: '기초 복종 (앉아·기다려·이리와)' }, { name: '중급', target: '사회성 단계 (SD)' }, { name: '고급', target: '정밀 복종 (FD)' }, { name: '대회반', target: '대회 출전 (CD·BH)' }].map((l) => (
-                  <div key={l.name} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 8px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#111', marginBottom: 3 }}>{l.name}</div>
-                    <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 400, lineHeight: 1.4 }}>{l.target}</div>
-                  </div>
-                ))}
-              </div>
-              <button onClick={() => scrollTo('apply')} style={{ padding: '10px 22px', borderRadius: 9999, background: '#2563eb', color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>OB 훈련 신청하기 →</button>
-            </motion.div>
-            <motion.div variants={fadeUp} custom={0.1} style={{ background: '#f8fafb', borderRadius: 20, padding: isMobile ? '20px 18px' : 32, border: '1px solid #e5e7eb' }}>
-              <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.04em', color: '#2563eb', marginBottom: 14 }}>OB CURRICULUM</div>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
-                {['기초 복종훈련 — 앉아, 엎드려, 기다려, 이리와', '고급 오비디언스 — 복합 명령, 원거리 제어 훈련', '사회화 훈련 — 사람·동물과의 상호작용', '문제 행동 교정 — 짖음, 분리불안, 공격성 개선', '클럽 합동 훈련 — 사회성 및 경쟁 심리 자극'].map((item) => (
-                  <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#374151', fontWeight: 400, lineHeight: 1.55 }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#2563eb', flexShrink: 0, marginTop: 6, display: 'block' }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div style={{ padding: 16, background: '#fff', borderRadius: 8, border: '1px solid #e5e7eb' }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#111', marginBottom: 6 }}>운영 일정</div>
-                <div style={{ fontSize: 14, color: '#374151', fontWeight: 400, lineHeight: 1.6 }}>
-                  평일반 — 오후 5시 이후<br />
-                  주말반 — 점심 시간대 전후<br />
-                  기본 회차 — 월 4회 기준<br />
-                  <span style={{ fontSize: 12, color: '#6b7280' }}>* 수강생 희망 시 어질리티 교차 체험 가능</span>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* License */}
-      <section id="license" style={{ padding: `${py} ${px}`, background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
-        <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <div style={{
-            background: 'linear-gradient(135deg, #EDFAF8 0%, #ecfeff 100%)',
-            border: '1.5px solid #e5e7eb', borderRadius: 20,
-            padding: isMobile ? '32px 22px' : '52px 56px',
-            display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-            gap: isMobile ? 24 : 48, alignItems: 'center',
-            position: 'relative', overflow: 'hidden',
-          }}>
-            <div style={{ position: 'absolute', top: -60, right: 60, width: 200, height: 200, borderRadius: '50%', background: 'rgba(18,167,157,.10)', filter: 'blur(60px)', pointerEvents: 'none' }} />
-            <div style={{ position: 'relative' }}>
-              <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.06em', color: '#12A79D', marginBottom: 12 }}>NATIONAL LICENSE</div>
-              <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(30px,4vw,52px)', color: '#111', lineHeight: 1, letterSpacing: '0.02em', marginBottom: 14 }}>
-                반려동물행동지도사<br /><span style={{ color: '#12A79D' }}>국가자격증</span>
-              </h2>
-              <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, marginBottom: 22 }}>국가 공인 반려동물행동지도사 자격증 취득을 목표로 체계적인 준비 과정을 제공합니다.</p>
-              <button onClick={() => scrollTo('apply')} style={{ padding: '12px 24px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer' }}>자격증 과정 신청 →</button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {[
-                { num: '01', title: '이론 교육', desc: '동물행동학, 훈련 이론, 동물복지 등 필기 시험 준비' },
-                { num: '02', title: '실기 교육', desc: '실제 반려견 대상 실습 훈련 및 핸들링 기술 연습' },
-                { num: '03', title: '시험 준비', desc: '모의고사 및 실기 점검, 취약 부분 집중 보완' },
-                { num: '04', title: '자격증 취득', desc: '시험 접수부터 합격까지 협회가 함께 지원합니다' },
-              ].map((s) => (
-                <div key={s.num} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                  <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#EDFAF8', border: '1px solid rgba(18,167,157,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MONO, fontSize: 11, color: '#12A79D', flexShrink: 0 }}>{s.num}</div>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#111', marginBottom: 2 }}>{s.title}</div>
-                    <div style={{ fontSize: 13, color: '#374151', lineHeight: 1.5, fontWeight: 400 }}>{s.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Etiquette */}
-      <section id="etiquette" style={{ padding: `${py} ${px}`, background: '#f8fafb', borderBottom: '1px solid #e5e7eb' }}>
-        <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 24 : 64, alignItems: 'start' }}>
-            {/* On desktop: rtl for reversed layout. On mobile: normal order */}
-            <motion.div variants={fadeUp} style={{ order: isMobile ? 1 : 2 }}>
-              <span style={{ display: 'inline-block', fontFamily: MONO, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', padding: '5px 12px', borderRadius: 9999, marginBottom: 14, background: '#fef9c3', color: '#854d0e' }}>ETIQUETTE</span>
-              <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(26px,3.5vw,44px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1.1, marginBottom: 10 }}>반려동물 에티켓 교육</h2>
-              <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, marginBottom: 20 }}>반려동물과 함께하는 공공장소 예절과 올바른 반려문화를 교육합니다.</p>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 22 }}>
-                {['공공장소 에티켓 — 산책, 카페, 호텔, 교통수단', '사회화 훈련 — 낯선 환경, 사람, 다른 동물과의 적응', '올바른 반려문화 — 보호자 의무와 책임', '보호자 교육 — 반려동물 심리 이해, 스트레스 관리'].map((item) => (
-                  <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#374151', fontWeight: 400, lineHeight: 1.55 }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#EF7726', flexShrink: 0, marginTop: 6, display: 'block' }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <button onClick={() => scrollTo('apply')} style={{ padding: '10px 22px', borderRadius: 9999, background: '#EF7726', color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>이 과정 신청하기 →</button>
-            </motion.div>
-            <motion.div variants={fadeUp} custom={0.1} style={{ order: isMobile ? 2 : 1, borderRadius: 20, overflow: 'hidden', height: isMobile ? 180 : 320, background: 'linear-gradient(135deg,#fef9c3,#fde68a)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-              <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.4) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
-              <span style={{ fontSize: 56, opacity: 0.5 }}>🌟</span>
-            </motion.div>
           </div>
         </motion.div>
       </section>
@@ -569,8 +443,8 @@ export default function EducationContent() {
         <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
           <motion.div variants={fadeUp} style={{ marginBottom: 36 }}>
             <Eyebrow text="HOW TO APPLY" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>교육 신청</h2>
-            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560 }}>원하는 교육 과정을 선택하고 신청하시면 담당자가 빠르게 안내해 드립니다.</p>
+            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(28px,4vw,48px)', color: '#111', letterSpacing: '0.02em', marginBottom: 10 }}>교육 문의·신청</h2>
+            <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, wordBreak: 'keep-all' }}>참여 가능한 과정과 일정, 장소를 확인해 안내해 드려요.</p>
           </motion.div>
 
           {/* Multi-step Form */}
@@ -605,12 +479,12 @@ export default function EducationContent() {
                           <option value="ag-adv">어질리티 고급반</option>
                           <option value="ag-comp">어질리티 대회반</option>
                         </optgroup>
-                        <optgroup label="오비디언스">
-                          <option value="ob-basic">OB 기초 과정</option>
-                          <option value="ob-adv">OB 고급 과정</option>
+                        <optgroup label="그 외 교육 (개설·일정 문의)">
+                          <option value="ob-basic">오비디언스(복종) 훈련</option>
+                          <option value="license">반려동물행동지도사 자격 준비</option>
+                          <option value="etiquette">반려동물 에티켓 교육</option>
                         </optgroup>
-                        <option value="license">반려동물행동지도사 국가자격증</option>
-                        <option value="etiquette">반려동물 에티켓 교육</option>
+                        <option value="happy">햅삐 산책크루 (원주시 무료) 모집 문의</option>
                       </select>
                       {errors.course && <p style={{ fontSize: 12, color: '#ef4444', marginTop: 4 }}>{errors.course}</p>}
                     </div>
@@ -663,8 +537,8 @@ export default function EducationContent() {
                     <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, marginBottom: 24 }}>카카오채널로 이동하시면 담당자가<br />상세 일정과 비용을 안내해 드립니다.</p>
                     <a href="https://pf.kakao.com/_wipZX" target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: '13px 18px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>카카오채널로 이동하기 →</a>
                     <div style={{ background: '#EDFAF8', border: '1px solid rgba(18,167,157,0.3)', borderRadius: 8, padding: '12px 14px', fontSize: 12, color: '#12A79D', lineHeight: 1.6, marginTop: 14 }}>
-                      💡 메이트쉽 회원은 모든 교육 과정 할인 적용.{' '}
-                      <Link href="/mateship" style={{ color: '#12A79D', textDecoration: 'underline' }}>가입하기 →</Link>
+                      💡 메이트쉽 회원은 어질리티 클럽을 월 {won(PRICE_MEMBER)}(정가 {won(PRICE_LIST)})에 이용할 수 있어요.{' '}
+                      <Link href="/mateship" style={{ color: '#12A79D', textDecoration: 'underline' }}>가입 안내 →</Link>
                     </div>
                   </motion.div>
                 )}
@@ -675,8 +549,8 @@ export default function EducationContent() {
           {/* Contact Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 12 : 20, maxWidth: 900, margin: '0 auto' }}>
             {[
-              { icon: '💬', title: '카카오채널로 신청', desc: '가장 빠른 방법. 카카오채널에서 원하는 교육 과정을 말씀해 주시면 담당자가 일정을 안내드립니다.', href: 'https://pf.kakao.com/_wipZX', label: '카카오로 신청하기 →', primary: true },
-              { icon: '📞', title: '전화 신청', desc: '교육 과정 상세 내용, 일정, 비용 등을 전화로 자세히 안내해 드립니다.', href: 'tel:033-813-0333', label: '033-813-0333 전화하기', primary: false },
+              { icon: '💬', title: '카카오채널로 문의', desc: '가장 빠른 방법이에요. 원하는 교육을 말씀해 주시면 일정과 장소를 안내해 드려요.', href: 'https://pf.kakao.com/_wipZX', label: '카카오로 문의하기 →', primary: true },
+              { icon: '📞', title: '전화 문의', desc: '교육 내용과 일정, 비용을 전화로 안내해 드려요.', href: 'tel:033-813-0333', label: '033-813-0333 전화하기', primary: false },
             ].map((c) => (
               <motion.div key={c.title} variants={fadeUp} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: isMobile ? '22px 18px' : '32px 28px' }}>
                 <div style={{ fontSize: 28, marginBottom: 12 }}>{c.icon}</div>
