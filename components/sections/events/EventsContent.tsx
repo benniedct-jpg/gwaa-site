@@ -1,108 +1,143 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { yearsRunning } from '@/lib/gwaa';
 import { useGWAADB } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
-import { EventCard, ArchiveEvent, EventStatus } from '@/types';
+import { EventCard, ArchiveEvent } from '@/types';
 import Badge from '@/components/ui/Badge';
-import Eyebrow from '@/components/ui/Eyebrow';
-import CountUp from '@/components/shared/CountUp';
-import { staggerContainer, fadeUp } from '@/lib/animations';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { effectiveStatus, pickFlagship, ddayFrom } from '@/lib/eventStatus';
 import { buildPastItems } from '@/lib/pastEvents';
 import { optimizedSrc } from '@/lib/utils';
+import {
+  CATEGORIES, EVENT_META, EVENTS_HERO_PHOTO, HIGHLIGHT_KEYS,
+  displayTitle, guessCategory, guessRegion, type EventCategory,
+} from '@/lib/events/meta';
 
-const STATUS_LABELS: Record<EventStatus, string> = {
-  live: 'LIVE', soon: 'SOON', upcoming: 'UPCOMING', ended: 'ENDED',
+// /events 목록 (2026-12 개편): 첫 화면 → 다음 행사(없으면 알림 신청) → 분류별 하이라이트 → 전체 기록(연도·분류 필터)
+// 문구: 코덱스(작업기록/codex-이벤트목록-문구.md). 첫 화면은 애니메이션 없이 바로 보인다.
+
+const CAT_STYLE: Record<EventCategory, string> = {
+  축제: 'bg-teal-tint text-teal-deep',
+  교육: 'bg-white text-ink-soft ring-1 ring-line',
+  '여름 시즌': 'bg-[#e8f3ff] text-[#1d4f91]',
+  공익: 'bg-orange-tint text-orange-hover',
 };
 
-const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
-const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
-
-const regionOf = (loc?: string) => {
-  const parts = (loc || '').split('·').map((s) => s.trim()).filter(Boolean);
-  return parts[parts.length - 1] || '';
+type Item = {
+  key: string; href: string; title: string; year: number; sort: string; order: number;
+  region: string; category: EventCategory; cover?: string; poster?: string | null;
 };
-const firstSentence = (s?: string) => (s || '').split(/[.\n]/)[0].trim();
 
-const GRADIENTS = [
-  'linear-gradient(135deg,#e8f5e9,#a5d6a7)',
-  'linear-gradient(135deg,#dbeafe,#93c5fd)',
-  'linear-gradient(135deg,#fef3c7,#fcd34d)',
-  'linear-gradient(135deg,#fce7f3,#f9a8d4)',
-  'linear-gradient(135deg,#ede9fe,#c4b5fd)',
-  'linear-gradient(135deg,#fff7ed,#fed7aa)',
-  'linear-gradient(135deg,#EDFAF8,#BFF3EC)',
-  'linear-gradient(135deg,#ecfeff,#a5f3fc)',
-];
+const SECTION = 'px-5 md:px-10 lg:px-15';
+const INNER = 'mx-auto w-full max-w-[1200px]';
 
-function sortByDate<T extends { date?: string; order?: number }>(arr: T[]): T[] {
-  return [...arr].sort((a, b) => {
-    const da = (a.date || '').replace(/[^0-9]/g, '').padEnd(8, '0');
-    const db = (b.date || '').replace(/[^0-9]/g, '').padEnd(8, '0');
-    if (db !== da) return db > da ? 1 : -1;
-    return (b.order || 0) - (a.order || 0);
-  });
-}
-
-/**
- * 액자형 카드 이미지 — 포스터를 자르지 않고 색-매칭된 프로스티드 배경 위에 통째로 담는다.
- * mode='ratio' : aspectRatio 컨테이너(그리드 카드)
- * mode='fill'  : 부모를 꽉 채움(가로형 카드의 이미지 컬럼 — 부모가 크기 지정)
- */
-function CardImage({
-  src,
-  alt,
-  ratio = '4/3',
-  mode = 'ratio',
-  gradient = 'linear-gradient(135deg,#e8f5e9,#c8e6c9)',
-  radius = 8,
-}: {
-  src?: string | null;
-  alt: string;
-  ratio?: string;
-  mode?: 'ratio' | 'fill';
-  gradient?: string;
-  radius?: number;
-}) {
-  const shell: React.CSSProperties =
-    mode === 'fill'
-      ? { position: 'absolute', inset: 0 }
-      : { position: 'relative', aspectRatio: ratio };
-
-  if (!src) {
+/** 현장 사진은 꽉 채우고, 포스터만 있으면 색 맞춘 배경 위에 통째로 담는다 */
+function Cover({ item }: { item: Item }) {
+  if (item.cover) {
     return (
-      <div style={{ ...shell, background: gradient, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: '#9ca3af', letterSpacing: '0.1em' }}>사진 준비 중</span>
-      </div>
+      <img
+        src={optimizedSrc(item.cover, 640)}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+      />
     );
   }
-
+  if (!item.poster) return <div className="absolute inset-0 bg-gradient-to-br from-teal-tint to-[#bff3ec]" />;
   return (
-    <div style={{ ...shell, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef0f2' }}>
-      {/* 색-매칭 프로스티드 배경 */}
-      <div aria-hidden style={{
-        position: 'absolute', inset: 0,
-        backgroundImage: `url(${optimizedSrc(src, 64)})`, backgroundSize: 'cover', backgroundPosition: 'center',
-        filter: 'blur(30px) saturate(1.55)', transform: 'scale(1.4)', opacity: 0.5,
-      }} />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.28)' }} />
-      {/* 액자에 담긴 포스터/사진 */}
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#eef0f2]">
+      <div
+        aria-hidden
+        className="absolute inset-0 scale-[1.4] bg-cover bg-center opacity-50 blur-[30px] saturate-150"
+        style={{ backgroundImage: `url(${optimizedSrc(item.poster, 64)})` }}
+      />
       <img
-        src={optimizedSrc(src, 640)}
-        alt={alt}
+        src={optimizedSrc(item.poster, 640)}
+        alt=""
         loading="lazy"
-        style={{
-          position: 'relative', maxWidth: '82%', maxHeight: '84%',
-          objectFit: 'contain', borderRadius: radius,
-          boxShadow: '0 6px 22px rgba(0,0,0,0.22)', display: 'block',
-        }}
+        className="relative max-h-[86%] max-w-[80%] rounded-md object-contain shadow-[0_6px_22px_rgba(0,0,0,0.22)]"
       />
     </div>
+  );
+}
+
+function AlertSignup({ id }: { id: string }) {
+  const [email, setEmail] = useState('');
+  const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || sending) return;
+    setSending(true);
+    try {
+      await fetch('/api/data/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), created_at: new Date().toISOString() }),
+      });
+    } catch {}
+    setSending(false);
+    setDone(true);
+    setEmail('');
+  };
+
+  if (done) {
+    return <p role="status" className="text-base font-bold text-teal-deep">신청했어요. 다음 행사 소식을 전해드릴게요!</p>;
+  }
+  return (
+    <form onSubmit={subscribe} className="flex w-full gap-2 md:max-w-[440px]">
+      <label htmlFor={id} className="sr-only">이메일 주소</label>
+      <input
+        id={id}
+        type="email"
+        required
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="이메일 주소"
+        className="min-h-12 min-w-0 flex-1 rounded-full border border-[#d1d5db] bg-white px-5 text-base outline-none focus:border-teal"
+      />
+      <button
+        type="submit"
+        disabled={sending}
+        className="min-h-12 shrink-0 cursor-pointer rounded-full bg-teal-hover px-6 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-deep disabled:opacity-60"
+      >
+        알림 신청
+      </button>
+    </form>
+  );
+}
+
+function UpcomingCard({ ev }: { ev: EventCard }) {
+  const status = effectiveStatus(ev);
+  const d = ddayFrom(ev);
+  const dLabel = d == null ? '' : d > 0 ? `D-${d}` : d === 0 ? 'TODAY' : '';
+  const cta = ev.ctaText?.includes('예약') ? '예약하기 →' : !ev.link && status === 'upcoming' ? '오픈 알림 받기 →' : '자세히 보기 →';
+  return (
+    <Link href={`/events/${ev.id ?? ev.order}`} className="group block overflow-hidden rounded-2xl border border-line bg-white md:flex">
+      <div className="relative flex items-center justify-center bg-gradient-to-br from-teal-tint to-[#d6f5f1] md:w-[44%] md:shrink-0 md:p-5">
+        {ev.imageData
+          ? <img src={optimizedSrc(ev.imageData, 828)} alt={ev.title} className="block max-h-[460px] w-full object-contain md:max-h-[420px] md:w-auto md:rounded-lg" />
+          : <div className="aspect-video w-full bg-gradient-to-br from-teal to-teal-hover" />}
+        <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+          {status === 'upcoming' && dLabel && <span className="rounded-full bg-orange px-3 py-1 text-sm font-bold text-white">{dLabel}</span>}
+          <Badge variant={status} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col justify-center p-5 md:p-10">
+        <p className="text-sm font-bold text-teal-deep">다가오는 행사</p>
+        <h3 className="mt-2 font-heading text-[clamp(22px,2.6vw,34px)] leading-tight font-extrabold tracking-[-0.02em] break-keep text-ink">{ev.title}</h3>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold text-teal-deep">
+          {ev.date && <span className="rounded-full bg-teal-tint px-3 py-1.5">{ev.date}</span>}
+          {ev.loc && <span className="rounded-full bg-teal-tint px-3 py-1.5">{guessRegion(ev.loc) || ev.loc}</span>}
+          {ev.benefit && <span className="rounded-full bg-orange-tint px-3 py-1.5 text-orange-hover">{ev.benefit}</span>}
+        </div>
+        <span className="mt-5 self-start rounded-full bg-teal-hover px-6 py-3 text-base font-bold text-white">{cta}</span>
+      </div>
+    </Link>
   );
 }
 
@@ -114,341 +149,191 @@ export default function EventsContent({
   initialArchives?: ArchiveEvent[];
 }) {
   const { data: events } = useGWAADB<EventCard>(STORES.EVENT, initialEvents);
-  const { data: archives, loading: archLoading } = useGWAADB<ArchiveEvent>(STORES.ARCHIVE, initialArchives);
-  const [yearFilter, setYearFilter] = useState<number | 'all'>('all');
-  const [subEmail, setSubEmail] = useState('');
-  const [subDone, setSubDone] = useState(false);
-  const isMobile = useIsMobile();
-  const px = isMobile ? '20px' : '60px';
-  const py = isMobile ? '56px' : '88px';
+  const { data: archives } = useGWAADB<ArchiveEvent>(STORES.ARCHIVE, initialArchives);
+  const [year, setYear] = useState<number | 'all'>('all');
+  const [cat, setCat] = useState<EventCategory | 'all'>('all');
 
-  const filtered = sortByDate(events);
+  const flagship = pickFlagship(events);
+  const upcoming = [
+    ...(flagship ? [flagship] : []),
+    ...events.filter((e) => e !== flagship && effectiveStatus(e) !== 'ended'),
+  ];
 
-  // 대표행사 자동 선정(날짜 기반) — 종료 안 된 행사 중 시작일이 가장 임박/진행중인 것
-  const flagship = pickFlagship(filtered);
-  // 다가오는 행사 = 대표행사 제외 + 종료(날짜지남/수동)된 행사 제외(종료 행사는 아래 "지금까지 함께한 날들"로)
-  const otherUpcoming = filtered.filter((e) => e !== flagship && effectiveStatus(e) !== 'ended');
+  const items: Item[] = useMemo(
+    () =>
+      buildPastItems(events, archives)
+        .map((p) => {
+          const m = EVENT_META[p.key];
+          const sort = m?.sort ?? p.sortKey;
+          return {
+            key: p.key,
+            href: p.href,
+            title: m?.title ?? displayTitle(p.title),
+            year: Number(sort.slice(0, 4)) || p.year,
+            sort,
+            order: p.order,
+            region: m?.region ?? guessRegion(p.loc),
+            category: m?.category ?? guessCategory(p.title),
+            cover: m?.cover,
+            poster: p.thumb,
+          };
+        })
+        .sort((a, b) => (b.sort !== a.sort ? (b.sort > a.sort ? 1 : -1) : a.order - b.order)),
+    [events, archives],
+  );
 
-  const subscribe = async () => {
-    if (!subEmail.trim()) return;
-    try {
-      await fetch('/api/data/subscribers', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: subEmail.trim(), created_at: new Date().toISOString() }),
-      });
-    } catch {}
-    setSubDone(true); setSubEmail('');
-  };
+  const highlights = CATEGORIES.map(
+    (c) => items.find((it) => it.key === HIGHLIGHT_KEYS[c]) ?? items.find((it) => it.category === c && it.cover),
+  ).filter((x): x is Item => Boolean(x));
 
-  // ── 지난 행사 = 종료된 상세행사(event_cards, status:'ended') + 아카이브 스토어 병합 ──
-  // 병합·정렬 로직은 lib/pastEvents 단일 소스 — 관리자 아카이브 탭과 동일.
-  const sortedPast = buildPastItems(filtered, archives);
+  const years = [...new Set(items.map((i) => i.year))].sort((a, b) => b - a);
+  const shown = items.filter((i) => (year === 'all' || i.year === year) && (cat === 'all' || i.category === cat));
 
-  const years = [...new Set(sortedPast.map((p) => p.year))].sort((a, b) => b - a);
-
-  const filteredArchives =
-    yearFilter === 'all' ? sortedPast : sortedPast.filter((p) => p.year === yearFilter);
-
-  // 다가오는 행사 카드 — 플래그십·서브 공통 스타일(포스터 좌 + 정보 우, 전체폭)
-  const chipTeal: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0D7E76', background: '#E3F4F2', borderRadius: 9999, padding: '7px 13px' };
-  const renderUpcoming = (ev: EventCard) => {
-    const dNum = ddayFrom(ev);
-    const dLabel = dNum == null ? '' : dNum > 0 ? `D-${dNum}` : dNum === 0 ? 'TODAY' : 'ENDED';
-    return (
-      <Link href={`/events/${ev.id ?? ev.order}`} style={{ textDecoration: 'none', display: 'block' }}>
-        <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 18, overflow: 'hidden', display: isMobile ? 'block' : 'flex', alignItems: 'stretch' }}>
-          <div style={{ position: 'relative', flex: isMobile ? undefined : '0 0 44%', background: 'linear-gradient(135deg,#EDFAF8,#D6F5F1)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: isMobile ? 0 : 20 }}>
-            {ev.imageData
-              ? <img src={ev.imageData} alt={ev.title} style={{ width: isMobile ? '100%' : 'auto', maxWidth: '100%', maxHeight: isMobile ? 460 : 420, objectFit: 'contain', display: 'block', borderRadius: isMobile ? 0 : 10 }} />
-              : <div style={{ width: '100%', aspectRatio: '16/9', background: 'linear-gradient(135deg,#12A79D,#0D7E76)' }} />}
-            <div style={{ position: 'absolute', top: 14, left: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
-              {effectiveStatus(ev) === 'upcoming' && dLabel && <span style={{ fontFamily: BEBAS, fontSize: 15, letterSpacing: '0.06em', color: '#fff', background: '#EF7726', padding: '5px 13px', borderRadius: 9999, boxShadow: '0 4px 12px rgba(35,34,32,0.22)' }}>{dLabel}</span>}
-              <Badge variant={effectiveStatus(ev)} />
-            </div>
-          </div>
-          <div style={{ flex: isMobile ? undefined : 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: isMobile ? '16px 18px 18px' : '32px 40px' }}>
-            <span style={{ fontFamily: MONO, fontSize: 11, color: '#0D7E76', letterSpacing: '0.1em', fontWeight: 700 }}>UPCOMING EVENT</span>
-            <h3 style={{ fontFamily: BEBAS, fontSize: isMobile ? 'clamp(22px,6vw,28px)' : 'clamp(28px,3vw,40px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1.12, margin: '8px 0 0', wordBreak: 'keep-all' }}>{ev.title}</h3>
-            {(firstSentence(ev.desc) || ev.benefit) && <p style={{ fontSize: isMobile ? 13.5 : 14.5, color: '#374151', lineHeight: 1.6, maxWidth: 640, marginTop: 10, wordBreak: 'keep-all' }}>{firstSentence(ev.desc) || ev.benefit}</p>}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
-              {ev.date && <span style={chipTeal}>📅 {ev.date}</span>}
-              {ev.loc && <span style={chipTeal}>📍 {regionOf(ev.loc) || ev.loc}</span>}
-              {ev.benefit && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#C9560F', background: '#FFE7D3', borderRadius: 9999, padding: '7px 13px' }}>🎟 {ev.benefit}</span>}
-            </div>
-            <span style={{ display: 'inline-block', marginTop: 20, background: '#0D7E76', color: '#fff', fontWeight: 700, fontSize: 14, padding: '12px 26px', borderRadius: 9999, alignSelf: 'flex-start' }}>{ev.ctaText?.includes('예약') ? '예약하기 →' : (!ev.link && effectiveStatus(ev) === 'upcoming') ? '🔔 오픈 알림 받기 →' : '자세히 보기 →'}</span>
-          </div>
-        </div>
-      </Link>
-    );
-  };
+  const filterBtn = (active: boolean) =>
+    `min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold whitespace-nowrap transition-colors ${
+      active ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:border-ink-soft'
+    }`;
 
   return (
     <>
-      {/* ── Stats Bar ──────────────────────────────────────────────────────── */}
-      <motion.section
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-40px' }}
-        style={{ background: '#f9fafb', borderTop: '1px solid #e5e7eb', borderBottom: '1px solid #e5e7eb' }}
-      >
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-          gap: 0,
-        }}>
-          {[
-            { value: yearsRunning(), suffix: '', label: '해마다 이어온 행사', unit: '년째' },
-            { value: 40000, suffix: '+',  label: '누적 참가자', unit: '명' },
-            { value: 5,     suffix: '',   label: '함께한 강원 시군', unit: '곳' },
-            { value: 2,     suffix: '',   label: '함께한 강원 밖 지역', unit: '곳' },
-          ].map((stat, i) => {
-            const isLastInRow = isMobile ? i % 2 === 1 : i === 3;
-            const isTopRow = isMobile && i < 2;
-            return (
-            <motion.div
-              key={stat.label}
-              variants={fadeUp}
-              custom={i * 0.08}
-              style={{
-                textAlign: 'center',
-                padding: isMobile ? '36px 20px' : '52px 0',
-                borderRight: isLastInRow ? 'none' : '1px solid #e5e7eb',
-                borderBottom: isTopRow ? '1px solid #e5e7eb' : 'none',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 2, marginBottom: 8 }}>
-                <span style={{ fontFamily: BEBAS, fontSize: isMobile ? 'clamp(36px,9vw,52px)' : 'clamp(48px,5.5vw,64px)', color: '#12A79D', lineHeight: 1 }}>
-                  <CountUp value={stat.value} suffix={stat.suffix} />
-                </span>
-                <span style={{ fontFamily: MONO, fontSize: 13, color: '#12A79D', letterSpacing: '0.04em', marginLeft: 2 }}>
-                  {stat.unit}
-                </span>
-              </div>
-              <p style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.02em', margin: 0 }}>
-                {stat.label}
-              </p>
-            </motion.div>
-            );
-          })}
+      {/* ── 첫 화면 ─────────────────────────────────────────────── */}
+      <section className={`${SECTION} border-b border-line bg-white pt-20 pb-12 md:pt-32 md:pb-16`}>
+        <div className={`${INNER} grid items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12`}>
+          <div>
+            <p className="mb-3 text-sm font-bold tracking-[0.12em] text-teal-deep">EVENTS</p>
+            <h1 className="font-heading text-[clamp(32px,3.6vw,52px)] leading-[1.15] font-black tracking-[-0.035em] break-keep text-ink">
+              <span className="inline-block">해마다 이어온 만남,</span>
+              <br />
+              <span className="inline-block text-teal-hover">반려인과 함께해요</span>
+            </h1>
+            <p className="mt-5 max-w-[440px] text-body-lg leading-relaxed break-keep text-ink-soft">
+              2021년부터 해마다 이어온 행사, 누적 4만 명+가 함께했어요.
+            </p>
+            <dl className="mt-8 grid max-w-[440px] grid-cols-3 divide-x divide-line border-y border-line">
+              {[
+                { v: `${yearsRunning()}년째`, l: '해마다 이어온 행사' },
+                { v: '4만 명+', l: '누적 참가자' },
+                { v: '7곳', l: '함께한 지역' },
+              ].map((s) => (
+                <div key={s.l} className="px-3 py-4 first:pl-0">
+                  <dt className="sr-only">{s.l}</dt>
+                  <dd className="font-heading text-[clamp(22px,2.4vw,30px)] font-black tracking-[-0.02em] text-teal-deep tabular-nums">{s.v}</dd>
+                  <dd aria-hidden className="mt-1 text-xs text-muted">{s.l}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <figure className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-line">
+            <img
+              src={optimizedSrc(EVENTS_HERO_PHOTO, 1080)}
+              alt="2025 가평군 반려동물 문화축제 「활짝펫」 현장에 모인 보호자와 반려견들"
+              fetchPriority="high"
+              className="absolute inset-0 size-full object-cover"
+            />
+            <figcaption className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
+              2025 가평 「활짝펫」
+            </figcaption>
+          </figure>
         </div>
-      </motion.section>
+      </section>
 
-      {/* ── Upcoming Events ────────────────────────────────────────────────── */}
-      <section id="upcoming" style={{ padding: `${py} ${px}`, borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
-        <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }}>
-          <motion.div variants={fadeUp} style={{ marginBottom: 24 }}>
-            <Eyebrow text="UPCOMING EVENTS" />
-            <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(26px, 5.5vw, 52px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1, marginBottom: 10 }}>
-              다가오는 행사
-            </h2>
-          </motion.div>
-
-          {/* 대표 다가오는 행사 — 플래그십 */}
-          {flagship && (
-            <motion.div variants={fadeUp} style={{ marginBottom: otherUpcoming.length ? (isMobile ? 16 : 20) : 0 }}>
-              {renderUpcoming(flagship)}
-            </motion.div>
+      {/* ── 다음 행사 ───────────────────────────────────────────── */}
+      <section id="upcoming" className={`${SECTION} scroll-mt-20 border-b border-line bg-surface py-12 md:py-16`}>
+        <div className={INNER}>
+          {upcoming.length > 0 ? (
+            <div className="flex flex-col gap-5">
+              {upcoming.map((ev) => <UpcomingCard key={ev.id ?? ev.order} ev={ev} />)}
+              <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
+                <p className="text-base font-bold text-ink">다음 행사가 열리면 가장 먼저 알려드릴게요.</p>
+                <AlertSignup id="alert-email-more" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] md:flex-row md:items-center md:justify-between md:p-10">
+              <div>
+                <p className="mb-2 text-sm font-bold text-teal-deep">다음 행사</p>
+                <h2 className="font-heading text-section leading-tight font-extrabold tracking-[-0.03em] break-keep text-ink">
+                  다음 만남을 기다려 주세요
+                </h2>
+                <p className="mt-2 text-base text-ink-soft">다음 행사가 열리면 가장 먼저 알려드릴게요.</p>
+              </div>
+              <AlertSignup id="alert-email" />
+            </div>
           )}
+        </div>
+      </section>
 
-          {/* 나머지 다가오는 행사 — 플래그십과 동일 스타일로 전체폭 스택 */}
-          {otherUpcoming.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 16 : 20 }}>
-              {otherUpcoming.map((ev) => (
-                <motion.div key={ev.id ?? ev.order} variants={fadeUp}>
-                  {renderUpcoming(ev)}
-                </motion.div>
+      {/* ── 분류별 하이라이트 ──────────────────────────────────── */}
+      {highlights.length > 0 && (
+        <section className={`${SECTION} border-b border-line bg-white py-16 md:py-24`}>
+          <div className={INNER}>
+            <h2 className="font-heading text-section leading-tight font-extrabold tracking-[-0.03em] break-keep text-ink">강원에서 이어온 만남</h2>
+            <p className="mt-3 text-base break-keep text-ink-soft">원주·강릉·고성·삼척·인제, 가평·청주에서도 함께했어요.</p>
+            <ul className="mt-8 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+              {highlights.map((it) => (
+                <li key={it.key}>
+                  <Link href={it.href} className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-line">
+                    <Cover item={it} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
+                      <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-ink">{it.category}</span>
+                      <p className="mt-2 font-heading text-[clamp(15px,1.5vw,20px)] leading-snug font-extrabold break-keep text-white">{it.title}</p>
+                      <p className="mt-1 text-xs text-white/85">{it.year} · {it.region}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* ── 전체 기록 ───────────────────────────────────────────── */}
+      <section id="archive" className={`${SECTION} scroll-mt-16 border-b border-line bg-surface py-16 md:py-24`}>
+        <div className={INNER}>
+          <div className="flex items-baseline gap-3">
+            <h2 className="font-heading text-section leading-tight font-extrabold tracking-[-0.03em] text-ink">해마다 쌓인 기록</h2>
+            <span className="text-sm text-muted tabular-nums">{shown.length}건</span>
+          </div>
+
+          <div className="z-10 -mx-5 mt-6 md:sticky md:top-16 space-y-2 border-y border-line bg-surface/95 px-5 py-3 backdrop-blur md:-mx-10 md:px-10 lg:-mx-15 lg:px-15">
+            <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="분류">
+              {(['all', ...CATEGORIES] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={filterBtn(cat === c)}>
+                  {c === 'all' ? '전체' : c}
+                </button>
               ))}
             </div>
-          )}
-        </motion.div>
-      </section>
-
-      {/* ── 참여 CTA 배너 ──────────────────────────────────────────────────── */}
-      <section style={{ background: '#EDFAF8', borderBottom: '1px solid #e5e7eb', padding: isMobile ? '26px 20px' : '30px 60px' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: 16 }}>
-          <div>
-            <div style={{ fontFamily: BEBAS, fontSize: isMobile ? 22 : 26, color: '#111', letterSpacing: '0.02em' }}>다음 행사, 당신 자리 맡아둘게요</div>
-            <div style={{ fontSize: 13, color: '#6b7280', marginTop: 3 }}>새 행사가 열리면 제일 먼저 알려드려요.</div>
-          </div>
-          {subDone ? (
-            <div style={{ color: '#12A79D', fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>이제 식구예요! 다음 소식 제일 먼저 갈게요.</div>
-          ) : (
-            <div style={{ display: 'flex', gap: 8, width: isMobile ? '100%' : 'auto' }}>
-              <input value={subEmail} onChange={(e) => setSubEmail(e.target.value)} placeholder="이메일 주소" type="email"
-                style={{ flex: 1, minWidth: isMobile ? 0 : 240, padding: '11px 16px', border: '1.5px solid #d1d5db', borderRadius: 9999, fontSize: 14, outline: 'none' }} />
-              <button onClick={subscribe} style={{ padding: '11px 22px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}>자리 맡기</button>
+            <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="연도">
+              {(['all', ...years] as const).map((y) => (
+                <button key={y} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={filterBtn(year === y)}>
+                  {y === 'all' ? '모든 연도' : y}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── Event Archive ──────────────────────────────────────────────────── */}
-      <section id="archive" style={{ background: '#f8fafb', borderBottom: '1px solid #e5e7eb' }}>
-
-        {/* 헤더 */}
-        <div style={{ padding: isMobile ? '56px 20px 24px' : '88px 60px 24px' }}>
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-40px' }}
-          >
-            <motion.div variants={fadeUp}>
-              <Eyebrow text="EVENT ARCHIVE" />
-              <h2 style={{ fontFamily: BEBAS, fontSize: 'clamp(26px, 5.5vw, 52px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1, marginBottom: 0 }}>
-                지금까지 함께한 날들
-              </h2>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* 연도 탭 (sticky) */}
-        <div style={{
-          position: 'sticky',
-          top: 64,
-          zIndex: 10,
-          background: 'rgba(248,250,251,0.95)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: '1px solid #e5e7eb',
-          borderTop: '1px solid #e5e7eb',
-        }}>
-          <div style={{
-            display: 'flex',
-            gap: 0,
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            padding: isMobile ? '0 20px' : '0 60px',
-          }}>
-            {(['all', ...years] as const).map((y) => (
-              <button
-                key={y}
-                onClick={() => setYearFilter(y)}
-                style={{
-                  padding: '14px 22px',
-                  fontSize: 13,
-                  fontFamily: MONO,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  cursor: 'pointer',
-                  background: 'transparent',
-                  border: 'none',
-                  borderBottom: yearFilter === y ? '2px solid #12A79D' : '2px solid transparent',
-                  color: yearFilter === y ? '#12A79D' : '#9ca3af',
-                  transition: 'all 0.18s',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                {y === 'all' ? 'ALL' : y}
-              </button>
-            ))}
           </div>
-        </div>
 
-        {/* 아카이브 그리드 */}
-        <div style={{ padding: isMobile ? '24px 20px 56px' : '32px 60px 88px' }}>
-          {archLoading ? <div style={{ height: 400 }} /> : (
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)',
-                gap: isMobile ? '16px 12px' : '24px 20px',
-              }}
-            >
-              {filteredArchives.map((arc, i) => {
-                const thumb = arc.thumb;
-
-                if (arc.feat) {
-                  return (
-                    <motion.div
-                      key={arc.key}
-                      variants={fadeUp}
-                      custom={i * 0.04}
-                      style={{ gridColumn: '1 / -1' }}
-                    >
-                      <Link href={arc.href} style={{ textDecoration: 'none', display: 'block' }}>
-                        <motion.div
-                          whileHover={!isMobile ? { y: -3, boxShadow: '0 16px 40px rgba(0,0,0,0.10)' } : undefined}
-                          transition={{ duration: 0.2 }}
-                          style={{
-                            display: 'flex',
-                            flexDirection: isMobile ? 'column' : 'row',
-                            borderRadius: 18,
-                            overflow: 'hidden',
-                            background: '#fff',
-                            border: '1px solid #e5e7eb',
-                          }}
-                        >
-                          {/* 액자형 포스터 */}
-                          <div style={{ position: 'relative', flex: isMobile ? 'none' : '0 0 52%', aspectRatio: isMobile ? '16/10' : undefined, minHeight: isMobile ? undefined : 340 }}>
-                            <CardImage src={thumb} alt={arc.title} mode="fill" gradient={GRADIENTS[i % GRADIENTS.length]} radius={10} />
-                          </div>
-                          {/* 정보 패널 */}
-                          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: isMobile ? '22px 22px 26px' : '40px 44px' }}>
-                            <p style={{ fontFamily: MONO, fontSize: 12, color: '#12A79D', letterSpacing: '0.12em', margin: '0 0 12px', fontWeight: 700 }}>
-                              {arc.year} · {arc.loc}
-                            </p>
-                            <h3 style={{
-                              fontFamily: BEBAS, fontSize: isMobile ? 30 : 'clamp(34px,3.4vw,50px)',
-                              color: '#111', letterSpacing: '0.02em', lineHeight: 1.08, margin: '0 0 16px', wordBreak: 'keep-all',
-                            }}>
-                              {arc.title}
-                            </h3>
-                            <p style={{ fontFamily: MONO, fontSize: 13, color: '#9ca3af', margin: '0 0 24px' }}>
-                              {/* 행사별 참가 인원은 근거 확인 전까지 표시하지 않음 (누적 4만명+만 사용) */}
-                              {arc.date}
-                            </p>
-                            <span style={{
-                              alignSelf: 'flex-start',
-                              fontFamily: MONO, fontSize: 13, color: '#fff', fontWeight: 700,
-                              background: '#12A79D', padding: '11px 24px', borderRadius: 9999, letterSpacing: '0.04em',
-                            }}>
-                              아카이브 보기 →
-                            </span>
-                          </div>
-                        </motion.div>
-                      </Link>
-                    </motion.div>
-                  );
-                }
-
-                return (
-                  <motion.div key={arc.key} variants={fadeUp} custom={i * 0.04}>
-                    <Link href={arc.href} style={{ textDecoration: 'none', display: 'block' }}>
-                      <motion.div
-                        whileHover={!isMobile ? { y: -4, boxShadow: '0 12px 32px rgba(0,0,0,0.1)' } : undefined}
-                        transition={{ duration: 0.18 }}
-                        style={{ borderRadius: 12, overflow: 'hidden', background: '#fff', border: '1px solid #e5e7eb' }}
-                      >
-                        {/* 4:3 액자형 이미지 */}
-                        <CardImage src={thumb} alt={arc.title} ratio="4/3" gradient={GRADIENTS[i % GRADIENTS.length]} />
-                        {/* 카드 정보 */}
-                        <div style={{ padding: isMobile ? '9px 13px 11px' : '11px 15px 13px' }}>
-                          <p style={{ fontFamily: MONO, fontSize: 11, color: '#9ca3af', letterSpacing: '0.04em', margin: '0 0 3px' }}>
-                            {arc.year} · {arc.loc}
-                          </p>
-                          <h3 style={{
-                            fontFamily: BEBAS, fontSize: isMobile ? 17 : 20,
-                            color: '#111', letterSpacing: '0.02em', lineHeight: 1.18,
-                            margin: 0, wordBreak: 'keep-all',
-                            overflow: 'hidden', display: '-webkit-box',
-                            WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' as const,
-                          }}>
-                            {arc.title}
-                          </h3>
-                        </div>
-                      </motion.div>
-                    </Link>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
+          {shown.length === 0 ? (
+            <p className="py-16 text-center text-base text-muted">조건에 맞는 행사가 없어요. 다른 분류를 선택해 보세요.</p>
+          ) : (
+            <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 lg:grid-cols-4">
+              {shown.map((it) => (
+                <li key={it.key}>
+                  <Link href={it.href} className="group block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
+                      <Cover item={it} />
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CAT_STYLE[it.category]}`}>{it.category}</span>
+                      <span className="text-xs text-muted tabular-nums">{it.year} · {it.region}</span>
+                    </div>
+                    <h3 className="mt-1.5 line-clamp-2 text-[15px] leading-snug font-bold break-keep text-ink group-hover:text-teal-deep md:text-base">
+                      {it.title}
+                    </h3>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </section>
