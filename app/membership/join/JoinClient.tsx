@@ -131,7 +131,7 @@ export default function JoinClient() {
         </button>
         {msg && <div style={{ fontSize: 12.5, color: msg.includes('처리 중') ? '#6b7280' : '#dc2626', marginTop: 12, lineHeight: 1.6 }}>{msg}</div>}
         <div style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 16, lineHeight: 1.7, borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
-          ※ 연 1회 결제 · 유효기간 1년 · 결제 후 디지털 회원증이 즉시 발급됩니다.<br />※ 이미 회원이시면 <a href="/membership" style={{ color: GREEN_DK, fontWeight: 700 }}>회원증 보기</a> · 문의 033-813-0333
+          ※ 연 1회 결제 · 유효기간 1년 · 결제 후 디지털 회원증이 즉시 발급됩니다.<br />※ 결제 후 7일 이내·혜택 미사용 시 전액 환불, 이후에는 환불되지 않습니다. 해지해도 남은 기간까지 혜택이 유지됩니다.<br />※ 이미 회원이시면 <a href="/membership" style={{ color: GREEN_DK, fontWeight: 700 }}>회원증 보기</a> · 문의 033-813-0333
         </div>
       </div>
     </div></div>
