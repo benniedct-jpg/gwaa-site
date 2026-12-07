@@ -6,9 +6,10 @@ import LazyVideo from '@/components/LazyVideo';
 
 const RECAP_PHOTOS = Array.from({ length: 11 }, (_, i) => `/images/events/wonju-2026/recap/photo-${String(i + 1).padStart(2, '0')}.webp`);
 const RECAP_CLIP_COUNT = 14;
-// R2 이전 후: .env.local 에 NEXT_PUBLIC_MEDIA_BASE=https://r2.gwaa.or.kr 설정
-// 미설정 시 Supabase Storage URL로 폴백 (이전 완료까지 임시)
-const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE || 'https://hanvzguytjjmrwbhfoei.supabase.co/storage/v1/object/public/gwaa-videos';
+// 영상은 사이트 정적 파일(Vercel CDN)로 서빙. Supabase Storage는 무료 전송량 5GB를 DB와 같이 써서
+// 이 페이지를 몇십 번만 열어도 한도를 넘을 수 있어 옮김 (2026-12-07, 540p로 압축 67MB→28MB).
+// 영상이 많아지면 NEXT_PUBLIC_MEDIA_BASE(예: Cloudflare R2 도메인)로 바꾸면 된다.
+const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE || '/images';
 const RECAP_VIDEO_BASE = `${MEDIA_BASE}/events/wonju-2026/recap`;
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const TEAL = '#12A79D';
