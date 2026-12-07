@@ -20,6 +20,9 @@ import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { effectiveStatus } from '@/lib/eventStatus';
 import { safeHref } from '@/lib/utils';
 import { optimizedSrc } from '@/lib/utils';
+import { detailMeta } from '@/lib/events/items';
+import { EVENT_META } from '@/lib/events/meta';
+import { DetailBack, DetailFooter, DetailTags } from '@/components/sections/events/EventBits';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -77,6 +80,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
   const [galleryIdx, setGalleryIdx] = useState(0);
   const isMobile = useIsMobile();
   const px = isMobile ? '20px' : '60px';
+  const meta = detailMeta(`ev-${event.id}`, event.title, event.loc);
   // 낭만기버 전용 링크(?rg=코드)면 rgMode — BookingFlow의 RG_CODE와 동일해야 함
   const [rgMode, setRgMode] = useState(false);
   useEffect(() => {
@@ -124,7 +128,9 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
     allImages.push(event.imageData);
   }
 
-  const heroSlides = HERO_SLIDES[event.id as number] || (HERO_OVERRIDE[event.id as number] ? [HERO_OVERRIDE[event.id as number]] : allImages[0] ? [allImages[0]] : []);
+  // 끝난 행사는 포스터 대신 현장 대표 사진(lib/events/meta) — 목록·아카이브 상세와 같은 머리
+  const endedCover = effectiveStatus(event) === 'ended' ? EVENT_META[`ev-${event.id}`]?.cover : undefined;
+  const heroSlides = endedCover ? [optimizedSrc(endedCover, 1200)] : HERO_SLIDES[event.id as number] || (HERO_OVERRIDE[event.id as number] ? [HERO_OVERRIDE[event.id as number]] : allImages[0] ? [allImages[0]] : []);
   const heroPos = HERO_POS_OVERRIDE[event.id as number] || 'center';
   const [slideIdx, setSlideIdx] = useState(0);
   useEffect(() => {
@@ -192,7 +198,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
               {/* 뒤 채움: 흐릿하게 확대해 여백 없이 */}
               <div style={{ position: 'absolute', inset: 0, background: `url(${src}) center/cover no-repeat`, filter: 'blur(26px) saturate(1.15)', transform: 'scale(1.12)' }} />
               {/* 앞: 잘림 없이 전체 이미지 */}
-              <div style={{ position: 'absolute', inset: 0, background: `url(${src}) ${heroPos}/contain no-repeat` }} />
+              <div style={{ position: 'absolute', inset: 0, background: `url(${src}) ${endedCover ? 'center/cover' : `${heroPos}/contain`} no-repeat` }} />
             </div>
           ))
         ) : (
@@ -204,14 +210,13 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
         />
 
         <div style={{ position: 'absolute', top: 20, left: isMobile ? 16 : 40, zIndex: 2 }}>
-          <Link href="/events" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,0.92)', fontSize: 13, fontFamily: MONO, letterSpacing: '0.08em', textDecoration: 'none', background: 'rgba(0,0,0,0.48)', padding: '8px 16px', borderRadius: 9999, backdropFilter: 'blur(8px)' }}>
-            ← EVENTS
-          </Link>
+          <DetailBack />
         </div>
 
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: `32px ${px}`, zIndex: 2 }}>
-          <div style={{ marginBottom: 10 }}>
-            <Badge variant={effectiveStatus(event)} />
+          <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {effectiveStatus(event) !== 'ended' && <Badge variant={effectiveStatus(event)} />}
+            <DetailTags {...meta} />
           </div>
           <h1 style={{ fontFamily: "'Bebas Neue', var(--font-blackhan), 'Apple SD Gothic Neo', sans-serif", fontSize: isMobile ? 'clamp(30px,7vw,42px)' : 'clamp(34px,5vw,60px)', color: '#fff', letterSpacing: '-0.01em', lineHeight: 1.08, marginBottom: 12, wordBreak: 'keep-all' }}>
             {event.title.split(/(\bwith\b)/i).map((part, i) =>
@@ -712,6 +717,8 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
           )}
         </AnimatePresence>
       )}
+
+      <DetailFooter selfKey={`ev-${event.id}`} category={meta.category} />
 
       {/* Lightbox */}
       <AnimatePresence>

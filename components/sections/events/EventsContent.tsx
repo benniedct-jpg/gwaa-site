@@ -8,108 +8,16 @@ import { STORES } from '@/lib/db/gwaaDB';
 import { EventCard, ArchiveEvent } from '@/types';
 import Badge from '@/components/ui/Badge';
 import { effectiveStatus, pickFlagship, ddayFrom } from '@/lib/eventStatus';
-import { buildPastItems } from '@/lib/pastEvents';
 import { optimizedSrc } from '@/lib/utils';
-import {
-  CATEGORIES, EVENT_META, EVENTS_HERO_PHOTO, HIGHLIGHT_KEYS,
-  displayTitle, guessCategory, guessRegion, type EventCategory,
-} from '@/lib/events/meta';
+import { CATEGORIES, EVENTS_HERO_PHOTO, HIGHLIGHT_KEYS, guessRegion, type EventCategory } from '@/lib/events/meta';
+import { buildEventItems, type EventItem } from '@/lib/events/items';
+import { AlertSignup, Cover, EventCardLink } from './EventBits';
 
 // /events 목록 (2026-12 개편): 첫 화면 → 다음 행사(없으면 알림 신청) → 분류별 하이라이트 → 전체 기록(연도·분류 필터)
 // 문구: 코덱스(작업기록/codex-이벤트목록-문구.md). 첫 화면은 애니메이션 없이 바로 보인다.
 
-const CAT_STYLE: Record<EventCategory, string> = {
-  축제: 'bg-teal-tint text-teal-deep',
-  교육: 'bg-white text-ink-soft ring-1 ring-line',
-  '여름 시즌': 'bg-[#e8f3ff] text-[#1d4f91]',
-  공익: 'bg-orange-tint text-orange-hover',
-};
-
-type Item = {
-  key: string; href: string; title: string; year: number; sort: string; order: number;
-  region: string; category: EventCategory; cover?: string; poster?: string | null;
-};
-
 const SECTION = 'px-5 md:px-10 lg:px-15';
 const INNER = 'mx-auto w-full max-w-[1200px]';
-
-/** 현장 사진은 꽉 채우고, 포스터만 있으면 색 맞춘 배경 위에 통째로 담는다 */
-function Cover({ item }: { item: Item }) {
-  if (item.cover) {
-    return (
-      <img
-        src={optimizedSrc(item.cover, 640)}
-        alt=""
-        loading="lazy"
-        className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
-      />
-    );
-  }
-  if (!item.poster) return <div className="absolute inset-0 bg-gradient-to-br from-teal-tint to-[#bff3ec]" />;
-  return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#eef0f2]">
-      <div
-        aria-hidden
-        className="absolute inset-0 scale-[1.4] bg-cover bg-center opacity-50 blur-[30px] saturate-150"
-        style={{ backgroundImage: `url(${optimizedSrc(item.poster, 64)})` }}
-      />
-      <img
-        src={optimizedSrc(item.poster, 640)}
-        alt=""
-        loading="lazy"
-        className="relative max-h-[86%] max-w-[80%] rounded-md object-contain shadow-[0_6px_22px_rgba(0,0,0,0.22)]"
-      />
-    </div>
-  );
-}
-
-function AlertSignup({ id }: { id: string }) {
-  const [email, setEmail] = useState('');
-  const [done, setDone] = useState(false);
-  const [sending, setSending] = useState(false);
-
-  const subscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || sending) return;
-    setSending(true);
-    try {
-      await fetch('/api/data/subscribers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), created_at: new Date().toISOString() }),
-      });
-    } catch {}
-    setSending(false);
-    setDone(true);
-    setEmail('');
-  };
-
-  if (done) {
-    return <p role="status" className="text-base font-bold text-teal-deep">신청했어요. 다음 행사 소식을 전해드릴게요!</p>;
-  }
-  return (
-    <form onSubmit={subscribe} className="flex w-full gap-2 md:max-w-[440px]">
-      <label htmlFor={id} className="sr-only">이메일 주소</label>
-      <input
-        id={id}
-        type="email"
-        required
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="이메일 주소"
-        className="min-h-12 min-w-0 flex-1 rounded-full border border-[#d1d5db] bg-white px-5 text-base outline-none focus:border-teal"
-      />
-      <button
-        type="submit"
-        disabled={sending}
-        className="min-h-12 shrink-0 cursor-pointer rounded-full bg-teal-hover px-6 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-deep disabled:opacity-60"
-      >
-        알림 신청
-      </button>
-    </form>
-  );
-}
 
 function UpcomingCard({ ev }: { ev: EventCard }) {
   const status = effectiveStatus(ev);
@@ -159,32 +67,11 @@ export default function EventsContent({
     ...events.filter((e) => e !== flagship && effectiveStatus(e) !== 'ended'),
   ];
 
-  const items: Item[] = useMemo(
-    () =>
-      buildPastItems(events, archives)
-        .map((p) => {
-          const m = EVENT_META[p.key];
-          const sort = m?.sort ?? p.sortKey;
-          return {
-            key: p.key,
-            href: p.href,
-            title: m?.title ?? displayTitle(p.title),
-            year: Number(sort.slice(0, 4)) || p.year,
-            sort,
-            order: p.order,
-            region: m?.region ?? guessRegion(p.loc),
-            category: m?.category ?? guessCategory(p.title),
-            cover: m?.cover,
-            poster: p.thumb,
-          };
-        })
-        .sort((a, b) => (b.sort !== a.sort ? (b.sort > a.sort ? 1 : -1) : a.order - b.order)),
-    [events, archives],
-  );
+  const items = useMemo(() => buildEventItems(events, archives), [events, archives]);
 
   const highlights = CATEGORIES.map(
     (c) => items.find((it) => it.key === HIGHLIGHT_KEYS[c]) ?? items.find((it) => it.category === c && it.cover),
-  ).filter((x): x is Item => Boolean(x));
+  ).filter((x): x is EventItem => Boolean(x));
 
   const years = [...new Set(items.map((i) => i.year))].sort((a, b) => b - a);
   const shown = items.filter((i) => (year === 'all' || i.year === year) && (cat === 'all' || i.category === cat));
@@ -319,18 +206,7 @@ export default function EventsContent({
             <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 lg:grid-cols-4">
               {shown.map((it) => (
                 <li key={it.key}>
-                  <Link href={it.href} className="group block">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
-                      <Cover item={it} />
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CAT_STYLE[it.category]}`}>{it.category}</span>
-                      <span className="text-xs text-muted tabular-nums">{it.year} · {it.region}</span>
-                    </div>
-                    <h3 className="mt-1.5 line-clamp-2 text-[15px] leading-snug font-bold break-keep text-ink group-hover:text-teal-deep md:text-base">
-                      {it.title}
-                    </h3>
-                  </Link>
+                  <EventCardLink item={it} />
                 </li>
               ))}
             </ul>

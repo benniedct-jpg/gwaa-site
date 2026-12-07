@@ -11,6 +11,9 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import { dedupeImages } from '@/lib/galleryImages';
 import FlowingGallery from '@/components/ui/FlowingGallery';
 import { optimizedSrc } from '@/lib/utils';
+import { EVENT_META } from '@/lib/events/meta';
+import { detailMeta } from '@/lib/events/items';
+import { DetailBack, DetailFooter, DetailTags } from '@/components/sections/events/EventBits';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -65,6 +68,8 @@ export default function ArchiveDetailPage() {
     );
   }
 
+  const meta = detailMeta(`arc-${id}`, event.title, event.loc, event.year);
+  const heroImg = EVENT_META[`arc-${id}`]?.cover || allImages[0];
   const hasImages = !!(event.imageData || (event.images && event.images.length > 0) || (event.posters && event.posters.length > 0));
   if (!hasImages) {
     return (
@@ -87,88 +92,22 @@ export default function ArchiveDetailPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#fff' }}>
 
-      {/* ── [1] Hero ── */}
-      <div style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-          style={{
-            position: 'absolute', inset: 0,
-            background: allImages[0]
-              ? `url(${allImages[0]}) center/cover no-repeat`
-              : 'linear-gradient(135deg,#111 0%,#1a2e1a 100%)',
-          }}
-        />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.75) 100%)' }} />
-
-        {/* Back */}
-        <Link
-          href="/events#archive"
-          style={{ position: 'absolute', top: isMobile ? 20 : 80, left: isMobile ? 16 : 60, fontFamily: MONO, fontSize: 10, color: 'rgba(255,255,255,0.45)', textDecoration: 'none', letterSpacing: '0.14em', zIndex: 10 }}
-          onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.9)')}
-          onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
-        >
-          ← ARCHIVE
-        </Link>
-
-        {/* Bottom text */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: 'easeOut' }}
-          style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: isMobile ? '0 20px 40px' : '0 60px 52px' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <span style={{ width: 20, height: 1, background: '#4FE0D3' }} />
-            <span style={{ fontFamily: MONO, fontSize: 10, color: '#4FE0D3', letterSpacing: '0.16em', fontWeight: 700 }}>
-              {event.year} · {event.loc}
-            </span>
-          </div>
-          {event.subtitle && (
-            <div style={{
-              fontFamily: MONO,
-              fontSize: isMobile ? 13 : 16,
-              color: 'rgba(255,255,255,0.6)',
-              letterSpacing: '0.02em',
-              fontWeight: 400,
-              marginBottom: 12,
-              maxWidth: 700,
-              lineHeight: 1.5,
-            }}>
-              {event.subtitle}
-            </div>
-          )}
-          <h1 style={{
-            fontFamily: BEBAS,
-            fontSize: 'clamp(48px, 8vw, 96px)',
-            color: '#fff',
-            letterSpacing: '0.01em',
-            lineHeight: 0.92,
-            marginBottom: 20,
-            maxWidth: 900,
-            wordBreak: 'keep-all',
-          }}>
+      {/* ── [1] 공통 머리 — /events/N 과 같은 틀: 사진 + 목록으로 · 분류 · 연도 · 지역 · 행사명 ── */}
+      <div className="relative h-[70vh] min-h-[420px] overflow-hidden bg-ink md:h-[64vh]">
+        {heroImg && <img src={optimizedSrc(heroImg, 1200)} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-black/80" />
+        <div className="absolute top-5 left-4 z-[2] md:left-10">
+          <DetailBack />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 z-[2] px-5 pb-8 md:px-15">
+          <DetailTags {...meta} />
+          <h1 className="mt-3 max-w-[900px] font-heading text-[clamp(30px,5vw,56px)] leading-[1.1] font-black tracking-[-0.03em] break-keep text-white">
             {event.title}
           </h1>
-          <div style={{ display: 'flex', gap: 16, fontFamily: MONO, fontSize: 10, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', flexWrap: 'wrap' }}>
+          {event.subtitle && <p className="mt-2 max-w-[700px] text-base leading-relaxed text-white/80">{event.subtitle}</p>}
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/90">
             {event.date && <span>{event.date}</span>}
-            {event.place && <><span style={{ color: 'rgba(255,255,255,0.2)' }}>·</span><span>{event.place}</span></>}
-            {/* 행사별 참가 인원은 근거 확인 전까지 표시하지 않음 */}
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ── [2] Caption bar ── */}
-      <div style={{ background: '#fff', padding: `40px ${px} 36px`, borderBottom: '1px solid #f0f0f0' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 20, flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: BEBAS, fontSize: 'clamp(28px, 4vw, 48px)', color: '#111', letterSpacing: '0.02em', lineHeight: 1 }}>
-            {event.title}
-          </span>
-          <div style={{ display: 'flex', gap: 12, fontFamily: MONO, fontSize: 10, color: '#b0b8c1', letterSpacing: '0.1em', alignItems: 'center', flexWrap: 'wrap' }}>
-            <span>{event.year}</span>
-            {event.loc && <><span>·</span><span>{event.loc}</span></>}
-            {event.date && <><span>·</span><span>{event.date}</span></>}
+            {event.place && <span>{event.place}</span>}
           </div>
         </div>
       </div>
@@ -302,18 +241,7 @@ export default function ArchiveDetailPage() {
         </>
       )}
 
-      {/* ── [6] Back ── */}
-      <div style={{ background: '#fff', padding: `48px ${px} 72px`, borderTop: '1px solid #f0f0f0' }}>
-        <Link
-          href="/events#archive"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}
-          onMouseEnter={e => (e.currentTarget.style.opacity = '0.45')}
-          onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
-        >
-          <span style={{ width: 32, height: 1, background: '#374151', display: 'block' }} />
-          <span style={{ fontFamily: MONO, fontSize: 11, color: '#374151', letterSpacing: '0.14em', fontWeight: 700 }}>BACK TO ARCHIVE</span>
-        </Link>
-      </div>
+      <DetailFooter selfKey={`arc-${id}`} category={meta.category} />
 
       {/* ── Lightbox ── */}
       <AnimatePresence>
