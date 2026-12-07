@@ -8,6 +8,7 @@ import Badge from '@/components/ui/Badge';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import BookingFlow from '@/components/sections/events/BookingFlow';
 import PetscoutContent from '@/components/sections/events/PetscoutContent';
+import SponsorMarquee from '@/components/sections/events/SponsorMarquee';
 import OlimpetContent from '@/components/sections/events/OlimpetContent';
 import PetscoutReels from '@/components/sections/events/PetscoutReels';
 import RecapGosung from '@/components/sections/events/RecapGosung';
@@ -206,10 +207,11 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
         info={
           event.id === 4 ? <OlimpetContent />
             : event.id === 5 ? <WellnessContent infoOnly />
-            : event.id === 3 ? <PetscoutContent recap skipRecap />
+            : event.id === 3 ? <PetscoutContent recap skipRecap hideSponsors />
             : event.id === 7 ? <HappyContent />
             : undefined
         }
+        sponsors={event.id === 3 ? <SponsorMarquee /> : undefined}
       />
     );
   }

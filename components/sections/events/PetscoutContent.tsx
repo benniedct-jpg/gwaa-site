@@ -34,7 +34,7 @@ function IconBadge({ Icon, size = 40, warm = false }: { Icon: LucideIcon; size?:
 }
 
 // 2026 펫스카웃 캠프 & 펫페스티벌 상세 콘텐츠 (event id=3) — 제안서 v7 기준
-export default function PetscoutContent({ recap = false, skipRecap = false }: { recap?: boolean; skipRecap?: boolean } = {}) {
+export default function PetscoutContent({ recap = false, skipRecap = false, hideSponsors = false }: { recap?: boolean; skipRecap?: boolean; hideSponsors?: boolean } = {}) {
   const isMobile = useIsMobile();
   const [dayIdx, setDayIdx] = useState(1);      // 기본 DAY 2 (메인)
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -696,7 +696,7 @@ export default function PetscoutContent({ recap = false, skipRecap = false }: { 
         </div>
       </div>
 
-      <SponsorMarquee />
+      {!hideSponsors && <SponsorMarquee />}
 
     </div>
   );

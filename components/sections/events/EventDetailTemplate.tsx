@@ -29,6 +29,8 @@ export type EventDetailTemplateProps = {
   summary?: string[];
   credit?: string;
   info?: React.ReactNode;
+  /** 후원·협력 로고 — 접힌 안내와 별개로 항상 보인다 */
+  sponsors?: React.ReactNode;
 };
 
 const SECTION = 'px-5 md:px-10 lg:px-15';
@@ -184,6 +186,8 @@ export default function EventDetailTemplate(p: EventDetailTemplateProps) {
           </div>
         </section>
       )}
+
+      {p.sponsors}
 
       <DetailFooter selfKey={p.selfKey} category={meta.category} />
     </div>

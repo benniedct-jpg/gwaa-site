@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useIsMobile } from '@/hooks/useIsMobile';
 
 const BASE = '/images/events/jamboree-2026/sponsors';
@@ -25,6 +25,7 @@ const LOGOS: { s: string; n: string }[] = [
 
 export default function SponsorMarquee() {
   const isMobile = useIsMobile();
+  const still = useReducedMotion(); // 움직임 줄이기 설정이면 멈춘 채로
   const H = isMobile ? 62 : 78;         // 카드 높이(통일)
   const logoH = isMobile ? 30 : 38;     // 로고 최대 높이(통일)
   const gap = isMobile ? 12 : 16;
@@ -36,16 +37,16 @@ export default function SponsorMarquee() {
       <div style={{ textAlign: 'center', marginBottom: isMobile ? 22 : 30, padding: '0 20px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <span style={{ width: 18, height: 2, background: '#12A79D', borderRadius: 1 }} />
-          <span style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.14em', color: '#12A79D', fontWeight: 700 }}>SPONSORS &amp; PARTNERS</span>
+          <span style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.14em', color: '#12A79D', fontWeight: 700 }}>WITH THANKS</span>
           <span style={{ width: 18, height: 2, background: '#12A79D', borderRadius: 1 }} />
         </div>
-        <h2 style={{ fontFamily: BEBAS, fontSize: isMobile ? 24 : 32, color: '#111', letterSpacing: '0.02em', margin: 0 }}>함께해주시는 후원사</h2>
+        <h2 style={{ fontFamily: BEBAS, fontSize: isMobile ? 24 : 32, color: '#111', letterSpacing: '0.02em', margin: 0 }}>함께한 파트너</h2>
       </div>
 
       <div style={{ position: 'relative', WebkitMaskImage: fade, maskImage: fade }}>
         <motion.div
           style={{ display: 'flex', width: 'max-content', willChange: 'transform' }}
-          animate={{ x: ['0%', '-50%'] }}
+          animate={still ? { x: 0 } : { x: ['0%', '-50%'] }}
           transition={{ ease: 'linear', duration: isMobile ? 30 : 42, repeat: Infinity }}
         >
           {row.map((l, i) => (
