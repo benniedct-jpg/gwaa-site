@@ -22,7 +22,7 @@ import { safeHref } from '@/lib/utils';
 import { optimizedSrc } from '@/lib/utils';
 import { detailMeta } from '@/lib/events/items';
 import { EVENT_META } from '@/lib/events/meta';
-import { DetailBack, DetailFooter, DetailTags } from '@/components/sections/events/EventBits';
+import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from '@/components/sections/events/EventBits';
 
 // 예약 기능이 열려 있는 행사 id (펫스카웃 2026)
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
@@ -142,7 +142,9 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
 
   // 포스터는 전용 섹션에 배치 (갤러리·라이트박스에는 사진만)
   const eventPoster = GALLERY_POSTER[event.id as number];
-  const galleryImages = allImages;
+  // 끝난 행사: 공식 포스터는 소개 옆 칸으로, 사진 갤러리에서는 뺀다
+  const officialPosters = endedCover ? (EVENT_META[`ev-${event.id}`]?.posters ?? []) : [];
+  const galleryImages = allImages.filter((src) => !officialPosters.includes(src));
 
   const closeLightbox = useCallback(() => setLightboxIdx(null), []);
   const prev = useCallback(() => setLightboxIdx((i) => i !== null ? (i - 1 + galleryImages.length) % galleryImages.length : null), [galleryImages.length]);
@@ -357,6 +359,8 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
             </>
           )}
 
+          <div className={officialPosters.length ? "md:grid md:grid-cols-[1fr_260px] md:items-start md:gap-10" : undefined}>
+          <div>
           {event.id === 5 ? (
             /* 웰니스클럽 전용 인트로 — 승인된 새 카피 (2026-10) */
             <div style={{ marginBottom: 40 }}>
@@ -419,6 +423,14 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
             </>
           )}
 
+          </div>
+          {officialPosters.length > 0 && (
+            <div className="mb-10">
+              <OfficialPoster posters={officialPosters} title={event.title} />
+            </div>
+          )}
+          </div>
+
           {/* 2026 강릉 올림펫 — 프로그램·캠페인 안내 */}
           {event.id === 4 && <RecapOlimpet />}
           {event.id === 4 && <OlimpetContent />}
@@ -445,7 +457,7 @@ export default function EventDetailClient({ event }: { event: EventCard }) {
           {/* 2026 고성 미션트레킹 & 힐링 비치 — 후기(비공개, ?recap=preview 로 미리보기) */}
           {event.id === 2 && <RecapGosung />}
 
-          {hasBooking && eventPoster && (
+          {hasBooking && eventPoster && !officialPosters.length && (
             <div style={{ margin: isMobile ? '4px 0 40px' : '12px 0 56px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                 <span style={{ width: 20, height: 2, background: '#12A79D', borderRadius: 1 }} />

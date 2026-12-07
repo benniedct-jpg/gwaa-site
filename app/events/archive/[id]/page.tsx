@@ -13,7 +13,7 @@ import FlowingGallery from '@/components/ui/FlowingGallery';
 import { optimizedSrc } from '@/lib/utils';
 import { EVENT_META } from '@/lib/events/meta';
 import { detailMeta } from '@/lib/events/items';
-import { DetailBack, DetailFooter, DetailTags } from '@/components/sections/events/EventBits';
+import { DetailBack, DetailFooter, DetailTags, OfficialPoster } from '@/components/sections/events/EventBits';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -26,14 +26,15 @@ export default function ArchiveDetailPage() {
   const isMobile = useIsMobile();
   const px = isMobile ? '20px' : '60px';
 
-  const posterImages: string[] = event?.posters ?? [];
+  // 공식 포스터·안내 이미지는 '공식 포스터' 칸으로 모으고 사진 갤러리에서는 뺀다 (lib/events/meta)
+  const posterImages: string[] = dedupeImages([...(EVENT_META[`arc-${id}`]?.posters ?? []), ...(event?.posters ?? [])]);
   const allImages: string[] = dedupeImages(
     event
       ? event.images && event.images.length > 0
         ? event.images
         : [event.imageData, event.imageData2]
       : [],
-  );
+  ).filter((src) => !posterImages.includes(src));
   const lbImages = [...posterImages, ...allImages];
 
   const closeLightbox = useCallback(() => setLightboxIdx(null), []);
@@ -69,7 +70,8 @@ export default function ArchiveDetailPage() {
   }
 
   const meta = detailMeta(`arc-${id}`, event.title, event.loc, event.year);
-  const heroImg = EVENT_META[`arc-${id}`]?.cover || allImages[0];
+  const heroImg = EVENT_META[`arc-${id}`]?.cover || allImages[0] || posterImages[0];
+  const heroIsPoster = !!heroImg && posterImages.includes(heroImg);
   const hasImages = !!(event.imageData || (event.images && event.images.length > 0) || (event.posters && event.posters.length > 0));
   if (!hasImages) {
     return (
@@ -94,7 +96,10 @@ export default function ArchiveDetailPage() {
 
       {/* ── [1] 공통 머리 — /events/N 과 같은 틀: 사진 + 목록으로 · 분류 · 연도 · 지역 · 행사명 ── */}
       <div className="relative h-[70vh] min-h-[420px] overflow-hidden bg-ink md:h-[64vh]">
-        {heroImg && <img src={optimizedSrc(heroImg, 1200)} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
+        {heroImg && heroIsPoster && (
+          <div aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-[26px]" style={{ backgroundImage: `url(${optimizedSrc(heroImg, 64)})` }} />
+        )}
+        {heroImg && <img src={optimizedSrc(heroImg, 1200)} alt="" fetchPriority="high" className={`absolute inset-0 size-full ${heroIsPoster ? 'object-contain' : 'object-cover'}`} />}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-black/80" />
         <div className="absolute top-5 left-4 z-[2] md:left-10">
           <DetailBack />
@@ -111,52 +116,6 @@ export default function ArchiveDetailPage() {
           </div>
         </div>
       </div>
-
-      {/* ── [2.5] Poster / Design ── */}
-      {posterImages.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.6 }}
-          style={{ background: '#f9fafb', padding: `48px ${px}`, borderBottom: '1px solid #f0f0f0' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28 }}>
-            <span style={{ width: 24, height: 1, background: '#12A79D' }} />
-            <span style={{ fontFamily: MONO, fontSize: 10, color: '#12A79D', letterSpacing: '0.2em', fontWeight: 700 }}>POSTER · DESIGN</span>
-          </div>
-          <div style={{
-            display: 'flex',
-            gap: 20,
-            justifyContent: posterImages.length === 1 ? 'center' : 'flex-start',
-            flexWrap: 'wrap',
-          }}>
-            {posterImages.map((src, i) => (
-              <motion.img
-                key={i}
-                src={src}
-                alt={`${event.title} 포스터 ${i + 1}`}
-                initial={{ opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                whileHover={{ scale: 1.02 }}
-                onClick={() => setLightboxIdx(i)}
-                style={{
-                  maxHeight: 'min(80vh, 680px)',
-                  maxWidth: '100%',
-                  width: 'auto',
-                  objectFit: 'contain',
-                  borderRadius: 8,
-                  boxShadow: '0 8px 40px rgba(0,0,0,0.12)',
-                  cursor: 'zoom-in',
-                  display: 'block',
-                }}
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
 
       {/* ── [3] OVERVIEW + META ── */}
       {(event.desc || event.part || event.organizer || event.place) && (
@@ -190,7 +149,13 @@ export default function ArchiveDetailPage() {
               )}
             </div>
 
-            {/* META sidebar */}
+            {/* 공식 포스터 + META */}
+            <div>
+            {!heroIsPoster && posterImages.length > 0 && (
+              <div style={{ marginBottom: 32 }}>
+                <OfficialPoster posters={posterImages} title={event.title} />
+              </div>
+            )}
             <div style={{ borderLeft: isMobile ? 'none' : '2px solid #e5e7eb', borderTop: isMobile ? '2px solid #e5e7eb' : 'none', paddingLeft: isMobile ? 0 : 40, paddingTop: isMobile ? 32 : 6 }}>
               {[
                 { key: 'PART', value: event.part },
@@ -203,6 +168,7 @@ export default function ArchiveDetailPage() {
                   <div style={{ fontSize: 13, color: '#374151', lineHeight: 1.65, fontWeight: 400, wordBreak: 'keep-all' }}>{value}</div>
                 </div>
               ))}
+            </div>
             </div>
 
           </div>

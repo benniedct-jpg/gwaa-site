@@ -174,3 +174,55 @@ export function DetailFooter({ selfKey, category }: { selfKey: string; category:
     </section>
   );
 }
+
+/** 공식 포스터 칸 — 소개 옆(데스크톱)·소개 아래(모바일). 여러 장이면 썸네일로 넘기고, 누르면 크게 본다 */
+export function OfficialPoster({ posters, title }: { posters: string[]; title: string }) {
+  const [idx, setIdx] = useState(0);
+  const [open, setOpen] = useState(false);
+  if (posters.length === 0) return null;
+  const cur = posters[Math.min(idx, posters.length - 1)];
+
+  return (
+    <aside aria-label="공식 포스터" className="w-full">
+      <p className="mb-3 text-sm font-bold text-teal-deep">공식 포스터{posters.length > 1 ? ` · 안내 ${posters.length}장` : ''}</p>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="block w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-surface p-3"
+        aria-label={`${title} 포스터 크게 보기`}
+      >
+        <img src={optimizedSrc(cur, 640)} alt={`${title} 공식 포스터`} className="mx-auto block max-h-[520px] w-auto max-w-full rounded-md object-contain" />
+      </button>
+      {posters.length > 1 && (
+        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+          {posters.map((p, i) => (
+            <li key={p} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setIdx(i)}
+                aria-label={`안내 이미지 ${i + 1}`}
+                aria-pressed={i === idx}
+                className={`block size-16 cursor-pointer overflow-hidden rounded-md border-2 bg-surface ${i === idx ? 'border-teal' : 'border-transparent opacity-70 hover:opacity-100'}`}
+              >
+                <img src={optimizedSrc(p, 64)} alt="" className="size-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} 포스터`}
+          onClick={() => setOpen(false)}
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 p-4"
+        >
+          <img src={optimizedSrc(cur, 1200)} alt={`${title} 공식 포스터`} className="max-h-[92vh] max-w-full rounded-md object-contain" />
+          <button type="button" autoFocus onClick={() => setOpen(false)} className="absolute top-4 right-4 size-11 cursor-pointer rounded-full bg-white/15 text-2xl text-white" aria-label="닫기">✕</button>
+        </div>
+      )}
+    </aside>
+  );
+}
