@@ -393,7 +393,7 @@ export default function EducationContent() {
             {/* 연회비 계산 */}
             <motion.div variants={fadeUp} custom={0.08} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 20, padding: isMobile ? '28px 22px' : '40px 36px' }}>
               <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', letterSpacing: '0.04em', marginBottom: 10 }}>MATESHIP · 회원 가입 계산</div>
-              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>가입 첫 달부터 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)} 더 아껴요</div>
+              <div style={{ fontSize: isMobile ? 18 : 20, fontWeight: 800, color: '#111', marginBottom: 18, wordBreak: 'keep-all' }}>어질리티 클럽을 다니면 첫 달부터 {won(PRICE_LIST - PRICE_MEMBER - MEMBERSHIP_FEE)} 더 아껴요</div>
               <dl style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: 0 }}>
                 {[
                   { k: '어질리티 정가', v: `월 ${won(PRICE_LIST)}` },

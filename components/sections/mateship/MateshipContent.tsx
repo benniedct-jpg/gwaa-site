@@ -19,16 +19,17 @@ const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-ser
 const BENEFITS = [
   // 수현 확인(2026-12-03): 제휴는 세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료뿐. 할인율 표기 금지.
   { num: '01', icon: '🏨', title: '숙박 회원가', desc: '세인트존스(강릉)·인터불고(원주) 호텔, 휘닉스파크(평창)를 회원가로 이용해요.', color: 'blue' },
-  { num: '02', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
-  { num: '03', icon: '🎪', title: '행사 우선 참여', desc: 'GWAA 행사는 식구가 먼저예요. 금방 마감되는 인기 행사, 자리부터 맡아드릴게요.', color: 'green' },
-  { num: '04', icon: '🎓', title: '교육 프로그램 할인', desc: '어질리티·오비디언스·행동지도사 교육을 회원 할인가로. 우리 애랑 한 뼘 더 가까워져요.', color: 'blue' },
+  // 수현 확인(2026-12-07): 협회 소속 훈련사 어질리티 클럽 정가 월 50만 → 회원 30만, 가입 즉시 적용.
+  { num: '02', icon: '🎓', title: '어질리티 클럽 회원가', desc: '협회 소속 훈련사의 어질리티 클럽을 월 300,000원(정가 500,000원)에 이용해요. 가입 즉시 적용돼요.', color: 'blue', href: '/education#pricing', cta: '교육 안내 보기 →' },
+  { num: '03', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
+  { num: '04', icon: '🎪', title: '행사 소식 먼저 받기', desc: '협회 행사 모집 소식을 회원에게 먼저 알려드려요. 금방 마감되는 행사도 놓치지 않게요.', color: 'green' },
   { num: '05', icon: '🤝', title: '반려인 네트워크', desc: '강원 반려인끼리 모여 정보도, 하루도 나눠요. 혼자보다 같이가 든든하니까요.', color: 'amber' },
 ];
 
 const FAQS = [
   { q: '가입은 어떻게 하나요?', a: '카카오채널이나 아래 신청 폼에 남겨주시면, 담당자가 하루 안에 연락드려요.' },
   { q: '가입비가 있나요?', a: '연회비는 120,000원이며 한 번에 결제해요. 가입 후 휴대폰 QR 회원증을 이용할 수 있어요.' },
-  { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요.' },
+  { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요. 협회 소속 훈련사의 어질리티 클럽도 회원가(월 300,000원)로 이용할 수 있어요.' },
   { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
   { q: '혜택은 언제부터 쓸 수 있나요?', a: '가입이 확인되면 폰에서 바로 쓰는 디지털 회원증(QR)을 발급해 드려요. 실물 카드 없이, 제휴처에서 QR만 보여주면 끝이에요.' },
   { q: '사료 회원가는 어떻게 받아요?', a: '로그인 후 디지털 회원증 화면에서 회원 전용 할인가로 구매하실 수 있어요. 비회원에게 새어나가지 않도록 회원만 접근하는 방식이라, 혜택은 오롯이 식구들 몫이에요.' },
@@ -314,7 +315,10 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                 <div style={{ fontFamily: MONO, fontSize: 12, color: '#6b7280', marginBottom: 8 }}>{b.num}</div>
                 <div style={{ fontSize: 28, marginBottom: 10 }}>{b.icon}</div>
                 <h3 style={{ fontFamily: BEBAS, fontSize: 20, color: '#111', letterSpacing: '0.02em', marginBottom: 6 }}>{b.title}</h3>
-                <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400 }}>{b.desc}</p>
+                <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, fontWeight: 400, wordBreak: 'keep-all' }}>{b.desc}</p>
+                {'href' in b && b.href && (
+                  <Link href={b.href} style={{ display: 'inline-block', marginTop: 10, fontSize: 13, fontWeight: 700, color: '#0b5e58' }}>{b.cta}</Link>
+                )}
               </motion.div>
             ))}
           </div>
