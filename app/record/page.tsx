@@ -4,7 +4,7 @@ import { fetchStore } from '@/lib/db/serverFetch';
 import type { ArchiveEvent } from '@/types';
 
 // 협력 실적 — 지자체·기관·후원사가 한 장에서 협회 실적을 확인하는 페이지 (2026-12-08 디벨롭 회의 P1)
-// 데이터는 관리자 '아카이브'(archive_events)를 그대로 쓴다. 참가 규모(ppl)를 채우면 바로 반영된다.
+// 데이터는 관리자 '아카이브'(archive_events)를 그대로 쓴다. 행사별 참가 인원은 공개하지 않는다(수현 결정 2026-12-08).
 export const revalidate = 3600;
 
 const TITLE = '협력 실적 | GWAA 강원도반려동물협회';
@@ -72,13 +72,12 @@ export default async function RecordPage() {
             <div key={y}>
               <h2 className="mb-4 font-heading text-section font-extrabold tracking-[-0.03em] text-ink">{y}</h2>
               <div className="overflow-x-auto rounded-xl border border-line bg-white">
-                <table className="w-full min-w-[640px] text-left text-sm">
+                <table className="w-full min-w-[520px] text-left text-sm">
                   <thead className="bg-surface text-ink-soft">
                     <tr>
                       <th className="px-4 py-3 font-semibold">사업</th>
                       <th className="px-4 py-3 font-semibold">지역</th>
                       <th className="px-4 py-3 font-semibold">발주·협력</th>
-                      <th className="px-4 py-3 text-right font-semibold">참가 규모</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -89,7 +88,6 @@ export default async function RecordPage() {
                         </td>
                         <td className="px-4 py-3 text-ink-soft">{r.loc || '-'}</td>
                         <td className="px-4 py-3 break-keep text-ink-soft">{r.organizer || '-'}</td>
-                        <td className="px-4 py-3 text-right text-ink">{r.ppl ? `${r.ppl}명` : '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -97,7 +95,6 @@ export default async function RecordPage() {
               </div>
             </div>
           ))}
-          <p className="text-xs leading-relaxed text-ink-soft">참가 규모는 협회 집계 기준이에요. 집계가 없는 사업은 &lsquo;-&rsquo;로 표시했어요.</p>
           <div className="flex flex-col gap-4 rounded-2xl bg-white p-6 md:flex-row md:items-center md:justify-between md:p-8">
             <div>
               <p className="font-heading text-card font-extrabold text-ink">사업 협력을 제안하고 싶으신가요?</p>
