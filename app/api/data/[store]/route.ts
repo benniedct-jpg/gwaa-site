@@ -177,7 +177,7 @@ function isAuthorized(req: NextRequest): boolean {
 // 비로그인 공개 폼이 제출하는 스토어(신청·구독)와 허용 필드 화이트리스트
 const PUBLIC_POST: Record<string, string[]> = {
   applications: ['name', 'phone', 'email', 'course', 'region', 'message', 'created_at'],
-  subscribers:  ['email', 'created_at'],
+  // subscribers는 동의 확인이 필요해 전용 경로(/api/subscribe)로만 받는다
   proposals:    ['kind', 'name', 'region', 'category', 'contact', 'email', 'link', 'message', 'created_at'],
 };
 

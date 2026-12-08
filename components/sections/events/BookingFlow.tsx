@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { trackStep } from '@/lib/analytics';
 import { Map as MapIcon, Loader2, CheckCircle2, Clock } from 'lucide-react';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
@@ -202,7 +203,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
             setSubmitting(true);
             fetch('/api/bookings/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: done.order_id, paymentId }) })
               .then((r) => r.json().catch(() => ({})))
-              .then((cj) => { if (cj.ok) setPaid(true); else setPayMsg(cj.error || '결제가 완료되지 않았어요. 아래에서 다시 결제하시거나 계좌이체로 진행하실 수 있어요.'); })
+              .then((cj) => { if (cj.ok) { setPaid(true); trackStep('booking_paid', { event: eventId, via: 'redirect' }); } else setPayMsg(cj.error || '결제가 완료되지 않았어요. 아래에서 다시 결제하시거나 계좌이체로 진행하실 수 있어요.'); })
               .catch(() => setPayMsg('결제 확인 중 오류가 발생했어요. 계좌이체로 진행하실 수 있어요.'))
               .finally(() => setSubmitting(false));
           }
@@ -266,6 +267,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
   const goStep = (n: number) => {
     if (n === 2) { setZone(null); setSite(null); loadAvailability(); }
     setStep(n);
+    trackStep('booking_step', { event: eventId, step: n });
     if (typeof window !== 'undefined') {
       const el = document.getElementById('booking-anchor');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -345,6 +347,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
       pay_method: (!CARD_ENABLED || viaTransfer) ? 'transfer' : 'card', // 예약 시 선택한 결제수단(의향)
     };
     setSubmitting(true);
+    trackStep('booking_submit', { event: eventId, pay: payload.pay_method });
     try {
       // 1) 결제 대기 예약 생성 (자리 홀드 + order_id 발급)
       const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -406,6 +409,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
         sessionStorage.removeItem('gwaa_booking_pay');
         setPayMsg(`결제가 취소되었거나 실패했어요. [${resp.code}] ${resp.message ?? ''} — 계좌이체로도 진행하실 수 있어요.`);
         notifyUnpaid(orderId); // 결제 실패 → 안내 메일 자동 발송
+        trackStep('booking_pay_fail', { event: eventId, code: String(resp.code) });
         setSubmitting(false); return;
       }
       const conf = await fetch('/api/bookings/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: orderId, paymentId }) });
@@ -413,6 +417,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
       sessionStorage.removeItem('gwaa_booking_pay');
       if (!conf.ok || !cj.ok) { setPayMsg(cj.error || '결제 확인에 실패했어요. 잠시 후 다시 시도하시거나 계좌이체로 진행해 주세요.'); notifyUnpaid(orderId); setSubmitting(false); return; }
       setPaid(true); setSubmitting(false);
+      trackStep('booking_paid', { event: eventId, via: 'popup' });
     } catch {
       sessionStorage.removeItem('gwaa_booking_pay');
       setPayMsg('결제 처리 중 오류가 발생했어요. 계좌이체로 진행하실 수 있어요.');

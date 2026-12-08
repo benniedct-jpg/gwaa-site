@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, type Booking } from '@/lib/bookingsDb';
 import { verifyAdmin } from '@/lib/adminAuth';
+import { isQuietHoursKST } from '@/lib/newsletter';
 import { sendSms, type SmsRecipient } from '@/lib/sms';
 
 export const maxDuration = 120;
@@ -38,8 +39,9 @@ export async function POST(req: NextRequest) {
   };
 
   if (audience === 'subscribers') {
+    if (isQuietHoursKST()) return NextResponse.json({ error: '밤 9시~아침 8시에는 광고성 소식을 보낼 수 없어요.' }, { status: 400 });
     // 상시 행사 소식 구독자 전체 (행사 무관)
-    const { data } = await db().from('event_alerts').select('name,phone').eq('subscribe_all', true);
+    const { data } = await db().from('event_alerts').select('name,phone').eq('subscribe_all', true).is('opted_out_at', null);
     for (const a of (data as { name?: string | null; phone: string }[] ?? [])) push(a.phone, a.name, '보호자');
     if (!recips.length) return NextResponse.json({ error: '상시 구독자가 없습니다.', total: 0 }, { status: 400 });
     const r = await sendSms(recips, msgBase, '행사 소식');

@@ -6,7 +6,8 @@ import ActionLink from '@/components/ui/ActionLink';
 import { ddayFrom, effectiveStatus } from '@/lib/eventStatus';
 import type { EventCard } from '@/types';
 
-export const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_wipZX';
+import { KAKAO_CHANNEL_URL } from '@/lib/links';
+export { KAKAO_CHANNEL_URL };
 
 const firstSentence = (s?: string) => (s || '').split(/[.\n]/)[0].trim();
 const regionOf = (loc?: string) => {
@@ -28,12 +29,12 @@ export default function NextEvent({ event }: { event: EventCard | null }) {
               <p className="mb-1 text-sm font-bold text-teal-deep">다음 행사</p>
               <h2 className="font-heading text-card font-extrabold tracking-[-0.02em] text-ink">다음 행사를 준비하고 있어요</h2>
               <p className="mt-2 text-base leading-relaxed text-pretty text-ink-soft">
-                카카오톡 채널을 추가하면 신청이 열릴 때 알려 드려요.
+                카카오톡 채널을 추가하면 새 행사 소식을 받아 볼 수 있어요.
               </p>
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-            <ActionLink href={KAKAO_CHANNEL_URL} variant="kakao" external>카카오톡 알림 받기</ActionLink>
+            <ActionLink href={KAKAO_CHANNEL_URL} variant="kakao" external>카카오톡 채널 추가하고 소식 받기</ActionLink>
             <ActionLink href="/events#archive" variant="secondary">지난 행사 보기</ActionLink>
           </div>
         </div>

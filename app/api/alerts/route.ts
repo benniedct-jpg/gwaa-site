@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
   const subscribersOnly = req.nextUrl.searchParams.get('subscribers') === '1';
   let q = db().from('event_alerts').select('id,event_id,name,phone,subscribe_all,created_at,notified_at,opted_out_at').order('created_at', { ascending: false });
   if (eventId) q = q.eq('event_id', eventId);
-  if (subscribersOnly) q = q.eq('subscribe_all', true);
+  if (subscribersOnly) q = q.eq('subscribe_all', true).is('opted_out_at', null);
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: String(error.message) }, { status: 500 });
   return NextResponse.json(data ?? [], { headers: { 'Cache-Control': 'no-store' } });

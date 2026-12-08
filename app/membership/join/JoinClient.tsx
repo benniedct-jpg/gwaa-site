@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { trackStep } from '@/lib/analytics';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
@@ -35,11 +36,13 @@ export default function JoinClient() {
       const r = await fetch('/api/membership/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
       const j = await r.json();
       if (!r.ok || !j.ok) { setMsg(j.error || '가입 처리에 실패했어요. (문의 033-813-0333)'); setBusy(false); return; }
+      trackStep('join_complete');
       window.location.href = '/membership/card';
     } catch { setMsg('처리 중 오류가 발생했어요.'); setBusy(false); }
   };
 
   useEffect(() => {
+    trackStep('join_view');
     if (!CARD_ENABLED) return;
     if (!document.getElementById('portone-sdk')) {
       const s = document.createElement('script');
@@ -71,6 +74,7 @@ export default function JoinClient() {
     const info = { name: name.trim(), phone: phone.trim(), email: email.trim(), region: region.trim() };
     const paymentId = `mem${Date.now()}${Math.random().toString(36).slice(2, 7)}`.replace(/[^a-zA-Z0-9]/g, '');
     setBusy(true); setMsg('');
+    trackStep('join_pay_click');
     sessionStorage.setItem('gwaa_member_join', JSON.stringify({ ...info, paymentId }));
     try {
       const resp = await PortOne.requestPayment({
@@ -80,7 +84,7 @@ export default function JoinClient() {
         customer: { fullName: info.name, phoneNumber: info.phone },
         redirectUrl: window.location.origin + window.location.pathname,
       });
-      if (resp.code != null) { sessionStorage.removeItem('gwaa_member_join'); setMsg(`결제가 취소되었거나 실패했어요. [${resp.code}] ${resp.message ?? ''}`); setBusy(false); return; }
+      if (resp.code != null) { trackStep('join_pay_fail', { code: String(resp.code) }); sessionStorage.removeItem('gwaa_member_join'); setMsg(`결제가 취소되었거나 실패했어요. [${resp.code}] ${resp.message ?? ''}`); setBusy(false); return; }
       sessionStorage.removeItem('gwaa_member_join');
       await finalize({ ...info, paymentId });
     } catch { sessionStorage.removeItem('gwaa_member_join'); setMsg('결제 처리 중 오류가 발생했어요.'); setBusy(false); }

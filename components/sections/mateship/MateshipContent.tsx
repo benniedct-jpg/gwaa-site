@@ -28,7 +28,7 @@ const BENEFITS = [
 ];
 
 const FAQS = [
-  { q: '가입은 어떻게 하나요?', a: '카카오채널이나 아래 신청 폼에 남겨주시면, 담당자가 하루 안에 연락드려요.' },
+  { q: '가입은 어떻게 하나요?', a: '아래 가입하기에서 이름과 연락처를 넣고 연회비를 카드로 결제하면 바로 회원으로 등록돼요. 결제가 끝나면 휴대폰 QR 회원증이 열려요. 궁금한 점은 카카오톡 채널로 물어봐 주세요.' },
   { q: '가입비가 있나요?', a: '연회비는 120,000원이며 한 번에 결제해요. 가입 후 휴대폰 QR 회원증을 이용할 수 있어요.' },
   { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요. 협회 소속 훈련사의 어질리티 클럽도 회원가(월 300,000원)로 이용할 수 있어요.' },
   { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
@@ -365,7 +365,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                     </div>
                     <div style={{ padding: '12px 14px' }}>
                       <h3 style={{ fontSize: 13, fontWeight: 700, color: '#111', marginBottom: 3 }}>{p.name}</h3>
-                      <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 3 }}>{[p.region, p.type].filter((v) => v && v !== '-').join(' · ')}</p>
+                      <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 3 }}>{[p.region && p.region !== '-' ? p.region : (p.type === '사료' || p.type === '펫케어' ? '나투어리베 브랜드' : ''), p.type].filter((v) => v && v !== '-').join(' · ')}</p>
                       <p style={{ fontSize: 12, color: '#12A79D', fontWeight: 700 }}>✨ {p.discount}</p>
                     </div>
                   </div>

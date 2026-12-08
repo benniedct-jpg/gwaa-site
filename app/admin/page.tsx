@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { clientDB } from '@/lib/db/clientDB';
 import { effectiveStatus, eventDates } from '@/lib/eventStatus';
 import { buildPastItems } from '@/lib/pastEvents';
+import TodayTodo from '@/components/admin/TodayTodo';
+import NewsletterPanel from '@/components/admin/NewsletterPanel';
 
 // Store name constants (maps to API table names)
 const STORES = {
@@ -844,6 +846,7 @@ export default function AdminPage() {
           <div>
             <h1 style={{ fontFamily: "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif", fontSize: 32, marginBottom: 8, color: '#111' }}>대시보드</h1>
             <p style={{ fontSize: 13, color: '#9ca3af', marginBottom: 28 }}>{new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
+            <TodayTodo onGo={(t) => switchTab(t as Tab)} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 32 }}>
               {[{ label: '문의', num: apps.filter(isInquiry).length, sub: '문의하기 접수' }, { label: '신청', num: apps.filter(a => !isInquiry(a)).length, sub: '교육·메이트쉽' }, { label: '예약', num: bookings.length, sub: '전체 예약' }, { label: '등록 행사', num: events.length, sub: '진행중·예정 포함' }].map(({ label, num, sub }) => (
                 <div key={label} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '22px 24px' }}>
@@ -892,7 +895,7 @@ export default function AdminPage() {
           <div>
             <SectionHeader title="제안 접수" sub="여행지 등록 제안 & 메이트쉽 제휴 제안 목록" />
             <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 20 }}>
-              총 {proposals.length}건 · 여행지 {proposals.filter((p) => p.kind === 'travel').length}건 · 제휴 {proposals.filter((p) => p.kind === 'mateship' && p.category !== '혜택 건의').length}건 · 혜택 건의 {proposals.filter((p) => p.category === '혜택 건의').length}건
+              총 {proposals.length}건 · 여행지 {proposals.filter((p) => p.kind === 'travel').length}건 · 제휴 {proposals.filter((p) => p.kind === 'mateship' && p.category !== '혜택 건의').length}건 · 혜택 건의 {proposals.filter((p) => p.category === '혜택 건의').length}건 · 가입 확인 필요 {proposals.filter((p) => p.category === '가입 확인 필요').length}건
             </div>
             <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'auto' }}>
               {proposals.length === 0 ? (
@@ -911,8 +914,8 @@ export default function AdminPage() {
                       <tr key={p.id ?? i} style={{ borderBottom: '1px solid #f3f4f6' }}>
                         <td style={{ padding: '11px 14px', color: '#6b7280', whiteSpace: 'nowrap' }}>{p.created_at ? new Date(p.created_at).toLocaleString('ko-KR') : ''}</td>
                         <td style={{ padding: '11px 14px', whiteSpace: 'nowrap' }}>
-                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 9999, background: p.category === '혜택 건의' ? '#ede9fe' : p.kind === 'mateship' ? '#fef3c7' : '#D6F5F1', color: p.category === '혜택 건의' ? '#5b21b6' : p.kind === 'mateship' ? '#92400e' : '#12A79D' }}>
-                            {p.category === '혜택 건의' ? '혜택 건의' : p.kind === 'mateship' ? '제휴 제안' : '여행지 등록'}
+                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 9999, background: p.category === '가입 확인 필요' ? '#fee2e2' : p.category === '혜택 건의' ? '#ede9fe' : p.kind === 'mateship' ? '#fef3c7' : '#D6F5F1', color: p.category === '가입 확인 필요' ? '#b91c1c' : p.category === '혜택 건의' ? '#5b21b6' : p.kind === 'mateship' ? '#92400e' : '#12A79D' }}>
+                            {p.category === '가입 확인 필요' ? '가입 확인 필요' : p.category === '혜택 건의' ? '혜택 건의' : p.kind === 'mateship' ? '제휴 제안' : '여행지 등록'}
                           </span>
                         </td>
                         <td style={{ padding: '11px 14px', fontWeight: 700, color: '#111', whiteSpace: 'nowrap' }}>{p.name || ''}</td>
@@ -1462,6 +1465,7 @@ export default function AdminPage() {
                 </div>
               );
             })()}
+            <NewsletterPanel />
           </div>
         )}
 

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { trackStep } from '@/lib/analytics';
+import { KAKAO_CHANNEL_URL } from '@/lib/links';
 import { optimizedSrc } from '@/lib/utils';
 import { useGWAADB } from '@/hooks/useGWAADB';
 import { STORES } from '@/lib/db/gwaaDB';
@@ -65,51 +67,82 @@ export function EventCardLink({ item }: { item: EventItem }) {
   );
 }
 
+// 행사 소식 받기 — 기본은 카카오톡 채널(2026-12-08 코덱스 회의), 이메일은 동의받고 보조로.
 export function AlertSignup({ id }: { id: string }) {
   const [email, setEmail] = useState('');
+  const [agree, setAgree] = useState(false);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
+  const [err, setErr] = useState('');
 
   const subscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || sending) return;
-    setSending(true);
+    if (!agree) { setErr('행사 소식 이메일 수신에 동의해 주세요.'); return; }
+    setSending(true); setErr('');
     try {
-      await fetch('/api/data/subscribers', {
+      const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), created_at: new Date().toISOString() }),
+        body: JSON.stringify({ email: email.trim(), agree: true }),
       });
-    } catch {}
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error || '신청에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      }
+      trackStep('alert_email_subscribe');
+      setDone(true);
+      setEmail('');
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : '신청에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    }
     setSending(false);
-    setDone(true);
-    setEmail('');
   };
 
-  if (done) {
-    return <p role="status" className="text-base font-bold text-teal-deep">신청했어요. 다음 행사 소식을 전해드릴게요!</p>;
-  }
   return (
-    <form onSubmit={subscribe} className="flex w-full gap-2 md:max-w-[440px]">
-      <label htmlFor={id} className="sr-only">이메일 주소</label>
-      <input
-        id={id}
-        type="email"
-        required
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="이메일 주소"
-        className="min-h-12 min-w-0 flex-1 rounded-full border border-[#d1d5db] bg-white px-5 text-base outline-none focus:border-teal"
-      />
-      <button
-        type="submit"
-        disabled={sending}
-        className="min-h-12 shrink-0 cursor-pointer rounded-full bg-teal-hover px-6 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-deep disabled:opacity-60"
+    <div className="flex w-full flex-col gap-3 md:max-w-[460px]">
+      <a
+        href={KAKAO_CHANNEL_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackStep('alert_kakao_click')}
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#FEE500] px-6 text-base font-bold text-[#191919] transition-opacity hover:opacity-90"
       >
-        알림 신청
-      </button>
-    </form>
+        카카오톡 채널 추가하고 소식 받기
+      </a>
+      {done ? (
+        <p role="status" className="text-sm font-bold text-teal-deep">이메일 신청이 됐어요. 새 행사가 열리면 메일로도 알려 드릴게요.</p>
+      ) : (
+        <form onSubmit={subscribe} className="flex flex-col gap-2">
+          <p className="text-sm text-ink-soft">카카오톡을 안 쓰시면 이메일로 받아 보세요.</p>
+          <div className="flex gap-2">
+            <label htmlFor={id} className="sr-only">이메일 주소</label>
+            <input
+              id={id}
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="이메일 주소"
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-[#d1d5db] bg-white px-5 text-base outline-none focus:border-teal"
+            />
+            <button
+              type="submit"
+              disabled={sending}
+              className="min-h-12 shrink-0 cursor-pointer rounded-full bg-teal-hover px-6 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-teal-deep disabled:opacity-60"
+            >
+              {sending ? '신청 중…' : '이메일로 받기'}
+            </button>
+          </div>
+          <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed break-keep text-ink-soft">
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 accent-[#12A79D]" />
+            <span>[선택] 강원도반려동물협회가 보내는 행사 모집·소식 이메일(광고성 정보)을 받는 데 동의해요. 동의하지 않아도 행사 신청에는 제한이 없고, 메일 하단 수신거부 링크로 언제든 철회할 수 있어요.</span>
+          </label>
+          {err && <p role="alert" className="text-sm font-semibold text-[#dc2626]">{err}</p>}
+        </form>
+      )}
+    </div>
   );
 }
 

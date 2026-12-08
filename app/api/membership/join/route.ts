@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
   const sameName = (a: string, b: string) => a.replace(/\s/g, '') === b.replace(/\s/g, '');
   if (existing.data && existingName && !sameName(existingName, name)) {
     console.error('[membership/join] 이름 불일치 — 수동 확인 필요', { paymentId });
+    await flagJoinIssue(name, phone, `결제번호 ${paymentId} — 같은 연락처의 기존 회원 이름(${existingName})과 달라 자동 등록을 멈췄어요. 본인 확인 후 회원 정보를 수정하세요.`);
     return NextResponse.json({ error: '같은 연락처로 등록된 회원 정보와 이름이 달라 자동 처리하지 못했어요. 결제는 완료되었으니 033-813-0333으로 연락 주시면 바로 처리해 드릴게요.' }, { status: 409 });
   }
   const payload = {
@@ -73,11 +74,18 @@ export async function POST(req: NextRequest) {
     if (!mno) { await db().from('members').update({ member_no }).eq('id', memberId); mno = member_no; }
   } else {
     const ins = await db().from('members').insert({ ...payload, member_no }).select('id').single();
-    if (ins.error) { console.error('[membership/join]', ins.error.message); return NextResponse.json({ error: '가입 처리 중 오류가 발생했어요. 결제는 완료되었으니 033-813-0333으로 연락 주세요.' }, { status: 500 }); }
+    if (ins.error) { console.error('[membership/join]', ins.error.message); await flagJoinIssue(name, phone, `결제번호 ${paymentId} — 회원 등록 중 오류(${ins.error.message}). 결제는 완료됨.`); return NextResponse.json({ error: '가입 처리 중 오류가 발생했어요. 결제는 완료되었으니 033-813-0333으로 연락 주세요.' }, { status: 500 }); }
     memberId = (ins.data as { id: number }).id;
   }
 
   const res = NextResponse.json({ ok: true, member_no: mno, expires_at: expires.toISOString() });
   res.cookies.set('gwaa_member', signSession(memberId), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
   return res;
+}
+
+// 결제는 됐는데 자동 등록이 멈춘 건 — 관리자 '오늘 할 일'에 뜨도록 제안접수(proposals)에 남긴다.
+async function flagJoinIssue(name: string, phone: string, message: string) {
+  try {
+    await db().from('proposals').insert({ kind: 'system', category: '가입 확인 필요', name, contact: phone, message, created_at: new Date().toISOString() });
+  } catch { /* 기록 실패해도 응답은 그대로 */ }
 }

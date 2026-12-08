@@ -20,7 +20,7 @@ const ACTIVITIES = [
   { icon: '🤝', title: '메이트쉽 멤버십', desc: '세인트존스·인터불고 호텔, 휘닉스파크, 나투어리베 사료를 회원가로 이용하고 협회 행사에 먼저 참여하는 멤버십입니다.', href: '/mateship', color: '#EF7726' },
   { icon: '🌿', title: '반려동물 여행', desc: '강원도 반려동물 동반 여행 코스, 호텔·리조트·카페·캠핑장 정보를 큐레이션합니다.', href: '/travel', color: '#0891b2' },
   { icon: '🌱', title: '반려 문화 개선', desc: '펫티켓 캠페인, 플로깅 봉사, 지식포럼을 통해 강원도 반려동물 공존 문화 수준을 높여갑니다.', href: '/about#history', color: '#dc2626' },
-  { icon: '🛟', title: '공익 · 지역 협력', desc: '강릉시와 업무협약을 맺어 반려동물 재난구호 키트와 위치추적 인식표를 전달했고, 원주 댕댕방범대로 반려견 산책을 동네 안전 활동으로 이었습니다.', href: '/events', color: '#0891b2' },
+  { icon: '🛟', title: '공익 · 지역 협력', desc: '강릉시와 업무협약을 맺어 반려동물 재난구호 키트와 위치추적 인식표를 전달했고, 원주 댕댕방범대로 반려견 산책을 동네 안전 활동으로 이었습니다.', href: '/record', color: '#0891b2' },
 ];
 
 export default function AboutContent() {

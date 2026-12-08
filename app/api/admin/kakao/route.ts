@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, type Booking } from '@/lib/bookingsDb';
 import { verifyAdmin } from '@/lib/adminAuth';
+import { isQuietHoursKST } from '@/lib/newsletter';
 import { sendAlimtalk, sendFriendtalk, type KakaoRecipient } from '@/lib/kakao';
 
 export const maxDuration = 120;
@@ -17,7 +18,9 @@ export async function POST(req: NextRequest) {
   if (!message || !message.trim()) return NextResponse.json({ error: '문구를 입력해 주세요.' }, { status: 400 });
   if (msgType === 'ALT' && !templateCode) return NextResponse.json({ error: '알림톡은 템플릿 코드가 필요합니다.' }, { status: 400 });
 
-  const content = message.trim();
+  // 친구톡은 광고성으로 보고 (광고) 표기를 자동 보정
+  let content = message.trim();
+  if (msgType === 'FT' && !content.startsWith('(광고)')) content = '(광고) ' + content;
 
   const doSend = (recips: KakaoRecipient[]) =>
     msgType === 'ALT' ? sendAlimtalk(recips, templateCode!, content) : sendFriendtalk(recips, content);
@@ -38,7 +41,10 @@ export async function POST(req: NextRequest) {
   };
 
   if (audience === 'subscribers') {
-    const { data } = await db().from('event_alerts').select('name,phone').eq('subscribe_all', true);
+    // 상시 구독자 = 광고성 — 알림톡(정보성 전용)은 불가, 친구톡은 (광고) 표기 필요
+    if (msgType === 'ALT') return NextResponse.json({ error: '상시 구독자에게는 알림톡을 보낼 수 없어요(알림톡은 정보성 전용). 친구톡이나 문자를 쓰세요.' }, { status: 400 });
+    if (isQuietHoursKST()) return NextResponse.json({ error: '밤 9시~아침 8시에는 광고성 소식을 보낼 수 없어요.' }, { status: 400 });
+    const { data } = await db().from('event_alerts').select('name,phone').eq('subscribe_all', true).is('opted_out_at', null);
     for (const a of (data as { name?: string | null; phone: string }[] ?? [])) push(a.phone, a.name, '보호자');
     if (!recips.length) return NextResponse.json({ error: '상시 구독자가 없습니다.', total: 0 }, { status: 400 });
     const r = await doSend(recips);

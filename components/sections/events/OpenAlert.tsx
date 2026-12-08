@@ -41,7 +41,7 @@ export default function OpenAlert({ eventId, eventTitle }: { eventId: number; ev
       <div style={{ fontFamily: MONO, background: '#EDFAF8', border: '1.5px solid #BFF3EC', borderRadius: 16, padding: '22px 24px' }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: '#0A5F59', wordBreak: 'keep-all' }}>🔔 알림 신청 완료!</div>
         <p style={{ fontSize: 13.5, color: '#0D7E76', lineHeight: 1.7, margin: '6px 0 0', wordBreak: 'keep-all' }}>
-          예약·프로그램이 열리면 문자로 가장 먼저 알려드릴게요 🐾
+          이 행사 신청이 열리면 문자로 알려 드릴게요 🐾
         </p>
       </div>
     );
@@ -56,7 +56,7 @@ export default function OpenAlert({ eventId, eventTitle }: { eventId: number; ev
     <div style={{ fontFamily: MONO, background: '#f8fafb', border: '1.5px solid #e5e7eb', borderRadius: 16, padding: '22px 24px' }}>
       <div style={{ fontSize: 15.5, fontWeight: 800, color: '#111', wordBreak: 'keep-all' }}>🔔 오픈 알림 받기</div>
       <p style={{ fontSize: 13.5, color: '#6b7280', lineHeight: 1.7, margin: '6px 0 14px', wordBreak: 'keep-all' }}>
-        프로그램·참여 신청이 열리면 문자로 가장 먼저 알려드려요.
+        이 행사 신청이 열리면 문자로 알려 드려요. 다른 행사 소식은 카카오톡 채널에서 받아 보세요.
       </p>
       <div style={{ display: 'grid', gap: 8 }}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="이름 (선택)" maxLength={30} style={inp} />
@@ -67,7 +67,7 @@ export default function OpenAlert({ eventId, eventTitle }: { eventId: number; ev
         </label>
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#6b7280', lineHeight: 1.6, cursor: 'pointer', wordBreak: 'keep-all' }}>
           <input type="checkbox" checked={subAll} onChange={(e) => setSubAll(e.target.checked)} style={{ marginTop: 3, accentColor: '#12A79D' }} />
-          <span>[선택] 앞으로 GWAA 새 행사 소식도 문자로 가장 먼저 받아볼게요. (언제든 gwaa.or.kr/unsubscribe 에서 수신거부 가능)</span>
+          <span>[선택] 강원도반려동물협회의 다른 행사 모집·소식(광고성 정보)도 문자로 받는 데 동의해요. 이 행사 오픈 안내와는 별개이고, gwaa.or.kr/unsubscribe 에서 언제든 철회할 수 있어요.</span>
         </label>
         {err && <div style={{ fontSize: 12.5, color: '#dc2626', fontWeight: 600 }}>{err}</div>}
         <button
