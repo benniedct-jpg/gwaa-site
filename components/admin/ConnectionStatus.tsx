@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 // 관리자 대시보드 '연결 상태' — 메일·문자·알림톡·결제가 운영에서 살아 있는지. (2026-12-09 메일 비밀값 누락 사고 후 추가)
 type Check = { key: string; label: string; ok: boolean; detail: string };
 
-export default function ConnectionStatus() {
+export default function ConnectionStatus({ compact = false }: { compact?: boolean }) {
+  const [open, setOpen] = useState(!compact);
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [err, setErr] = useState('');
   const [to, setTo] = useState('');
@@ -34,8 +35,18 @@ export default function ConnectionStatus() {
 
   const bad = checks?.filter((c) => !c.ok).length ?? 0;
 
+  // 정상일 때는 한 줄로 접는다(문제가 있으면 자동으로 펼침)
+  if (compact && !open && !bad && !err) {
+    return (
+      <button onClick={() => setOpen(true)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, padding: '12px 20px', marginBottom: 20, cursor: 'pointer', fontFamily: 'inherit' }}>
+        <span style={{ fontSize: 14, color: '#374151' }}><span style={{ color: '#16a34a', marginRight: 8 }}>●</span>{checks ? '메일·문자·알림톡·결제 연결 정상' : '연결 점검 중…'}</span>
+        <span style={{ fontSize: 13, color: '#6b7280' }}>자세히 ›</span>
+      </button>
+    );
+  }
+
   return (
-    <div style={{ background: '#fff', border: `1.5px solid ${bad ? '#fca5a5' : '#e5e7eb'}`, borderRadius: 12, padding: '18px 20px', marginBottom: 24 }}>
+    <div style={{ background: '#fff', border: `1px solid ${bad ? '#fca5a5' : '#e8ecef'}`, borderRadius: 14, padding: '18px 20px', marginBottom: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: '#111' }}>연결 상태 {checks && (bad ? <span style={{ color: '#b91c1c' }}>· 문제 {bad}건</span> : <span style={{ color: '#0D7E76' }}>· 정상</span>)}</div>
         <button onClick={load} style={{ fontSize: 12, fontWeight: 700, color: '#0D7E76', background: '#EDFAF8', border: 'none', borderRadius: 999, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>다시 점검</button>

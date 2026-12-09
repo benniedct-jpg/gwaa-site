@@ -10,6 +10,8 @@ import TodayTodo from '@/components/admin/TodayTodo';
 import NewsletterPanel from '@/components/admin/NewsletterPanel';
 import ConnectionStatus from '@/components/admin/ConnectionStatus';
 import NotifyQueue from '@/components/admin/NotifyQueue';
+import AdminNav from '@/components/admin/AdminNav';
+import NextEventCard from '@/components/admin/NextEventCard';
 
 // Store name constants (maps to API table names)
 const STORES = {
@@ -28,7 +30,7 @@ import {
   ArchiveEvent, ActivityCard, LookbookItem, TravelPlace, PageHashtags,
 } from '@/types';
 
-type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'classes' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings';
+type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'classes' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings' | 'notify';
 
 type SurveyRow = {
   id: number; event_id: number; overall?: number; programs?: string; revisit?: number;
@@ -154,8 +156,8 @@ function SectionHeader({ title, sub, onAdd, addLabel = '+ 추가' }: { title: st
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
       <div>
-        <h1 style={{ fontFamily: "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif", fontSize: 32, color: '#111', marginBottom: 4 }}>{title}</h1>
-        {sub && <p style={{ fontSize: 13, color: '#9ca3af' }}>{sub}</p>}
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111827', margin: '0 0 4px' }}>{title}</h1>
+        {sub && <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>{sub}</p>}
       </div>
       {onAdd && <button onClick={onAdd} style={{ padding: '8px 18px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>{addLabel}</button>}
     </div>
@@ -525,16 +527,6 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
-  const clearApplications = async () => {
-    if (!confirm('전체 신청 내역을 삭제하시겠습니까?')) return;
-    await Promise.all(
-      apps.map((a) => (a as { id?: number }).id)
-        .filter((id): id is number => id != null)
-        .map((id) => fetch(`/api/data/applications?id=${id}`, { method: 'DELETE' })),
-    );
-    setApps([]); showToast('전체 삭제 완료');
-  };
-
   // ─── Event CRUD ───
   const saveEvent = async () => {
     if (!editEvent.title?.trim()) { showToast('행사명을 입력해 주세요', true); return; }
@@ -766,19 +758,6 @@ export default function AdminPage() {
     showToast(`${page} 해시태그 저장 완료`);
   };
 
-  const navBtnStyle = (active: boolean): React.CSSProperties => ({
-    fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", fontSize: 10, letterSpacing: '0.08em',
-    color: active ? '#4FE0D3' : 'rgba(255,255,255,0.4)',
-    background: active ? 'rgba(74,222,128,.08)' : 'none',
-    border: 'none', padding: '8px 14px', borderRadius: 6, cursor: 'pointer', transition: 'all .2s',
-  });
-
-  const tabs: [Tab, string][] = [
-    ['dashboard', '대시보드'], ['inquiries', '문의'], ['applications', '신청내역'], ['proposals', '제안접수'], ['members', '회원관리'], ['payments', '결제내역'], ['bookings', '예약내역'], ['classes', '클래스'], ['sellers', '셀러'], ['survey', '만족도'], ['sms', '안내문자'], ['events', '행사관리'],
-    ['archive', '아카이브'], ['partners', '제휴업체'], ['images', '이미지'],
-    ['content', '콘텐츠'], ['travel', '여행지'], ['settings', '설정'],
-  ];
-
   const mLabel: React.CSSProperties = { display: 'block', fontSize: 11, fontWeight: 700, color: '#6b7280', marginBottom: 4 };
   const mInput: React.CSSProperties = { width: '100%', padding: '8px 10px', border: '1.5px solid #e5e7eb', borderRadius: 8, fontSize: 13, color: '#111', background: '#fafafa', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' };
 
@@ -829,44 +808,47 @@ export default function AdminPage() {
   };
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '100vh' }}>
-      {/* Admin Header */}
-      <header style={{ position: 'sticky', top: 0, zIndex: 100, background: '#0a0a0a', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,.07)', gap: 16 }}>
-        <div style={{ fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", fontSize: 12, letterSpacing: '0.1em', color: '#4FE0D3', flexShrink: 0 }}>GWAA ADMIN</div>
-        <nav style={{ display: 'flex', gap: 2, overflowX: 'auto' }}>
-          {tabs.map(([t, l]) => (
-            <button key={t} onClick={() => switchTab(t)} style={navBtnStyle(tab === t)}>{l}</button>
-          ))}
-        </nav>
-        <button onClick={doLogout} style={{ fontSize: 11, color: 'rgba(255,255,255,.3)', background: 'none', border: '1px solid rgba(255,255,255,.1)', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', flexShrink: 0 }}>로그아웃</button>
-      </header>
+    <div style={{ background: '#f6f8f9', minHeight: '100vh', fontFamily: "-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR',sans-serif" }}>
+      <AdminNav tab={tab} onTab={(t) => switchTab(t as Tab)} onLogout={doLogout}
+        badges={{ proposals: proposals.filter((p) => p.category === '가입 확인 필요' || p.category === '발송 실패').length, bookings: bookings.filter((b) => b.status === 'pending').length }} />
+      <style>{`body{padding-top:0!important;background:#f6f8f9}.admin-main{margin-left:232px;padding:28px 32px 48px}.admin-main>*{max-width:1160px;margin-left:auto;margin-right:auto}@media (max-width:899px){.admin-main{margin-left:0;padding:16px 14px 96px}}`}</style>
 
-      <main style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
+      <main className="admin-main">
 
         {/* ── Dashboard ── */}
         {tab === 'dashboard' && (
           <div>
-            <h1 style={{ fontFamily: "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif", fontSize: 32, marginBottom: 8, color: '#111' }}>대시보드</h1>
-            <p style={{ fontSize: 13, color: '#9ca3af', marginBottom: 28 }}>{new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
+            <div style={{ marginBottom: 20 }}>
+              <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111827', margin: 0 }}>오늘 할 일</h1>
+              <p style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })} · 처리할 것만 모았어요</p>
+            </div>
             <TodayTodo onGo={(t) => switchTab(t as Tab)} />
-            <ConnectionStatus />
-            <NotifyQueue />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 32 }}>
-              {[{ label: '문의', num: apps.filter(isInquiry).length, sub: '문의하기 접수' }, { label: '신청', num: apps.filter(a => !isInquiry(a)).length, sub: '교육·메이트쉽' }, { label: '예약', num: bookings.length, sub: '전체 예약' }, { label: '등록 행사', num: events.length, sub: '진행중·예정 포함' }].map(({ label, num, sub }) => (
-                <div key={label} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '22px 24px' }}>
-                  <div style={{ fontSize: 11, color: '#9ca3af', letterSpacing: '0.05em', marginBottom: 6 }}>{label}</div>
-                  <div style={{ fontFamily: "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif", fontSize: 36, color: '#111', lineHeight: 1 }}>{num}</div>
-                  <div style={{ fontSize: 11, color: '#12A79D', marginTop: 4 }}>{sub}</div>
-                </div>
+            <NextEventCard events={events} bookings={bookings} onGo={(t) => switchTab(t as Tab)} />
+            <div style={{ background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, overflow: 'hidden', marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eef1f3' }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: '#111827' }}>최근 접수</div>
+                <button onClick={() => switchTab('applications')} style={{ fontSize: 13, padding: '6px 12px', border: '1px solid #e8ecef', borderRadius: 8, background: '#fff', cursor: 'pointer', color: '#374151', fontFamily: 'inherit' }}>접수함 →</button>
+              </div>
+              {apps.length === 0 ? <div style={{ padding: '16px 20px', fontSize: 13, color: '#9ca3af' }}>아직 접수된 내용이 없어요.</div> : apps.slice(-3).reverse().map((a, i) => (
+                <button key={i} onClick={() => switchTab(isInquiry(a) ? 'inquiries' : 'applications')} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: i ? '1px solid #eef1f3' : 'none', padding: '12px 20px', cursor: 'pointer', fontFamily: 'inherit' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#0D7E76', background: '#EDFAF8', borderRadius: 6, padding: '2px 7px' }}>{isInquiry(a) ? '문의' : a.type === 'mateship' ? '메이트쉽' : '교육'}</span>
+                    <b style={{ color: '#111827' }}>{appName(a)}</b>
+                    <span style={{ marginLeft: 'auto', fontSize: 12, color: '#9ca3af' }}>{appDate(a) ? new Date(appDate(a)).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }) : ''}</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.course || a.message || '내용 없음'}</div>
+                </button>
               ))}
             </div>
-            <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 24px', borderBottom: '1px solid #e5e7eb' }}>
-                <div><div style={{ fontSize: 15, fontWeight: 700, color: '#111' }}>최근 신청 내역</div><div style={{ fontSize: 12, color: '#9ca3af' }}>최근 5건</div></div>
-                <button onClick={() => switchTab('applications')} style={{ fontSize: 12, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", padding: '8px 18px', border: '1.5px solid #e5e7eb', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#6b7280' }}>전체 보기 →</button>
-              </div>
-              <AppTable apps={apps.filter(a => !isInquiry(a)).slice(-5).reverse()} short />
-            </div>
+            <ConnectionStatus compact />
+            <NotifyQueue compact onMore={() => switchTab('notify')} />
+          </div>
+        )}
+
+        {tab === 'notify' && (
+          <div>
+            <SectionHeader title="안내 발송" sub="시스템이 자동으로 보낸(또는 보류한) 행사 안내" />
+            <NotifyQueue />
           </div>
         )}
 
@@ -886,7 +868,6 @@ export default function AdminPage() {
             <SectionHeader title="신청 내역" sub="교육 신청 · 메이트쉽 가입 접수 목록 (문의는 '문의' 탭)" />
             <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
               <button onClick={exportCSV} style={{ fontSize: 12, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", padding: '8px 18px', border: '1.5px solid #e5e7eb', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#6b7280' }}>CSV 내보내기</button>
-              <button onClick={clearApplications} style={{ fontSize: 12, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", padding: '8px 18px', border: '1.5px solid #fca5a5', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#ef4444' }}>전체 삭제</button>
             </div>
             <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
               <AppTable apps={apps.filter(a => !isInquiry(a)).reverse()} />

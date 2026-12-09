@@ -40,15 +40,15 @@ export default function TodayTodo({ onGo }: { onGo: (tab: string) => void }) {
   const color = { red: ['#fef2f2', '#b91c1c'], amber: ['#fffbeb', '#92400e'], teal: ['#EDFAF8', '#0D7E76'] } as const;
 
   return (
-    <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '18px 20px', marginBottom: 24 }}>
-      <div style={{ fontSize: 15, fontWeight: 800, color: '#111', marginBottom: 12 }}>오늘 할 일</div>
+    <div style={{ background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, padding: '18px 20px', marginBottom: 20 }}>
+      <div style={{ fontSize: 15, fontWeight: 800, color: '#111827', marginBottom: 12 }}>처리할 일</div>
       {!items ? (
         <div style={{ fontSize: 13, color: '#9ca3af' }}>불러오는 중…</div>
       ) : items.every((i) => i.count === 0) ? (
         <div style={{ fontSize: 13, color: '#0D7E76', fontWeight: 700 }}>✓ 지금 처리할 건이 없어요.</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-          {items.map((i) => {
+          {items.filter((i) => i.count > 0).map((i) => {
             const [bg, fg] = i.count ? color[i.tone] : ['#f9fafb', '#9ca3af'];
             return (
               <button key={i.key} onClick={() => onGo(i.tab)} disabled={!i.count}

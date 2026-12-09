@@ -11,15 +11,31 @@ const STATUS: Record<string, [string, string, string]> = {
   failed: ['재시도 중', '#fffbeb', '#92400e'], dead: ['실패', '#fef2f2', '#b91c1c'], skipped: ['생략', '#f9fafb', '#6b7280'], expired: ['기한 지남', '#f9fafb', '#6b7280'],
 };
 
-export default function NotifyQueue() {
+export default function NotifyQueue({ compact = false, onMore }: { compact?: boolean; onMore?: () => void }) {
   const [data, setData] = useState<{ mode: string; rows: Row[] } | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
     fetch('/api/admin/notify-queue', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then(setData).catch(() => setErr('불러오지 못했어요.'));
   }, []);
 
+  if (compact) {
+    const rows = data?.rows ?? [];
+    const cnt = (st: string[]) => rows.filter((r) => st.includes(r.status)).length;
+    const sent = cnt(['sent']), wait = cnt(['queued', 'held', 'failed']), dead = cnt(['dead']);
+    return (
+      <button onClick={onMore} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: '#fff', border: `1px solid ${dead ? '#fca5a5' : '#e8ecef'}`, borderRadius: 14, padding: '12px 20px', marginBottom: 20, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+        <span style={{ fontSize: 14, color: '#374151' }}>
+          <b style={{ color: '#111827' }}>행사 안내 자동 발송</b>
+          <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: data?.mode === 'live' ? '#0D7E76' : '#92400e' }}>{!data ? '' : data.mode === 'live' ? '켜짐' : '점검 모드'}</span>
+          <span style={{ marginLeft: 10, color: '#6b7280' }}>{err ? '불러오지 못함' : !data ? '불러오는 중…' : `최근 발송 ${sent} · 대기 ${wait}${dead ? ` · 실패 ${dead}` : ''}`}</span>
+        </span>
+        <span style={{ fontSize: 13, color: '#6b7280', whiteSpace: 'nowrap' }}>자세히 ›</span>
+      </button>
+    );
+  }
+
   return (
-    <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '18px 20px', marginBottom: 24 }}>
+    <div style={{ background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, padding: '18px 20px', marginBottom: 20 }}>
       <div style={{ fontSize: 15, fontWeight: 800, color: '#111', marginBottom: 4 }}>
         행사 안내 자동 발송 {data && <span style={{ fontSize: 12, fontWeight: 700, color: data.mode === 'live' ? '#0D7E76' : '#92400e' }}>· {data.mode === 'live' ? '실제 발송 중' : '점검 모드(실제 발송 안 함)'}</span>}
       </div>
