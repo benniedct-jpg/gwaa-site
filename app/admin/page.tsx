@@ -11,6 +11,7 @@ import NewsletterPanel from '@/components/admin/NewsletterPanel';
 import ConnectionStatus from '@/components/admin/ConnectionStatus';
 import NotifyQueue from '@/components/admin/NotifyQueue';
 import AdminNav from '@/components/admin/AdminNav';
+import { csvCell } from '@/lib/csv';
 import NextEventCard from '@/components/admin/NextEventCard';
 import {
   classBreakdown, isInquiry, appDate, appName, appPhone, Toast, modalOverlayStyle, modalBoxStyle, fieldStyle, labelStyle, inputStyle, btnSave, btnCancel, btnEdit, btnDel, SectionHeader, ImageUploadBox,
@@ -36,13 +37,6 @@ import {
 } from '@/types';
 
 type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'classes' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings' | 'notify';
-
-// CSV 칸 — 따옴표 이스케이프 + 수식 주입 방지(신청자가 '=HYPERLINK(...)' 등을 넣어도 엑셀에서 실행되지 않게)
-const csvCell = (c: unknown) => {
-  let v = String(c ?? '');
-  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
-  return `"${v.replace(/"/g, '""')}"`;
-};
 
 export default function AdminPage() {
   const router = useRouter();

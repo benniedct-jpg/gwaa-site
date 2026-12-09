@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
+import { csvCell } from '@/lib/csv';
 
 type App = {
   id: number; created_at: string; guardian_name: string; phone: string; wonju_resident: boolean;
@@ -26,7 +27,7 @@ export default function HappyAdmin() {
   const csv = () => {
     const head = ['신청일', '선정', '보호자', '연락처', '원주거주', '반려견', '견종', '나이', '성별중성화', '크기', '접종', '문제행동', '상세', '동기', '촬영동의'];
     const rows = items.map((a) => [a.created_at?.slice(0, 10), a.selected ? 'O' : '', a.guardian_name, a.phone, a.wonju_resident ? 'O' : '', a.dog_name, a.breed, a.dog_age, a.dog_sex, a.dog_size, a.vaccinated, a.behaviors, a.behavior_detail, a.motivation, a.photo_agreed ? 'O' : '']);
-    const body = [head, ...rows].map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const body = [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + body], { type: 'text/csv' })); a.download = 'happy2_applications.csv'; a.click();
   };
 
