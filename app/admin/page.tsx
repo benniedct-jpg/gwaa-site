@@ -123,6 +123,7 @@ type Application = {
   petType?: string; petAge?: string; petName?: string;
   // 현재 공개 폼(문의하기·교육신청)이 저장하는 스키마
   name?: string; phone?: string; email?: string; region?: string; message?: string; created_at?: string;
+  replied_at?: string | null; // 답변 완료 표시(2026-12-09)
 };
 
 // 문의(contact)=지역 없음 / 교육·메이트쉽 신청=지역 있음 으로 구분
@@ -527,6 +528,18 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
+  // 답변 완료 표시 토글 — 행 전체를 보내 upsert(부분 저장 시 누락 방지)
+  const toggleReplied = async (a: Application) => {
+    if (a.id == null) return;
+    const next = { ...a, replied_at: a.replied_at ? null : new Date().toISOString() };
+    try {
+      const res = await fetch('/api/data/applications', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+      if (!res.ok) throw new Error();
+      setApps((prev) => prev.map((x) => (x.id === a.id ? next : x)));
+      showToast(next.replied_at ? '답변 완료로 표시했어요' : '답변 전으로 되돌렸어요');
+    } catch { showToast('저장하지 못했어요', true); }
+  };
+
   // ─── Event CRUD ───
   const saveEvent = async () => {
     if (!editEvent.title?.trim()) { showToast('행사명을 입력해 주세요', true); return; }
@@ -857,7 +870,7 @@ export default function AdminPage() {
           <div>
             <SectionHeader title="문의" sub="홈페이지 문의하기로 접수된 내용" />
             <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
-              <InquiryTable apps={apps.filter(isInquiry).reverse()} />
+              <InquiryTable apps={apps.filter(isInquiry).reverse()} onReply={toggleReplied} />
             </div>
           </div>
         )}
@@ -870,7 +883,7 @@ export default function AdminPage() {
               <button onClick={exportCSV} style={{ fontSize: 12, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", padding: '8px 18px', border: '1.5px solid #e5e7eb', borderRadius: 6, background: 'none', cursor: 'pointer', color: '#6b7280' }}>CSV 내보내기</button>
             </div>
             <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
-              <AppTable apps={apps.filter(a => !isInquiry(a)).reverse()} />
+              <AppTable apps={apps.filter(a => !isInquiry(a)).reverse()} onReply={toggleReplied} />
             </div>
           </div>
         )}
@@ -2141,7 +2154,14 @@ export default function AdminPage() {
   );
 }
 
-function AppTable({ apps, short }: { apps: Application[]; short?: boolean }) {
+function ReplyCell({ a, onReply }: { a: Application; onReply?: (a: Application) => void }) {
+  if (!onReply) return null;
+  return a.replied_at
+    ? <button onClick={() => onReply(a)} title="눌러서 답변 전으로 되돌리기" style={{ fontSize: 12, fontWeight: 700, color: '#166534', background: '#f0fdf4', border: 'none', borderRadius: 999, padding: '4px 10px', cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>✓ 답변 완료</button>
+    : <button onClick={() => onReply(a)} style={{ fontSize: 12, fontWeight: 700, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 999, padding: '4px 10px', cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>답변 전 · 완료 표시</button>;
+}
+
+function AppTable({ apps, short, onReply }: { apps: Application[]; short?: boolean; onReply?: (a: Application) => void }) {
   if (apps.length === 0) {
     return <table style={{ width: '100%', borderCollapse: 'collapse' }}><tbody><tr><td style={{ textAlign: 'center', padding: 40, color: '#9ca3af', fontSize: 13 }}>신청 내역이 없습니다</td></tr></tbody></table>;
   }
@@ -2152,13 +2172,14 @@ function AppTable({ apps, short }: { apps: Application[]; short?: boolean }) {
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            <th style={thStyle}>신청일시</th><th style={thStyle}>유형</th><th style={thStyle}>신청자</th><th style={thStyle}>연락처</th>
+            {onReply && <th style={thStyle}>답변</th>}<th style={thStyle}>신청일시</th><th style={thStyle}>유형</th><th style={thStyle}>신청자</th><th style={thStyle}>연락처</th>
             {!short && <th style={thStyle}>지역</th>}<th style={thStyle}>내용</th>
           </tr>
         </thead>
         <tbody>
           {apps.map((a, i) => (
-            <tr key={i}>
+            <tr key={i} style={{ background: a.replied_at ? '#fafafa' : undefined }}>
+              {onReply && <td style={tdStyle}><ReplyCell a={a} onReply={onReply} /></td>}
               <td style={tdStyle}>{appDate(a) ? new Date(appDate(a)).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-'}</td>
               <td style={tdStyle}><span style={{ fontSize: 10, padding: '3px 9px', borderRadius: 9999, fontWeight: 700, background: a.type === 'mateship' ? '#EDFAF8' : '#eff6ff', color: a.type === 'mateship' ? '#0A5F59' : '#1e40af' }}>{a.type === 'mateship' ? '메이트쉽' : '교육'}</span></td>
               <td style={tdStyle}>{appName(a)}</td>
@@ -2262,7 +2283,7 @@ function SellerTable({ sellers, onUpdate, eventName }: { sellers: Seller[]; onUp
   );
 }
 
-function InquiryTable({ apps }: { apps: Application[] }) {
+function InquiryTable({ apps, onReply }: { apps: Application[]; onReply?: (a: Application) => void }) {
   if (apps.length === 0) {
     return <table style={{ width: '100%', borderCollapse: 'collapse' }}><tbody><tr><td style={{ textAlign: 'center', padding: 40, color: '#9ca3af', fontSize: 13 }}>문의 내역이 없습니다</td></tr></tbody></table>;
   }
@@ -2273,13 +2294,14 @@ function InquiryTable({ apps }: { apps: Application[] }) {
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            <th style={thStyle}>접수일시</th><th style={thStyle}>유형</th><th style={thStyle}>이름</th>
+            <th style={thStyle}>답변</th><th style={thStyle}>접수일시</th><th style={thStyle}>유형</th><th style={thStyle}>이름</th>
             <th style={thStyle}>연락처</th><th style={thStyle}>이메일</th><th style={thStyle}>문의 내용</th>
           </tr>
         </thead>
         <tbody>
           {apps.map((a, i) => (
-            <tr key={i}>
+            <tr key={i} style={{ background: a.replied_at ? '#fafafa' : undefined }}>
+              <td style={tdStyle}><ReplyCell a={a} onReply={onReply} /></td>
               <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{appDate(a) ? new Date(appDate(a)).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-'}</td>
               <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}><span style={{ fontSize: 10, padding: '3px 9px', borderRadius: 9999, fontWeight: 700, background: '#fef3c7', color: '#92400e' }}>{a.course || '문의'}</span></td>
               <td style={{ ...tdStyle, whiteSpace: 'nowrap', color: '#111', fontWeight: 600 }}>{a.name || a.ownerName || '-'}</td>

@@ -14,12 +14,15 @@ export default function TodayTodo({ onGo }: { onGo: (tab: string) => void }) {
 
   useEffect(() => {
     const get = (u: string): Promise<Row[]> => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    Promise.all([get('/api/bookings'), get('/api/data/members'), get('/api/data/proposals')]).then(([bookings, members, proposals]) => {
+    Promise.all([get('/api/bookings'), get('/api/data/members'), get('/api/data/proposals'), get('/api/data/applications')]).then(([bookings, members, proposals, apps]) => {
       const now = Date.now();
       const week = now - 7 * DAY;
       const in30 = now + 30 * DAY;
       const joinIssues = proposals.filter((p) => s(p.category) === '가입 확인 필요');
       const sendFails = proposals.filter((p) => s(p.category) === '발송 실패');
+      // 답변 표시 기능 도입(2026-12-09) 이후 접수분만 — 예전 건은 처리 여부를 알 수 없어 제외
+      const unreplied = apps.filter((a) => !a.replied_at && new Date(s(a.created_at || a.at)).getTime() >= new Date('2026-12-09T00:00:00+09:00').getTime());
+      const unrepliedInq = unreplied.filter((a) => !(a.region || a.ownerRegion));
       const unpaid = bookings.filter((b) => s(b.status) === 'pending');
       const expiring = members.filter((m) => {
         if (s(m.status) !== 'active' || !m.expires_at) return false;
@@ -29,6 +32,7 @@ export default function TodayTodo({ onGo }: { onGo: (tab: string) => void }) {
       const newProps = proposals.filter((p) => p.kind !== 'system' && new Date(s(p.created_at)).getTime() >= week);
       setItems([
         { key: 'fail', label: '메일·연결 실패', sub: '메일이 안 나갔거나 연결이 끊긴 기록 — 원인 해결 후 제안접수에서 삭제', count: sendFails.length, tab: 'proposals', tone: 'red' },
+        { key: 'reply', label: '답변 안 한 문의·신청', sub: '연락 후 \'답변 완료\'를 눌러 주세요', count: unreplied.length, tab: unrepliedInq.length ? 'inquiries' : 'applications', tone: 'amber' },
         { key: 'join', label: '가입 확인 필요', sub: '결제 후 자동 등록이 멈춘 건 — 연락·처리 후 제안접수에서 삭제', count: joinIssues.length, tab: 'proposals', tone: 'red' },
         { key: 'unpaid', label: '입금·결제 대기 예약', sub: '입금 확인 또는 취소 처리', count: unpaid.length, tab: 'bookings', tone: 'amber' },
         { key: 'expire', label: '30일 안에 만료되는 회원', sub: '갱신 안내 대상', count: expiring.length, tab: 'members', tone: 'amber' },
