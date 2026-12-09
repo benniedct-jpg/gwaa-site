@@ -18,15 +18,17 @@ export default function TodayTodo({ onGo }: { onGo: (tab: string) => void }) {
       const now = Date.now();
       const week = now - 7 * DAY;
       const in30 = now + 30 * DAY;
-      const joinIssues = proposals.filter((p) => s(p.category) === '가입 확인 필요' );
+      const joinIssues = proposals.filter((p) => s(p.category) === '가입 확인 필요');
+      const sendFails = proposals.filter((p) => s(p.category) === '발송 실패');
       const unpaid = bookings.filter((b) => s(b.status) === 'pending');
       const expiring = members.filter((m) => {
         if (s(m.status) !== 'active' || !m.expires_at) return false;
         const t = new Date(s(m.expires_at)).getTime();
         return t >= now && t <= in30;
       });
-      const newProps = proposals.filter((p) => s(p.category) !== '가입 확인 필요' && new Date(s(p.created_at)).getTime() >= week);
+      const newProps = proposals.filter((p) => p.kind !== 'system' && new Date(s(p.created_at)).getTime() >= week);
       setItems([
+        { key: 'fail', label: '메일·연결 실패', sub: '메일이 안 나갔거나 연결이 끊긴 기록 — 원인 해결 후 제안접수에서 삭제', count: sendFails.length, tab: 'proposals', tone: 'red' },
         { key: 'join', label: '가입 확인 필요', sub: '결제 후 자동 등록이 멈춘 건 — 연락·처리 후 제안접수에서 삭제', count: joinIssues.length, tab: 'proposals', tone: 'red' },
         { key: 'unpaid', label: '입금·결제 대기 예약', sub: '입금 확인 또는 취소 처리', count: unpaid.length, tab: 'bookings', tone: 'amber' },
         { key: 'expire', label: '30일 안에 만료되는 회원', sub: '갱신 안내 대상', count: expiring.length, tab: 'members', tone: 'amber' },

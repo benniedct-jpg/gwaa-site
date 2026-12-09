@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import type { Booking } from '@/lib/bookingsDb';
+import { flagSendFailure } from '@/lib/systemAlert';
 
 export function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || 'https://gwaa.or.kr').replace(/\/$/, '');
@@ -113,7 +114,14 @@ export function reminderEmailHtml(b: Booking, deadline: string, isTest = false, 
 }
 
 // 발송: 앱스스크립트 웹훅 우선 → Resend → 미설정. (임의 to/subject/html)
+// 실패하면 관리자 '오늘 할 일'에 남긴다 — 메일이 조용히 안 나가는 일을 막기 위해(2026-12-09 비밀값 누락 사고).
 export async function sendMailRaw(to: string, subject: string, html: string): Promise<{ sent: boolean; reason?: string }> {
+  const r = await sendMailOnce(to, subject, html);
+  if (!r.sent && to) await flagSendFailure('이메일', to, r.reason || '원인 불명');
+  return r;
+}
+
+async function sendMailOnce(to: string, subject: string, html: string): Promise<{ sent: boolean; reason?: string }> {
   if (!to) return { sent: false, reason: '수신 이메일 없음' };
   const webhook = process.env.MAIL_WEBHOOK_URL;
   if (webhook) {
@@ -136,7 +144,7 @@ export async function sendMailRaw(to: string, subject: string, html: string): Pr
   }
   const key = process.env.RESEND_API_KEY;
   if (!key) return { sent: false, reason: '메일 발송 미설정' };
-  const from = process.env.MAIL_FROM || 'GWAA 펫스카웃 <onboarding@resend.dev>';
+  const from = process.env.MAIL_FROM || '강원도반려동물협회 <onboarding@resend.dev>';
   try {
     const resend = new Resend(key);
     const { error } = await resend.emails.send({ from, to, subject, html });
@@ -337,41 +345,5 @@ export async function sendSellerApplyEmail(s: SellerLite) {
 export async function sendTicketEmail(b: Booking, token: string): Promise<{ sent: boolean; reason?: string }> {
   const to = String(b.email ?? '');
   if (!to) return { sent: false, reason: '수신 이메일 없음' };
-  const subject = '[펫스카웃 2026] 입장권이 발급되었습니다';
-  const html = ticketEmailHtml(b, token);
-
-  // 1) 구글 앱스스크립트 웹훅 (Gmail 발송, API키·도메인 불필요)
-  const webhook = process.env.MAIL_WEBHOOK_URL;
-  if (webhook) {
-    try {
-      const res = await fetch(webhook, {
-        method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ to, subject, html, ...(process.env.MAIL_WEBHOOK_SECRET ? { secret: process.env.MAIL_WEBHOOK_SECRET } : {}) }),
-        redirect: 'follow',
-      });
-      const text = await res.text().catch(() => '');
-      let j: { ok?: boolean; error?: string } = {};
-      try { j = JSON.parse(text); } catch { /* 리다이렉트 등으로 본문이 JSON이 아닐 수 있음 */ }
-      if (j.ok) return { sent: true };
-      if (j.error) return { sent: false, reason: `앱스스크립트: ${j.error}` };
-      // 본문을 못 읽어도 POST가 도달하면 doPost가 실행되어 메일이 발송됨 → 2xx/3xx면 성공 처리
-      if (res.status >= 200 && res.status < 400) return { sent: true };
-      return { sent: false, reason: `웹훅 응답 코드 ${res.status}` };
-    } catch (e) {
-      return { sent: false, reason: e instanceof Error ? e.message : String(e) };
-    }
-  }
-
-  // 2) Resend (RESEND_API_KEY 있을 때)
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return { sent: false, reason: '메일 발송 미설정 (MAIL_WEBHOOK_URL 또는 RESEND_API_KEY 필요)' };
-  const from = process.env.MAIL_FROM || 'GWAA 펫스카웃 <onboarding@resend.dev>';
-  try {
-    const resend = new Resend(key);
-    const { error } = await resend.emails.send({ from, to, subject, html });
-    if (error) return { sent: false, reason: error.message };
-    return { sent: true };
-  } catch (e) {
-    return { sent: false, reason: e instanceof Error ? e.message : String(e) };
-  }
+  return sendMailRaw(to, '[펫스카웃 2026] 입장권이 발급되었습니다', ticketEmailHtml(b, token));
 }
