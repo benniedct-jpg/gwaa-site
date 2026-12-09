@@ -37,7 +37,7 @@ import {
   ArchiveEvent, ActivityCard, LookbookItem, TravelPlace, PageHashtags,
 } from '@/types';
 
-type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'classes' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings' | 'notify';
+type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings' | 'notify';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -265,7 +265,7 @@ export default function AdminPage() {
     if (t === 'dashboard' || t === 'applications' || t === 'inquiries') {
       setApps(await fetchApps());
     }
-    if (t === 'dashboard' || t === 'bookings' || t === 'classes' || t === 'events') {
+    if (t === 'dashboard' || t === 'bookings' || t === 'events') {
       setBookings(await fetchBookings());
     }
     if (t === 'payments') {
@@ -1331,12 +1331,12 @@ export default function AdminPage() {
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 4 }}>{ev.title}</div>
                 <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10 }}>{period} · {ev.loc}</div>
                 {(() => {
-                  const mine = bookings.filter((b) => String(b.event_id) === String(ev.id));
+                  const mine = bookings.filter((b) => String(b.event_id) === String(ev.id) && b.status !== 'cancelled');
                   const paid = mine.filter((b) => b.status === 'paid').length, pend = mine.filter((b) => b.status !== 'paid' && b.status !== 'cancelled').length;
                   const r = eventReadiness(ev);
                   return (
                     <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 10 }}>
-                      {est !== 'ended' && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: r.done === r.total ? '#dcfce7' : '#fffbeb', color: r.done === r.total ? '#166534' : '#92400e' }}>준비 {r.done}/{r.total}</span>}
+                      {est !== 'ended' && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: r.done === r.total && !r.warn ? '#dcfce7' : '#fffbeb', color: r.done === r.total && !r.warn ? '#166534' : '#92400e' }}>{r.warn ? `⚠ ${r.warn}` : `준비 ${r.done}/${r.total}`}</span>}
                       {mine.length > 0 && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#EDFAF8', color: '#0A5F59' }}>예약 확정 {paid}{pend ? ` · 대기 ${pend}` : ''}</span>}
                     </div>
                   );

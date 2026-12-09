@@ -29,7 +29,8 @@ export default function NextEventCard({ events, bookings, onGo }: { events: Even
   const mine = bookings.filter((b) => Number(b.event_id) === Number(ev.id));
   const paid = mine.filter((b) => b.status === 'paid').length;
   const pending = mine.filter((b) => b.status === 'pending').length;
-  const missing = eventReadiness(ev).items.filter((i) => !i.ok).map((i) => i.label);
+  const rd = eventReadiness(ev);
+  const missing = [...rd.items.filter((i) => !i.ok).map((i) => i.label), ...(rd.warn ? [rd.warn] : [])];
 
   return (
     <div style={box}>
