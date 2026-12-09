@@ -37,6 +37,13 @@ import {
 
 type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' | 'payments' | 'bookings' | 'classes' | 'sellers' | 'survey' | 'sms' | 'events' | 'archive' | 'partners' | 'images' | 'content' | 'travel' | 'settings' | 'notify';
 
+// CSV 칸 — 따옴표 이스케이프 + 수식 주입 방지(신청자가 '=HYPERLINK(...)' 등을 넣어도 엑셀에서 실행되지 않게)
+const csvCell = (c: unknown) => {
+  let v = String(c ?? '');
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  return `"${v.replace(/"/g, '""')}"`;
+};
+
 export default function AdminPage() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('dashboard');
@@ -284,7 +291,7 @@ export default function AdminPage() {
       s.rating_program ?? '', s.rating_booth ?? '', s.rating_facility ?? '', s.rating_safety ?? '',
       s.programs ?? '', s.source ?? '', s.region ?? '', s.pet_with === true ? '예' : s.pet_with === false ? '아니요' : '', s.liked ?? '', s.improve ?? '', s.phone ?? '',
     ]);
-    const csv = [header, ...body].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = [header, ...body].map((r) => r.map(csvCell).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `gwaa_survey_${Date.now()}.csv`; a.click();
@@ -317,7 +324,7 @@ export default function AdminPage() {
       String(d.event_count), (d.event_history || []).map((h) => `${evName(h.event_id)}:${h.status}`).join(' / '),
       d.last_status || '', d.memo || '',
     ]);
-    const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `셀러_디렉토리_${new Date().toISOString().slice(0, 10)}.csv`;
@@ -360,24 +367,24 @@ export default function AdminPage() {
 
   // ─── CSV export ───
   const exportCSV = () => {
-    const header = ['신청일시', '유형', '신청자', '연락처', '지역', '내용'];
-    const rows = apps.map((a) => [appDate(a) ? new Date(appDate(a)).toLocaleString('ko-KR') : '', isInquiry(a) ? '문의' : (a.type === 'mateship' ? '메이트쉽' : '교육신청'), appName(a) === '-' ? '' : appName(a), appPhone(a) === '-' ? '' : appPhone(a), a.email || '', a.region || a.ownerRegion || '', a.course || '', a.message || '']);
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+    const header = ['신청일시', '유형', '신청자', '연락처', '이메일', '지역', '과정', '내용', '답변'];
+    const rows = apps.map((a) => [appDate(a) ? new Date(appDate(a)).toLocaleString('ko-KR') : '', isInquiry(a) ? '문의' : (a.type === 'mateship' ? '메이트쉽' : '교육신청'), appName(a) === '-' ? '' : appName(a), appPhone(a) === '-' ? '' : appPhone(a), a.email || '', a.region || a.ownerRegion || '', a.course || '', a.message || '', a.replied_at ? '완료' : '']);
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `gwaa_apps_${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
 
-  // 답변 완료 표시 토글 — 행 전체를 보내 upsert(부분 저장 시 누락 방지)
+  // 답변 완료 표시 토글 — replied_at 한 칸만 저장(전용 API, 다른 칸 덮어쓰기 방지)
   const toggleReplied = async (a: Application) => {
     if (a.id == null) return;
-    const next = { ...a, replied_at: a.replied_at ? null : new Date().toISOString() };
     try {
-      const res = await fetch('/api/data/applications', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
-      if (!res.ok) throw new Error();
-      setApps((prev) => prev.map((x) => (x.id === a.id ? next : x)));
-      showToast(next.replied_at ? '답변 완료로 표시했어요' : '답변 전으로 되돌렸어요');
+      const res = await fetch('/api/admin/applications/replied', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id, replied: !a.replied_at }) });
+      const j = await res.json();
+      if (!res.ok || !j.ok) throw new Error();
+      setApps((prev) => prev.map((x) => (x.id === a.id ? { ...x, replied_at: j.replied_at } : x)));
+      showToast(j.replied_at ? '답변 완료로 표시했어요' : '답변 전으로 되돌렸어요');
     } catch { showToast('저장하지 못했어요', true); }
   };
 
@@ -626,7 +633,7 @@ export default function AdminPage() {
       s.brand_name || '', s.rep_name || '', s.phone || '',
       s.email || '', s.category || '', s.items || '', s.strengths || '', s.logo_url || '', s.needs_power ? 'O' : '', s.needs_table ? 'O' : '', s.vehicle || '', s.sns || '', s.biz_no || '', s.admin_note || '',
     ]);
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `gwaa_sellers_${Date.now()}.csv`; a.click();
@@ -638,7 +645,7 @@ export default function AdminPage() {
     const header = ['클래스', '슬롯', '신청자', '인원', '단가', '금액', '구분'];
     const rows: (string | number)[][] = [];
     groups.forEach((g) => g.rows.forEach((r) => rows.push([g.name, r.slot, r.person, r.count, r.unit, r.amount, r.tier])));
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `gwaa_classes_${Date.now()}.csv`; a.click();
@@ -654,7 +661,7 @@ export default function AdminPage() {
       b.name || '', b.phone || '', b.email || '', b.pet_name || '', b.pet_breed || '',
       b.pet_vaccine === 'yes' ? '완료' : b.pet_vaccine === 'no' ? '미완료' : '', b.amount != null ? String(b.amount) : '', b.request || '',
     ]);
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `gwaa_예약_${label}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -664,7 +671,9 @@ export default function AdminPage() {
   return (
     <div style={{ background: '#f6f8f9', minHeight: '100vh', fontFamily: "-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR',sans-serif" }}>
       <AdminNav tab={tab} onTab={(t) => switchTab(t as Tab)} onLogout={doLogout}
-        badges={{ proposals: proposals.filter((p) => p.category === '가입 확인 필요' || p.category === '발송 실패').length, bookings: bookings.filter((b) => b.status === 'pending').length }} />
+        badges={{ proposals: proposals.filter((p) => p.category === '가입 확인 필요' || p.category === '발송 실패').length, bookings: bookings.filter((b) => b.status === 'pending').length,
+          inquiries: apps.filter((a) => isInquiry(a) && !a.replied_at && appDate(a) >= '2026-12-08T15:00').length,
+          applications: apps.filter((a) => !isInquiry(a) && !a.replied_at && appDate(a) >= '2026-12-08T15:00').length }} />
       <style>{`body{padding-top:0!important;background:#f6f8f9}.admin-main{margin-left:232px;padding:28px 32px 48px}.admin-main>*{max-width:1160px;margin-left:auto;margin-right:auto}@media (max-width:899px){.admin-main{margin-left:0;padding:16px 14px 96px}}`}</style>
 
       <main className="admin-main">
