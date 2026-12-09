@@ -50,6 +50,7 @@ export default function AdminNav({ tab, onTab, onLogout, badges = {} }: { tab: s
         .an-top{position:sticky;top:0;z-index:100;height:56px;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid ${C.line};display:flex;align-items:center;justify-content:space-between;padding:0 28px;margin-left:232px}
         .an-side nav{scrollbar-width:thin;scrollbar-color:#e5e7eb transparent}.an-side nav::-webkit-scrollbar{width:6px}.an-side nav::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:3px}
         .an-bottom,.an-mtitle{display:none}
+        .adm-cards{display:none}
         .an-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:none;background:none;font:inherit;font-size:14px;color:#374151;padding:7px 12px 7px 34px;border-radius:8px;cursor:pointer}
         .an-item:hover{background:#f5f7f8}
         .an-item[data-on="1"]{background:${C.tealBg};color:${C.teal};font-weight:700}
@@ -59,6 +60,8 @@ export default function AdminNav({ tab, onTab, onLogout, badges = {} }: { tab: s
           .an-top{margin-left:0;padding:0 16px;height:52px}
           .an-crumb{display:none}
           .an-mtitle{display:block}
+          .adm-tbl{display:none}
+          .adm-cards{display:block}
           .an-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;border-top:1px solid ${C.line};padding-bottom:env(safe-area-inset-bottom)}
         }
       `}</style>
