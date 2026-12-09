@@ -12,10 +12,11 @@ import ConnectionStatus from '@/components/admin/ConnectionStatus';
 import NotifyQueue from '@/components/admin/NotifyQueue';
 import AdminNav from '@/components/admin/AdminNav';
 import { csvCell } from '@/lib/csv';
+import { eventReadiness } from '@/components/admin/eventReadiness';
 import NextEventCard from '@/components/admin/NextEventCard';
 import {
   classBreakdown, isInquiry, appDate, appName, appPhone, Toast, modalOverlayStyle, modalBoxStyle, fieldStyle, labelStyle, inputStyle, btnSave, btnCancel, btnEdit, btnDel, SectionHeader, ImageUploadBox,
-  type SurveyRow, type SurveyStats, type SellerDirEntry, type Seller, type Payment, type Proposal, type Member, type Booking, type ClassRow, type ClassGroup, type Application, type HeroImage,
+  type SurveyRow, type SurveyStats, type SellerDirEntry, type Seller, type Payment, type Proposal, type Member, type Booking, type Application, type HeroImage,
 } from '@/components/admin/shared';
 import { ReplyCell, AppTable, SellerTable, InquiryTable, BookingTable } from '@/components/admin/tables';
 
@@ -68,6 +69,7 @@ export default function AdminPage() {
   const [sellerView, setSellerView] = useState<'apps' | 'dir'>('apps');
   const [sellerDir, setSellerDir] = useState<SellerDirEntry[]>([]);
   const [bkEvent, setBkEvent] = useState<string | null>(null); // 예약 화면에서 보는 행사(null=자동: 진행·예정 중 가장 가까운 것)
+  const [bkClassOpen, setBkClassOpen] = useState(false);
   const [bkStatus, setBkStatus] = useState<'all' | 'pending' | 'paid' | 'cancelled'>('all');
   const [survey, setSurvey] = useState<{ responses: SurveyRow[]; stats: SurveyStats | null }>({ responses: [], stats: null });
   const [noShowOnly, setNoShowOnly] = useState(false);
@@ -263,7 +265,7 @@ export default function AdminPage() {
     if (t === 'dashboard' || t === 'applications' || t === 'inquiries') {
       setApps(await fetchApps());
     }
-    if (t === 'dashboard' || t === 'bookings' || t === 'classes') {
+    if (t === 'dashboard' || t === 'bookings' || t === 'classes' || t === 'events') {
       setBookings(await fetchBookings());
     }
     if (t === 'payments') {
@@ -647,7 +649,7 @@ export default function AdminPage() {
   };
 
   const exportBookingsCSV = (bookings: Booking[], label = 'bookings') => {
-    const header = ['신청일시', '상태', '일정', '날짜', '구역', '사이트', '인원', '웰니스클래스', '예약자', '연락처', '이메일', '반려견', '견종', '접종', '금액', '요청'];
+    const header = ['신청일시', '상태', '일정', '날짜', '구역', '사이트', '인원', '클래스', '예약자', '연락처', '이메일', '반려견', '견종', '접종', '금액', '요청'];
     const stTxt = (s?: string) => s === 'paid' ? '입금확정' : s === 'cancelled' ? '취소됨' : '입금대기';
     const rows = bookings.map((b) => [
       b.created_at ? new Date(b.created_at).toLocaleString('ko-KR') : '', stTxt(b.status), b.booking_label || '', b.date_label || '',
@@ -679,7 +681,7 @@ export default function AdminPage() {
               <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111827', margin: 0 }}>오늘 할 일</h1>
               <p style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })} · 처리할 것만 모았어요</p>
             </div>
-            <TodayTodo onGo={(t) => switchTab(t as Tab)} />
+            <TodayTodo onGo={(t) => switchTab(t as Tab)} onChanged={async () => { setApps(await fetchApps()); setBookings(await fetchBookings()); }} />
             <NextEventCard events={events} bookings={bookings} onGo={(t) => switchTab(t as Tab)} />
             <div style={{ background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, overflow: 'hidden', marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eef1f3' }}>
@@ -904,7 +906,8 @@ export default function AdminPage() {
           if (anyCheckin && noShowOnly) list = list.filter((b) => b.status === 'paid' && !b.checked_in_at);
           const s0 = sum(all);
           const cnt = (st: string) => all.filter((b) => (st === 'pending' ? b.status !== 'paid' && b.status !== 'cancelled' : b.status === st)).length;
-          const pick = (k: string | null) => { setBkEvent(k); setBkStatus('all'); setBType('all'); setNoShowOnly(false); };
+          const pick = (k: string | null) => { setBkEvent(k); setBkStatus('all'); setBType('all'); setNoShowOnly(false); setBkClassOpen(false); };
+          const cls = classBreakdown(all);
           return (
           <div>
             <SectionHeader title="예약·입금" sub="행사별 예약과 입금 상태" />
@@ -967,6 +970,39 @@ export default function AdminPage() {
               </div>
             )}
 
+            {sel && cls.groups.length > 0 && (
+              <div style={{ ...box, overflow: 'hidden' }}>
+                <button onClick={() => setBkClassOpen((v) => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 20px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+                  <span><b style={{ fontSize: 15, color: '#111827' }}>클래스 신청 명단</b><span style={{ fontSize: 13, color: '#6b7280', marginLeft: 8 }}>{cls.groups.length}개 클래스 · {cls.totalCount}명 · {cls.totalAmount.toLocaleString()}원</span></span>
+                  <span style={{ fontSize: 13, color: '#6b7280' }}>{bkClassOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+                </button>
+                {bkClassOpen && (
+                  <div style={{ padding: '0 20px 18px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: '#92400e', background: '#fffbeb', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+                      <span>홈페이지 결제분만 집계돼요. 현장 결제·계좌 입금분은 입금 내역과 함께 확인하세요.</span>
+                      <button onClick={() => exportClassesCSV(all)} style={chip(false)}>클래스 CSV</button>
+                    </div>
+                    <div style={{ display: 'grid', gap: 12 }}>
+                      {cls.groups.map((g) => (
+                        <div key={g.name} style={{ border: '1px solid #eef1f3', borderRadius: 10, overflow: 'hidden' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', fontSize: 14 }}>
+                            <b style={{ color: '#111827' }}>{g.name}</b><span style={{ color: '#0D7E76', fontWeight: 700 }}>{g.count}명 · {g.amount.toLocaleString()}원</span>
+                          </div>
+                          {g.rows.map((r, i) => (
+                            <div key={i} style={{ display: 'flex', gap: 10, padding: '8px 14px', borderTop: '1px solid #f3f4f6', fontSize: 13, flexWrap: 'wrap' }}>
+                              <b style={{ color: '#111827', minWidth: 70 }}>{r.person}{r.count > 1 ? ` (${r.count}명)` : ''}</b>
+                              <span style={{ color: '#6b7280', flex: 1 }}>{r.slot}</span>
+                              <span style={{ color: '#111827' }}>{r.amount.toLocaleString()}원</span>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {pastKeys.length > 0 && (
               <div style={{ ...box, overflow: 'hidden' }}>
                 <div style={{ padding: '14px 20px', borderBottom: '1px solid #eef1f3', fontSize: 15, fontWeight: 800, color: '#111827' }}>지난 행사 예약 <span style={{ fontSize: 12, fontWeight: 600, color: '#9ca3af', marginLeft: 6 }}>보관용 · 명단은 눌러서 확인</span></div>
@@ -985,64 +1021,6 @@ export default function AdminPage() {
               </div>
             )}
           </div>
-          );
-        })()}
-
-        {/* ── 클래스 (웰니스 프로그램 신청 명단·금액) ── */}
-        {tab === 'classes' && (() => {
-          const classBk = bookings.filter((b) => Array.isArray(b.tshirt_sizes) && b.tshirt_sizes.length);
-          const { groups, totalCount, totalAmount } = classBreakdown(bookings);
-          const tierBadge = (t: ClassRow['tier']) => {
-            const m = { RG: { bg: '#eef2ff', c: '#3730a3' }, 일반: { bg: '#f3f4f6', c: '#374151' }, 아로마: { bg: '#fdf4ff', c: '#a21caf' } }[t];
-            return <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 6, background: m.bg, color: m.c }}>{t} {t !== '아로마' ? '' : ''}</span>;
-          };
-          return (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-                <SectionHeader title="클래스 신청 명단·금액" sub="웰니스 프로그램 클래스별 신청자·금액 (홈페이지 결제 기준)" />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={async () => setBookings(await fetchBookings())} style={{ fontSize: 12, padding: '8px 14px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', color: '#374151' }}>새로고침</button>
-                  <button onClick={() => exportClassesCSV(bookings)} style={{ fontSize: 12, padding: '8px 14px', borderRadius: 8, border: 'none', background: '#12A79D', color: '#fff', cursor: 'pointer', fontWeight: 700 }}>CSV 내보내기</button>
-                </div>
-              </div>
-              {groups.length === 0 ? (
-                <p style={{ fontSize: 13, color: '#9ca3af', padding: '40px 0', textAlign: 'center' }}>클래스 신청 내역이 없습니다.</p>
-              ) : (
-                <>
-                  <div style={{ background: '#EDFAF8', border: '1px solid #BFF3EC', borderRadius: 12, padding: '14px 18px', marginBottom: 16, display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-                    <div><span style={{ fontSize: 12, color: '#6b7280' }}>총 신청 </span><b style={{ fontSize: 18, color: '#0D7E76' }}>{totalCount}명</b></div>
-                    <div><span style={{ fontSize: 12, color: '#6b7280' }}>총 금액 </span><b style={{ fontSize: 18, color: '#0D7E76' }}>{totalAmount.toLocaleString()}원</b></div>
-                    <div style={{ fontSize: 11, color: '#9ca3af', alignSelf: 'center' }}>단가: 낭만기버존 15,000 · 아로마 10,000 · 일반 25,000</div>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: '#c2410c', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8, padding: '10px 14px', marginBottom: 16, lineHeight: 1.6 }}>
-                    ※ 홈페이지 예약 기준 집계예요. <b>현장결제·별도 계좌입금분</b>(예: 김유선 현장·황보연 계좌입금)은 여기 안 잡힐 수 있으니 은행 입금내역과 함께 확인하세요.
-                  </div>
-                  <div style={{ display: 'grid', gap: 16 }}>
-                    {groups.map((g) => (
-                      <div key={g.name} style={{ border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid #e5e7eb' }}>
-                          <b style={{ fontSize: 14, color: '#111' }}>{g.name}</b>
-                          <span style={{ fontSize: 13, color: '#0D7E76', fontWeight: 700 }}>{g.count}명 · {g.amount.toLocaleString()}원</span>
-                        </div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                          <tbody>
-                            {g.rows.map((r, i) => (
-                              <tr key={i} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                                <td style={{ padding: '8px 16px', fontSize: 13, color: '#111', fontWeight: 600, whiteSpace: 'nowrap' }}>{r.person}{r.count > 1 ? ` (${r.count}명)` : ''}</td>
-                                <td style={{ padding: '8px 10px', fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>{r.slot}</td>
-                                <td style={{ padding: '8px 10px' }}>{tierBadge(r.tier)}</td>
-                                <td style={{ padding: '8px 16px', fontSize: 13, color: '#111', textAlign: 'right', whiteSpace: 'nowrap' }}>{r.amount.toLocaleString()}원</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    ))}
-                  </div>
-                  <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 12 }}>클래스 포함 예약 {classBk.length}건 기준</p>
-                </>
-              )}
-            </div>
           );
         })()}
 
@@ -1352,8 +1330,20 @@ export default function AdminPage() {
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 4 }}>{ev.title}</div>
                 <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10 }}>{period} · {ev.loc}</div>
+                {(() => {
+                  const mine = bookings.filter((b) => String(b.event_id) === String(ev.id));
+                  const paid = mine.filter((b) => b.status === 'paid').length, pend = mine.filter((b) => b.status !== 'paid' && b.status !== 'cancelled').length;
+                  const r = eventReadiness(ev);
+                  return (
+                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 10 }}>
+                      {est !== 'ended' && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: r.done === r.total ? '#dcfce7' : '#fffbeb', color: r.done === r.total ? '#166534' : '#92400e' }}>준비 {r.done}/{r.total}</span>}
+                      {mine.length > 0 && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#EDFAF8', color: '#0A5F59' }}>예약 확정 {paid}{pend ? ` · 대기 ${pend}` : ''}</span>}
+                    </div>
+                  );
+                })()}
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button onClick={() => { setEditEvent({ ...ev, _key: ev.id }); setEventModal(true); }} style={btnEdit}>수정</button>
+                  <button onClick={() => { setBkEvent(String(ev.id)); setBkStatus('all'); switchTab('bookings'); }} style={btnEdit}>예약 보기</button>
                   <button onClick={() => deleteEvent(ev.id!)} style={btnDel}>삭제</button>
                   <a href={`/events/${ev.id}`} target="_blank" rel="noopener noreferrer" style={{ ...btnEdit, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>미리보기</a>
                 </div>
@@ -1689,7 +1679,20 @@ export default function AdminPage() {
         {eventModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => e.target === e.currentTarget && setEventModal(false)} style={modalOverlayStyle}>
             <motion.div initial={{ y: 20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 20, scale: 0.97 }} onClick={(e) => e.stopPropagation()} style={modalBoxStyle}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#111', marginBottom: 20 }}>{editEvent._key ? '행사 수정' : '행사 추가'}</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#111', marginBottom: 14 }}>{editEvent._key ? '행사 수정' : '행사 추가'}</h2>
+              {(() => {
+                const r = eventReadiness(editEvent);
+                const full = r.done === r.total && !r.warn;
+                return (
+                  <div style={{ background: full ? '#f0fdf4' : '#fffbeb', border: `1px solid ${full ? '#bbf7d0' : '#fde68a'}`, borderRadius: 12, padding: '12px 14px', marginBottom: 18 }}>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: full ? '#166534' : '#92400e', marginBottom: 8 }}>{full ? '✓ 공개·자동 안내 준비 완료' : `준비 체크리스트 ${r.done}/${r.total} — 빈 칸을 채우면 안내가 자동으로 나가요`}</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {r.items.map((i) => <span key={i.key} title={i.why} style={{ fontSize: 12, fontWeight: 700, padding: '4px 9px', borderRadius: 999, background: i.ok ? '#dcfce7' : '#fff', color: i.ok ? '#166534' : '#b45309', border: i.ok ? 'none' : '1px dashed #f59e0b' }}>{i.ok ? '✓' : '○'} {i.label}</span>)}
+                    </div>
+                    {r.warn && <div style={{ fontSize: 12, color: '#b91c1c', fontWeight: 700, marginTop: 8 }}>⚠ {r.warn}</div>}
+                  </div>
+                );
+              })()}
               <ImageUploadBox imageData={editEvent.imageData} placeholder="🎪" onPick={async (e) => { const f = e.target.files?.[0]; if (!f) return; setEditEvent((p) => ({ ...p, imageData: undefined })); const b64 = await clientDB.toStorageUrl(f); setEditEvent((p) => ({ ...p, imageData: b64 })); }} onRemove={() => setEditEvent((p) => ({ ...p, imageData: undefined }))} />
               <div style={fieldStyle}><label style={labelStyle}>행사명 *</label><input value={editEvent.title || ''} onChange={(e) => setEditEvent((p) => ({ ...p, title: e.target.value }))} placeholder="2026 반려동물 축제" style={inputStyle} /></div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

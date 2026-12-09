@@ -2,6 +2,7 @@
 
 import type { EventCard } from '@/types';
 import { ddayFrom, effectiveStatus, pickFlagship } from '@/lib/eventStatus';
+import { eventReadiness } from './eventReadiness';
 
 // 대시보드 '다가오는 행사' — 가장 가까운 행사 1개와 자동 안내 준비 상태(빠진 칸)를 한눈에.
 type B = { event_id?: number | null; status?: string };
@@ -28,11 +29,7 @@ export default function NextEventCard({ events, bookings, onGo }: { events: Even
   const mine = bookings.filter((b) => Number(b.event_id) === Number(ev.id));
   const paid = mine.filter((b) => b.status === 'paid').length;
   const pending = mine.filter((b) => b.status === 'pending').length;
-  const checks: [string, boolean][] = [
-    ['날짜 표기', !!ev.date?.trim()], ['시작·종료일', !!ev.startDate && !!ev.endDate], ['장소', !!ev.loc?.trim()],
-    ['준비물', !!ev.prepItems?.trim()], ['신청 링크', !!ev.link?.trim()],
-  ];
-  const missing = checks.filter(([, ok]) => !ok).map(([k]) => k);
+  const missing = eventReadiness(ev).items.filter((i) => !i.ok).map((i) => i.label);
 
   return (
     <div style={box}>

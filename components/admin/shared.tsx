@@ -72,7 +72,8 @@ export function classBreakdown(bookings: Booking[]): { groups: ClassGroup[]; tot
       const cnt = /×\s*(\d+)\s*명/.test(e) ? Number(RegExp.$1) : 1;
       const name = norm(e); const isAroma = name === '아로마 DIY';
       const tier: ClassRow['tier'] = isAroma ? '아로마' : rg ? 'RG' : '일반';
-      const unit = isAroma ? 10000 : rg ? 15000 : 25000;
+      // 클래스 전용 무료 예약(웰니스 등 booking_type 'class' · 0원)은 0원. 펫스카웃 객실 배정분(room·0원)은 기존 집계 유지
+      const unit = b.booking_type === 'class' && Number(b.amount) === 0 ? 0 : isAroma ? 10000 : rg ? 15000 : 25000;
       const g = map[name] = map[name] || { name, count: 0, amount: 0, rows: [] };
       g.count += cnt; g.amount += unit * cnt;
       g.rows.push({ person: String(b.name ?? ''), slot: isAroma ? '택1' : slotOf(e), count: cnt, tier, unit, amount: unit * cnt });

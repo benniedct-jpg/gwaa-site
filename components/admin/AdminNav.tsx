@@ -12,7 +12,7 @@ export type NavGroup = { key: string; label: string; icon: string; items: NavIte
 export const NAV: NavGroup[] = [
   { key: 'today', label: '오늘', icon: '◎', items: [{ key: 'dashboard', label: '오늘 할 일' }] },
   { key: 'event', label: '행사 운영', icon: '▦', items: [
-    { key: 'events', label: '행사 관리' }, { key: 'bookings', label: '예약·입금' }, { key: 'classes', label: '클래스' },
+    { key: 'events', label: '행사 관리' }, { key: 'bookings', label: '예약·입금' },
     { key: 'sellers', label: '셀러' }, { key: 'survey', label: '만족도' }, { key: 'notify', label: '안내 발송' }, { key: 'archive', label: '지난 행사' },
   ] },
   { key: 'inbox', label: '접수함', icon: '✉', items: [
