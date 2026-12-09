@@ -40,8 +40,6 @@ type Tab = 'dashboard' | 'applications' | 'inquiries' | 'proposals' | 'members' 
 export default function AdminPage() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('dashboard');
-  const [recovering, setRecovering] = useState('');
-  const [recoveryMsg, setRecoveryMsg] = useState('');
   const [smsEvent, setSmsEvent] = useState<number>(3);
   const [smsMsg, setSmsMsg] = useState('');
   const [smsSending, setSmsSending] = useState('');
@@ -68,7 +66,8 @@ export default function AdminPage() {
   const [sellerEvt, setSellerEvt] = useState<number | 'all'>('all');
   const [sellerView, setSellerView] = useState<'apps' | 'dir'>('apps');
   const [sellerDir, setSellerDir] = useState<SellerDirEntry[]>([]);
-  const [bkArchiveTools, setBkArchiveTools] = useState(false);
+  const [bkEvent, setBkEvent] = useState<string | null>(null); // 예약 화면에서 보는 행사(null=자동: 진행·예정 중 가장 가까운 것)
+  const [bkStatus, setBkStatus] = useState<'all' | 'pending' | 'paid' | 'cancelled'>('all');
   const [survey, setSurvey] = useState<{ responses: SurveyRow[]; stats: SurveyStats | null }>({ responses: [], stats: null });
   const [noShowOnly, setNoShowOnly] = useState(false);
   const [events, setEvents] = useState<EventCard[]>([]);
@@ -219,20 +218,6 @@ export default function AdminPage() {
 
   useEffect(() => { loadAll(); }, []);
 
-
-  const sendRecovery = async (mode: 'test' | 'group-a' | 'all' | 'rebook-test' | 'rebook', count: number) => {
-    const isTest = mode === 'test' || mode === 'rebook-test';
-    if (!isTest && !confirm(`${mode === 'rebook' ? '재예약 안내' : '미입금 회수'} 메일을 ${count}명에게 발송할까요?`)) return;
-    setRecovering(mode); setRecoveryMsg('');
-    try {
-      const res = await fetch('/api/admin/recovery-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, testTo: 'bennie.dct@gmail.com' }) });
-      const j = await res.json();
-      if (!res.ok) setRecoveryMsg(`❌ 실패: ${j.error || res.status}`);
-      else if (isTest) setRecoveryMsg(`✅ 테스트 발송 → ${j.to} (${j.sent ? '성공' : '실패: ' + (j.reason || '')})${j.targetCount != null ? ` · 대상 ${j.targetCount}명` : ''}`);
-      else setRecoveryMsg(`✅ 발송 완료 — 성공 ${j.sent} · 실패 ${j.failed}${j.errors?.length ? '\n' + j.errors.join('\n') : ''}`);
-    } catch (e) { setRecoveryMsg(`❌ 오류: ${e instanceof Error ? e.message : String(e)}`); }
-    finally { setRecovering(''); }
-  };
 
   const sendKakao = async (mode: 'test' | 'all') => {
     if (!smsMsg.trim()) { showToast('문구를 입력해 주세요', true); return; }
@@ -660,7 +645,7 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
-  const exportBookingsCSV = () => {
+  const exportBookingsCSV = (bookings: Booking[], label = 'bookings') => {
     const header = ['신청일시', '상태', '일정', '날짜', '구역', '사이트', '인원', '웰니스클래스', '예약자', '연락처', '이메일', '반려견', '견종', '접종', '금액', '요청'];
     const stTxt = (s?: string) => s === 'paid' ? '입금확정' : s === 'cancelled' ? '취소됨' : '입금대기';
     const rows = bookings.map((b) => [
@@ -672,7 +657,7 @@ export default function AdminPage() {
     const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `gwaa_bookings_${Date.now()}.csv`; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = `gwaa_예약_${label}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -889,97 +874,116 @@ export default function AdminPage() {
         )}
 
         {/* ── Bookings ── */}
-        {tab === 'bookings' && (
+        {tab === 'bookings' && (() => {
+          // 행사별 예약 — 진행·예정 행사가 기본, 끝난 행사는 '지난 행사 예약' 요약에서 펼쳐 본다 (2026-12-09 코덱스 검토: 작업기록/codex-예약화면-범용화.md)
+          const evOf = (id: string) => events.find((e) => String(e.id) === id);
+          const stOf = (e: EventCard) => effectiveStatus({ ...e, startDate: e.startDate ?? null, endDate: e.endDate ?? null });
+          const byEv = new Map<string, Booking[]>();
+          for (const b of bookings) { const k = b.event_id == null ? 'none' : String(b.event_id); byEv.set(k, [...(byEv.get(k) ?? []), b]); }
+          const openEvents = events.filter((e) => stOf(e) !== 'ended').sort((a, b) => String(a.startDate ?? '9999').localeCompare(String(b.startDate ?? '9999')));
+          const isOpenKey = (k: string) => openEvents.some((e) => String(e.id) === k);
+          const pastKeys = [...byEv.keys()].filter((k) => !isOpenKey(k)).sort((a, b) => String(evOf(b)?.startDate ?? '').localeCompare(String(evOf(a)?.startDate ?? '')));
+          const sel = bkEvent ?? (openEvents[0] ? String(openEvents[0].id) : null);
+          const selEv = sel ? evOf(sel) : undefined;
+          const selIsPast = !!sel && !isOpenKey(sel);
+          const all = sel ? byEv.get(sel) ?? [] : [];
+          const title = (k: string) => (k === 'none' ? '행사 미지정 예약' : evOf(k)?.title ?? `행사 #${k}`);
+          const sum = (a: Booking[]) => ({ paid: a.filter((b) => b.status === 'paid'), head: a.filter((b) => b.status === 'paid').reduce((n, b) => n + (Number(b.headcount) || 0), 0), won: a.filter((b) => b.status === 'paid').reduce((n, b) => n + (Number(b.amount) || 0), 0) });
+          const pill = (bg: string, c: string): React.CSSProperties => ({ fontSize: 13, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: bg, color: c, whiteSpace: 'nowrap' });
+          const chip = (on: boolean): React.CSSProperties => ({ fontSize: 13, fontWeight: 700, padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? '#0D7E76' : '#e5e7eb'}`, background: on ? '#EDFAF8' : '#fff', color: on ? '#0D7E76' : '#6b7280', cursor: 'pointer', fontFamily: 'inherit' });
+          const box: React.CSSProperties = { background: '#fff', border: '1px solid #e8ecef', borderRadius: 14, marginBottom: 20 };
+          const hasDay = all.some((b) => b.booking_type === 'day'), hasStay = all.some((b) => b.booking_type !== 'day');
+          const anyCheckin = all.some((b) => b.checked_in_at);
+          let list = [...all];
+          if (bkStatus !== 'all') list = list.filter((b) => (bkStatus === 'pending' ? b.status !== 'paid' && b.status !== 'cancelled' : b.status === bkStatus));
+          if (hasDay && hasStay && bType === 'day') list = list.filter((b) => b.booking_type === 'day');
+          if (hasDay && hasStay && bType === 'stay') list = list.filter((b) => b.booking_type !== 'day');
+          if (anyCheckin && noShowOnly) list = list.filter((b) => b.status === 'paid' && !b.checked_in_at);
+          const s0 = sum(all);
+          const cnt = (st: string) => all.filter((b) => (st === 'pending' ? b.status !== 'paid' && b.status !== 'cancelled' : b.status === st)).length;
+          const pick = (k: string | null) => { setBkEvent(k); setBkStatus('all'); setBType('all'); setNoShowOnly(false); };
+          return (
           <div>
-            <SectionHeader title="예약 내역" sub="펫스카웃 2026 캠핑 사이트 예약 접수 목록" />
-            <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: 12, padding: '12px 16px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ fontSize: 13, color: '#475569' }}><b>📦 보관됨</b> — 펫스카웃 2026은 종료된 행사예요. 예약 데이터는 조회·CSV용으로 보관됩니다.</div>
-              <button onClick={() => setBkArchiveTools((v) => !v)} style={{ fontSize: 12, padding: '7px 14px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: 'pointer', fontWeight: 700 }}>{bkArchiveTools ? '운영 도구 접기' : '운영 도구 보기'}</button>
-            </div>
-            {bkArchiveTools && (() => {
-              const validEmail = (e: unknown) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(e ?? ''));
-              const real = bookings.filter((b) => b.status === 'pending' && Number(b.amount) > 0 && validEmail(b.email) && String(b.email).toLowerCase() !== 'bennie.dct@gmail.com' && !/홍보용|광고용/.test(String(b.name ?? '')));
-              const daysOld = (b: Booking) => (Date.now() - new Date(String(b.created_at)).getTime()) / 86400000;
-              const groupA = real.filter((b) => daysOld(b) <= 7);
-              const pot = real.reduce((s, b) => s + (Number(b.amount) || 0), 0);
-              const rebookSeen = new Set<string>(); const rebookTargets: Booking[] = [];
-              for (const b of bookings) { if (b.site === 'F4-14' && b.status === 'cancelled') { const e = String(b.email ?? '').toLowerCase(); if (!e || rebookSeen.has(e)) continue; rebookSeen.add(e); rebookTargets.push(b); } }
-              const rbtn = (bg: string, on = true): React.CSSProperties => ({ fontSize: 12.5, fontWeight: 700, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif", padding: '9px 16px', border: 'none', borderRadius: 8, background: on ? bg : '#d1d5db', color: '#fff', cursor: on && !recovering ? 'pointer' : 'default', opacity: recovering ? 0.6 : 1 });
-              return (
-                <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: 12, padding: '16px 18px', marginBottom: 18 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: '#92400e', marginBottom: 4 }}>💳 미입금 회수메일</div>
-                  <div style={{ fontSize: 12.5, color: '#78350f', marginBottom: 12, lineHeight: 1.6 }}>카드결제 안내 + 각자 예약확인 링크를 미입금 예약자에게 발송해요. 대상 <b>{real.length}명</b> · 잠재 <b>{pot.toLocaleString()}원</b> · A그룹(최근 7일) <b>{groupA.length}명</b></div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button disabled={!!recovering} onClick={() => sendRecovery('test', 1)} style={rbtn('#6b7280')}>테스트 발송(나에게)</button>
-                    <button disabled={!!recovering || !groupA.length} onClick={() => sendRecovery('group-a', groupA.length)} style={rbtn('#F5A524', !!groupA.length)}>A그룹 {groupA.length}명 발송</button>
-                    <button disabled={!!recovering || !real.length} onClick={() => sendRecovery('all', real.length)} style={rbtn('#12A79D', !!real.length)}>전체 {real.length}명 발송</button>
-                  </div>
-                  <div style={{ borderTop: '1px dashed #fde68a', marginTop: 14, paddingTop: 12 }}>
-                    <div style={{ fontSize: 12.5, color: '#78350f', marginBottom: 8 }}>재예약 안내 — F4-14 미입금 취소분 <b>{rebookTargets.length}명</b> (입금 미확인으로 취소 → 다른 자리 재예약 유도)</div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <button disabled={!!recovering} onClick={() => sendRecovery('rebook-test', 1)} style={rbtn('#6b7280')}>재예약 테스트(나에게)</button>
-                      <button disabled={!!recovering || !rebookTargets.length} onClick={() => sendRecovery('rebook', rebookTargets.length)} style={rbtn('#0ea5e9', !!rebookTargets.length)}>재예약 안내 {rebookTargets.length}명 발송</button>
+            <SectionHeader title="예약·입금" sub="행사별 예약과 입금 상태" />
+
+            {openEvents.length > 1 && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                {openEvents.map((e) => <button key={e.id} onClick={() => pick(String(e.id))} style={chip(sel === String(e.id))}>{e.title}</button>)}
+              </div>
+            )}
+
+            {!sel ? (
+              <div style={{ ...box, padding: '22px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: '#111827' }}>지금 예약을 받는 행사가 없어요</div>
+                  <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>행사를 만들고 신청을 열면 예약이 여기에 쌓여요. 지난 행사 예약은 아래에서 볼 수 있어요.</div>
+                </div>
+                <button onClick={() => switchTab('events')} style={{ fontSize: 14, fontWeight: 700, color: '#fff', background: '#12A79D', border: 'none', borderRadius: 10, padding: '10px 16px', cursor: 'pointer', fontFamily: 'inherit' }}>행사 관리로</button>
+              </div>
+            ) : (
+              <div style={{ ...box, overflow: 'hidden' }}>
+                <div style={{ padding: '18px 20px', borderBottom: '1px solid #eef1f3' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: selIsPast ? '#6b7280' : '#0D7E76' }}>{selIsPast ? '지난 행사' : '진행·예정 행사'}</div>
+                      <div style={{ fontSize: 17, fontWeight: 800, color: '#111827', marginTop: 2, wordBreak: 'keep-all' }}>{title(sel)}</div>
+                      {selEv?.date && <div style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>{selEv.date}</div>}
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button onClick={async () => setBookings(await fetchBookings())} style={chip(false)}>↻ 새로고침</button>
+                      {all.length > 0 && <button onClick={() => exportBookingsCSV(list, (selEv?.title ?? sel).replace(/[^\p{L}\p{N}]+/gu, '_'))} style={chip(false)}>CSV</button>}
+                      {selIsPast && <button onClick={() => pick(null)} style={chip(false)}>닫기</button>}
                     </div>
                   </div>
-                  {recovering && <div style={{ fontSize: 12, color: '#92400e', marginTop: 10 }}>발송 중… 잠시만요 ({recovering})</div>}
-                  {recoveryMsg && <div style={{ fontSize: 12.5, color: '#0A5F59', marginTop: 10, fontWeight: 600, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{recoveryMsg}</div>}
+                  {all.length > 0 && (
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+                      <span style={pill('#EDFAF8', '#0A5F59')}>확정 {s0.paid.length}건 · {s0.head}명</span>
+                      <span style={pill('#f5f3ff', '#6d28d9')}>{s0.won.toLocaleString()}원</span>
+                      {cnt('pending') > 0 && <span style={pill('#fef3c7', '#92400e')}>입금 대기 {cnt('pending')}</span>}
+                      {anyCheckin && <span style={pill('#D6F5F1', '#0A5F59')}>도착 {s0.paid.filter((b) => b.checked_in_at).length} / {s0.paid.length}</span>}
+                    </div>
+                  )}
                 </div>
-              );
-            })()}
-            {(() => {
-              const paid = bookings.filter((b) => b.status === 'paid');
-              const arrived = paid.filter((b) => b.checked_in_at);
-              const noshow = paid.filter((b) => !b.checked_in_at);
-              const isDayB = (b: Booking) => b.booking_type === 'day';
-              const paidDay = paid.filter(isDayB);
-              const paidStay = paid.filter((b) => !isDayB(b));
-              const sumHead = (a: Booking[]) => a.reduce((s, b) => s + (Number(b.headcount) || 0), 0);
-              const dayHead = sumHead(paidDay), stayHead = sumHead(paidStay);
-              const pill = (bg: string, c: string): React.CSSProperties => ({ fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 9999, background: bg, color: c });
-              const fbtn = (active: boolean, activeBg = '#12A79D'): React.CSSProperties => ({ fontSize: 12, padding: '8px 18px', border: `1.5px solid ${active ? activeBg : '#e5e7eb'}`, borderRadius: 6, background: active ? activeBg : 'none', cursor: 'pointer', color: active ? '#fff' : '#6b7280', fontWeight: 700, fontFamily: "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif" });
-              return (
-                <>
-                  <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={pill('#EDFAF8', '#0A5F59')}>확정 {paid.length}건</span>
-                    <span style={pill('#D6F5F1', '#12A79D')}>도착 {arrived.length}</span>
-                    <span style={pill('#fef3c7', '#C9560F')}>미도착 {noshow.length}</span>
-                  </div>
-                  {/* 유형·인원 요약 (입금확정 기준) */}
-                  <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={pill('#eff6ff', '#1e40af')}>당일권 {paidDay.length}건 · {dayHead}명</span>
-                    <span style={pill('#EDFAF8', '#0A5F59')}>숙박 {paidStay.length}건 · {stayHead}명</span>
-                    <span style={pill('#f5f3ff', '#6d28d9')}>총 입장인원 {dayHead + stayHead}명</span>
-                    <span style={{ fontSize: 11, color: '#9ca3af' }}>(입금확정 기준 · 건수 · 인원 합계)</span>
-                  </div>
-                  <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <button onClick={async () => setBookings(await fetchBookings())} style={{ ...fbtn(false), border: '1.5px solid #12A79D', background: '#EDFAF8', color: '#0A5F59' }}>↻ 새로고침</button>
-                    <span style={{ fontSize: 11, color: '#9ca3af' }}>유형:</span>
-                    <button onClick={() => setBType('all')} style={fbtn(bType === 'all')}>전체</button>
-                    <button onClick={() => setBType('day')} style={fbtn(bType === 'day', '#1e40af')}>당일권</button>
-                    <button onClick={() => setBType('stay')} style={fbtn(bType === 'stay')}>숙박</button>
-                    <span style={{ fontSize: 11, color: '#9ca3af' }}>| 입장:</span>
-                    <button onClick={() => setNoShowOnly(false)} style={fbtn(!noShowOnly)}>전체</button>
-                    <button onClick={() => setNoShowOnly(true)} style={fbtn(noShowOnly, '#F5A524')}>미도착만</button>
-                    <button onClick={exportBookingsCSV} style={{ ...fbtn(false) }}>CSV 내보내기</button>
-                  </div>
-                </>
-              );
-            })()}
-            {(() => {
-              let list = noShowOnly ? bookings.filter((b) => b.status === 'paid' && !b.checked_in_at) : [...bookings];
-              if (bType === 'day') list = list.filter((b) => b.booking_type === 'day');
-              else if (bType === 'stay') list = list.filter((b) => b.booking_type !== 'day');
-              return (
-                <>
-                  <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>표시 <b>{list.length}건</b> {bType === 'day' ? '(당일권)' : bType === 'stay' ? '(숙박)' : ''}{noShowOnly ? ' · 미도착만' : ''}</div>
-                  <div style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, overflow: 'auto' }}>
-                    <BookingTable bookings={list} onUpdate={updateBookingStatus} onSend={sendTicketMail} />
-                  </div>
-                </>
-              );
-            })()}
+                {all.length === 0 ? (
+                  <div style={{ padding: '28px 20px', textAlign: 'center', fontSize: 14, color: '#9ca3af' }}>이 행사에는 아직 예약이 없어요.</div>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '12px 20px', borderBottom: '1px solid #eef1f3', alignItems: 'center' }}>
+                      {([['all', `전체 ${all.length}`], ['pending', `입금 대기 ${cnt('pending')}`], ['paid', `확정 ${cnt('paid')}`], ['cancelled', `취소 ${cnt('cancelled')}`]] as const).map(([k, l]) => <button key={k} onClick={() => setBkStatus(k)} style={chip(bkStatus === k)}>{l}</button>)}
+                      {hasDay && hasStay && <>
+                        <span style={{ width: 1, height: 20, background: '#e5e7eb', margin: '0 4px' }} />
+                        {([['all', '전체 유형'], ['day', '당일권'], ['stay', '숙박']] as const).map(([k, l]) => <button key={k} onClick={() => setBType(k)} style={chip(bType === k)}>{l}</button>)}
+                      </>}
+                      {anyCheckin && <button onClick={() => setNoShowOnly((v) => !v)} style={chip(noShowOnly)}>미도착만</button>}
+                    </div>
+                    <div style={{ overflow: 'auto' }}>
+                      <BookingTable bookings={list} onUpdate={selIsPast ? undefined : updateBookingStatus} onSend={selIsPast ? undefined : sendTicketMail} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {pastKeys.length > 0 && (
+              <div style={{ ...box, overflow: 'hidden' }}>
+                <div style={{ padding: '14px 20px', borderBottom: '1px solid #eef1f3', fontSize: 15, fontWeight: 800, color: '#111827' }}>지난 행사 예약 <span style={{ fontSize: 12, fontWeight: 600, color: '#9ca3af', marginLeft: 6 }}>보관용 · 명단은 눌러서 확인</span></div>
+                {pastKeys.map((k, i) => {
+                  const a = byEv.get(k) ?? []; const t = sum(a); const on = sel === k;
+                  return (
+                    <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 20px', borderTop: i ? '1px solid #eef1f3' : 'none', flexWrap: 'wrap', background: on ? '#f6fbfa' : undefined }}>
+                      <div style={{ flex: 1, minWidth: 200 }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: '#111827' }}>{title(k)}</div>
+                        <div style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>{evOf(k)?.date ? `${evOf(k)?.date} · ` : ''}확정 {t.paid.length}건 · {t.head}명 · {t.won.toLocaleString()}원{a.length - t.paid.length ? ` · 취소 ${a.length - t.paid.length}` : ''}</div>
+                      </div>
+                      <button onClick={() => { pick(on ? null : k); if (!on) window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={chip(on)}>{on ? '보는 중' : '명단 보기'}</button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+          );
+        })()}
 
         {/* ── 클래스 (웰니스 프로그램 신청 명단·금액) ── */}
         {tab === 'classes' && (() => {
