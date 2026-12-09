@@ -10,6 +10,10 @@
     {
       "path": "/api/cron/health",
       "schedule": "30 22 * * *"
+    },
+    {
+      "path": "/api/cron/event-notify",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

@@ -9,6 +9,7 @@ import { buildPastItems } from '@/lib/pastEvents';
 import TodayTodo from '@/components/admin/TodayTodo';
 import NewsletterPanel from '@/components/admin/NewsletterPanel';
 import ConnectionStatus from '@/components/admin/ConnectionStatus';
+import NotifyQueue from '@/components/admin/NotifyQueue';
 
 // Store name constants (maps to API table names)
 const STORES = {
@@ -538,7 +539,7 @@ export default function AdminPage() {
   const saveEvent = async () => {
     if (!editEvent.title?.trim()) { showToast('행사명을 입력해 주세요', true); return; }
     try {
-      const base = { title: editEvent.title || '', date: editEvent.date || '', startDate: editEvent.startDate || null, endDate: editEvent.endDate || null, loc: editEvent.loc || '', desc: editEvent.desc || '', content: editEvent.content || '', status: (editEvent.status || 'upcoming') as EventStatus, link: editEvent.link || '', benefit: editEvent.benefit || '', ctaText: editEvent.ctaText || '신청하기 →', imageData: editEvent.imageData ?? null, images: editEvent.images || [], order: editEvent.order || Date.now(), sellerOpen: !!editEvent.sellerOpen, surveyOpen: !!editEvent.surveyOpen };
+      const base = { title: editEvent.title || '', date: editEvent.date || '', startDate: editEvent.startDate || null, endDate: editEvent.endDate || null, loc: editEvent.loc || '', desc: editEvent.desc || '', content: editEvent.content || '', status: (editEvent.status || 'upcoming') as EventStatus, link: editEvent.link || '', benefit: editEvent.benefit || '', ctaText: editEvent.ctaText || '신청하기 →', imageData: editEvent.imageData ?? null, images: editEvent.images || [], order: editEvent.order || Date.now(), sellerOpen: !!editEvent.sellerOpen, surveyOpen: !!editEvent.surveyOpen, prepItems: editEvent.prepItems?.trim() || null };
       editEvent._key ? await clientDB.put(STORES.EVENT, { ...base, id: editEvent._key }) : await clientDB.add(STORES.EVENT, base);
       setEventModal(false); setEditEvent({});
       setEvents(await clientDB.getAll<EventCard>(STORES.EVENT));
@@ -849,6 +850,7 @@ export default function AdminPage() {
             <p style={{ fontSize: 13, color: '#9ca3af', marginBottom: 28 }}>{new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
             <TodayTodo onGo={(t) => switchTab(t as Tab)} />
             <ConnectionStatus />
+            <NotifyQueue />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 32 }}>
               {[{ label: '문의', num: apps.filter(isInquiry).length, sub: '문의하기 접수' }, { label: '신청', num: apps.filter(a => !isInquiry(a)).length, sub: '교육·메이트쉽' }, { label: '예약', num: bookings.length, sub: '전체 예약' }, { label: '등록 행사', num: events.length, sub: '진행중·예정 포함' }].map(({ label, num, sub }) => (
                 <div key={label} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '22px 24px' }}>
@@ -1841,6 +1843,7 @@ export default function AdminPage() {
                 <div style={fieldStyle}><label style={labelStyle}>시작일 (자동 상태·D-day용)</label><input type="date" value={editEvent.startDate || ''} onChange={(e) => setEditEvent((p) => ({ ...p, startDate: e.target.value }))} style={inputStyle} /></div>
                 <div style={fieldStyle}><label style={labelStyle}>종료일 (지나면 자동 종료)</label><input type="date" value={editEvent.endDate || ''} onChange={(e) => setEditEvent((p) => ({ ...p, endDate: e.target.value }))} style={inputStyle} /></div>
               </div>
+              <div style={fieldStyle}><label style={labelStyle}>준비물 (행사 전날 카톡 안내에 들어가요 · 없으면 &lsquo;없음&rsquo;)</label><input value={editEvent.prepItems || ''} onChange={(e) => setEditEvent((p) => ({ ...p, prepItems: e.target.value }))} placeholder="반려견 물그릇, 간식, 동물등록증" style={inputStyle} /></div>
               <p style={{ fontSize: 11, color: '#9ca3af', margin: '-6px 0 14px', lineHeight: 1.6 }}>※ 시작일/종료일을 채우면 날짜가 지난 뒤 <b>자동으로 &lsquo;지난 행사&rsquo;로 이동</b>하고, 홈 대표행사·D-day가 자동 계산돼요. 하루 행사는 시작일·종료일을 같게 넣으세요.</p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#111', cursor: 'pointer', border: '1.5px solid #e5e7eb', borderRadius: 8, padding: '11px 13px', background: editEvent.sellerOpen ? '#EDFAF8' : '#fff' }}>

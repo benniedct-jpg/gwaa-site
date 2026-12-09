@@ -46,6 +46,7 @@ const MAP: Record<string, string> = {
   map_url:     'mapUrl',
   start_date:  'startDate',
   end_date:    'endDate',
+  prep_items:  'prepItems',
 };
 
 function fromDb(obj: Record<string, unknown>): Record<string, unknown> {

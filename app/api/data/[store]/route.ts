@@ -102,6 +102,7 @@ const MAP: Record<string, string> = {
   endDate:    'end_date',
   sellerOpen: 'seller_open',
   surveyOpen: 'survey_open',
+  prepItems:  'prep_items',
 };
 
 // date 컬럼: 빈 문자열은 null로(Postgres date 저장 오류 방지)

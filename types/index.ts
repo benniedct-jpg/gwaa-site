@@ -36,6 +36,7 @@ export interface EventCard {
   ctaText: string;
   sellerOpen?: boolean;
   surveyOpen?: boolean;
+  prepItems?: string | null;
 }
 
 export interface LookbookItem {
