@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, type Booking } from '@/lib/bookingsDb';
 import { sendReminderEmail } from '@/lib/email';
+import { isBookingOpen } from '@/lib/bookingOpen';
 
 // 공개(고객용): 카드 결제 실패·취소 등으로 미입금(pending) 상태가 된 예약자에게
 // '입금/결제 안내' 메일을 자동 발송한다. 예약 위젯(BookingFlow)이 결제 실패 시 호출.
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!orderId) return NextResponse.json({ ok: false }, { status: 400 });
 
   const { data: booking } = await db().from('bookings').select('*').eq('order_id', orderId).single();
-  if (!booking || booking.status !== 'pending' || !booking.email) {
+  if (!booking || booking.status !== 'pending' || !booking.email || !isBookingOpen(booking.event_id)) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supaConfigured, db, activeBookings, isSiteFree, newOrderId, newTicketToken, type Booking } from '@/lib/bookingsDb';
 import { verifyAdmin } from '@/lib/adminAuth';
 import { sendTicketEmail, sendReminderEmail } from '@/lib/email';
+import { isBookingOpen } from '@/lib/bookingOpen';
 
 function isAdmin(req: NextRequest) {
   return verifyAdmin(req.cookies.get('gwaa_admin_auth')?.value);
@@ -62,7 +63,11 @@ export async function GET(req: NextRequest) {
 // ── POST: 예약 접수(결제 대기 pending 생성) ──
 export async function POST(req: NextRequest) {
   if (!supaConfigured()) return NextResponse.json({ error: 'Supabase 미설정' }, { status: 503 });
-  const body = pick(await req.json() as Record<string, unknown>);
+  const raw = await req.json().catch(() => null);
+  if (!raw || typeof raw !== 'object') return NextResponse.json({ error: '요청 형식이 올바르지 않아요.' }, { status: 400 });
+  const body = pick(raw as Record<string, unknown>);
+  // 예약을 연 행사만 접수(닫힌·없는 행사로 예약을 만들거나 안내 메일을 보내는 것 차단)
+  if (!isBookingOpen(body.event_id)) return NextResponse.json({ error: '지금은 예약을 받지 않는 행사예요.' }, { status: 403 });
   if (!body.name || !body.phone || !body.email) {
     return NextResponse.json({ error: '필수 정보가 누락되었습니다.' }, { status: 400 });
   }

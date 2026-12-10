@@ -7,6 +7,7 @@ import { EventCard } from '@/types';
 import Badge from '@/components/ui/Badge';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import BookingFlow from '@/components/sections/events/BookingFlow';
+import { BOOKING_OPEN_IDS } from '@/lib/bookingOpen';
 import PetscoutContent from '@/components/sections/events/PetscoutContent';
 import SponsorMarquee from '@/components/sections/events/SponsorMarquee';
 import OlimpetContent from '@/components/sections/events/OlimpetContent';
@@ -32,7 +33,7 @@ import { eventRecord, introFor, programsFor } from '@/lib/events/records';
 // 펫스카웃 프로모(라인업·리스·포스터·프로그램) 노출 대상 id
 const BOOKING_EVENT_IDS = [3];
 // 실제 예약·결제 UI(예약버튼·BookingFlow·사이트맵·플로팅바)를 여는 id — 종료로 비활성
-const BOOKING_OPEN_IDS: number[] = [];
+// 서버와 같은 값 — lib/bookingOpen.ts
 // 무료 프로그램 사전예약 폼이 있는 행사 id (GapyeongPreReg 등)
 const PREREG_IDS: number[] = [8];
 // 프리마켓 셀러 모집 중인 행사 (상세페이지에 셀러 모집 CTA 노출)
