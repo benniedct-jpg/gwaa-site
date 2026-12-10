@@ -62,3 +62,6 @@ _video_upload
 scripts/output/
 *.zip
 *.xlsx
+
+# 로컬 DB 백업(개인정보 포함 가능) — 커밋·배포 제외
+backups/

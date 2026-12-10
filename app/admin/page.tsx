@@ -1285,7 +1285,7 @@ export default function AdminPage() {
                     </>
                   )}
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>문구  <span style={{ color: '#9ca3af', fontWeight: 400 }}>({'{이름}'} 은 참가자 이름으로 자동 치환)</span></label>
-                  <textarea value={smsMsg} onChange={(e) => setSmsMsg(e.target.value)} rows={6} placeholder={msgChannel === 'kakao' ? '템플릿에 등록된 내용과 동일하게 입력 (#{이름} 변수 포함)' : '예: [펫스카웃 2026] {이름}님, 9/4(금) 오후 12시부터 입장 가능합니다. 입구 안내 확인 부탁드려요. 문의 033-813-0333'} style={{ ...inp, resize: 'vertical', lineHeight: 1.6 }} />
+                  <textarea value={smsMsg} onChange={(e) => setSmsMsg(e.target.value)} rows={6} placeholder={msgChannel === 'kakao' ? '템플릿에 등록된 내용과 동일하게 입력 (#{이름} 변수 포함)' : '예: [행사명] {이름}님, 내일 오전 10시부터 입장할 수 있어요. 장소와 준비물을 한 번 더 확인해 주세요.'} style={{ ...inp, resize: 'vertical', lineHeight: 1.6 }} />
                   {msgChannel === 'sms' && <div style={{ fontSize: 12, color: '#9ca3af', margin: '6px 0 16px' }}>글자 {smsMsg.length}자 · 약 {bytes}byte → <b style={{ color: bytes > 90 ? '#C9560F' : '#12A79D' }}>{type}</b></div>}
                   {msgChannel === 'kakao' && <div style={{ fontSize: 12, color: '#9ca3af', margin: '6px 0 16px' }}>알림톡 — 카카오채널 친구가 아니어도 발송 가능 (알림톡 기본형)</div>}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
