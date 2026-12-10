@@ -106,6 +106,7 @@ export default function AdminNav({ tab, onTab, onLogout, badges = {} }: { tab: s
         </div>
         <div className="an-mtitle" style={{ fontSize: 15, fontWeight: 800, color: C.ink }}>{labelOf(tab)}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <a href="/staff/checkin" target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: C.sub, textDecoration: 'none', padding: '6px 10px', borderRadius: 8 }}>현장 입장 ↗</a>
           <a href="/" target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: C.sub, textDecoration: 'none', padding: '6px 10px', borderRadius: 8 }}>사이트 보기 ↗</a>
           <button onClick={onLogout} style={{ fontSize: 13, color: C.sub, background: 'none', border: `1px solid ${C.line}`, borderRadius: 8, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>로그아웃</button>
         </div>

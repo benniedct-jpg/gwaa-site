@@ -36,3 +36,24 @@ export function verifyAdmin(token: string | undefined | null): boolean {
     return false;
   }
 }
+
+/** 현장 스태프 세션(입장 처리 전용) — 관리자 권한 없음. 기본 14시간 */
+export function signStaff(ttlSec = 60 * 60 * 14): string {
+  if (!SECRET) throw new Error('ADMIN_SECRET 환경변수가 설정되지 않았습니다.');
+  const p = Buffer.from(JSON.stringify({ t: 's', e: now() + ttlSec })).toString('base64url');
+  return `${p}.${crypto.createHmac('sha256', SECRET).update(p).digest('base64url')}`;
+}
+
+export function verifyStaff(token: string | undefined | null): boolean {
+  if (!SECRET) return false;
+  const parts = (token || '').split('.');
+  if (parts.length !== 2) return false;
+  const [p, sig] = parts;
+  const expect = crypto.createHmac('sha256', SECRET).update(p).digest('base64url');
+  const a = Buffer.from(sig); const b = Buffer.from(expect);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const d = JSON.parse(Buffer.from(p, 'base64url').toString()) as Record<string, unknown>;
+    return d.t === 's' && typeof d.e === 'number' && now() <= (d.e as number);
+  } catch { return false; }
+}
