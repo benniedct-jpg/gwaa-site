@@ -14,10 +14,10 @@ import { siteUrl } from '@/lib/email';
 
 export const NOTIFY_SINCE = process.env.NOTIFY_SINCE || '2026-12-09T18:00:00+09:00';
 
-type Kind = 'receipt' | 'confirmed' | 'day_before' | 'open';
+type Kind = 'receipt' | 'confirmed' | 'day_before' | 'open' | 'renew';
 
 // 뿌리오에 등록·심사 요청한 원문과 똑같아야 한다(공백·줄바꿈 포함).
-export const TEMPLATES: Record<Exclude<Kind, 'open'>, { name: string; env: string; content: string; vars: string[] }> = {
+export const TEMPLATES: Record<Exclude<Kind, 'open' | 'renew'>, { name: string; env: string; content: string; vars: string[] }> = {
   receipt: {
     name: '행사신청접수', env: 'KAKAO_TPL_RECEIPT', vars: ['이름', '행사명', '일시', '금액', '입금기한'],
     content: '#{이름}님, 신청하신 #{행사명} 접수가 완료되었어요.\n일시: #{일시}\n참가비 #{금액}원을 #{입금기한}까지 아래 계좌로 입금해 주세요. 입금 확인 후 신청이 확정돼요.\nNH농협 301-0318-0756-61\n예금주: 사단법인 강원도반려동물협회\n문의: 033-813-0333',
@@ -35,6 +35,13 @@ export const TEMPLATES: Record<Exclude<Kind, 'open'>, { name: string; env: strin
 // 오픈 알림 문자 — 신청자가 그 행사 소식을 받겠다고 동의한 건. 광고성으로 보고 (광고)·수신거부 표기, 21~08시 보류.
 const openSms = (title: string, link: string) =>
   `(광고) [강원도반려동물협회]\n알림 신청하신 「${title}」 모집이 시작됐어요.\n신청: ${link}\n무료거부 gwaa.or.kr/unsubscribe`;
+
+// 회원 갱신 안내(정보성 문자) — 문구: 코덱스(작업기록/codex-회원갱신-문구.md). 자동결제(빌링키) 회원은 정기청구가 처리하므로 제외.
+const RENEW_TEXT: Record<'d30' | 'd7', string> = {
+  d30: '[강원도반려동물협회]\n{이름}님, 회원 멤버십이 {만료일}에 만료될 예정이에요.\n계속 이용을 원하시면 만료 전에 갱신해 주세요.\n갱신 페이지: {링크}',
+  d7: '[강원도반려동물협회]\n{이름}님, 회원 멤버십 만료일({만료일})이 7일 남았어요.\n계속 이용을 원하시면 만료 전에 갱신해 주세요.\n갱신 페이지: {링크}',
+};
+const fill = (t: string, v: Record<string, string>) => t.replace(/\{(이름|만료일|링크)\}/g, (_, k: string) => v[k] ?? '');
 
 const live = () => process.env.NOTIFY_MODE === 'live';
 const KST = 9 * 60 * 60 * 1000;
@@ -140,6 +147,21 @@ async function scanOpen(evs: Map<number, Ev>, now: Date) {
   return n;
 }
 
+// 만료 30일·7일 전(KST 날짜 기준) 활성 회원에게 갱신 안내 — 같은 만료일·같은 단계는 한 번만
+async function scanRenew(now: Date) {
+  const plus = (d: number) => kstYmd(new Date(now.getTime() + d * 86400000));
+  const targets: Record<string, 'd30' | 'd7'> = { [plus(30)]: 'd30', [plus(7)]: 'd7' };
+  const { data } = await db().from('members').select('id,name,phone,expires_at,status,billing_key')
+    .eq('status', 'active').is('billing_key', null).in('expires_at', Object.keys(targets));
+  const rows: Row[] = ((data as Row[]) ?? []).map((m) => {
+    const exp = String(m.expires_at); const step = targets[exp];
+    const [, mm, dd] = exp.split('-').map(Number);
+    return { kind: 'renew', channel: 'sms', dedupe_key: `renew:${m.id}:${exp}:${step}`, phone: normPhone(m.phone), name: firstName(m.name),
+      variables: { 단계: step, 회원id: String(m.id), 만료: exp, 이름: firstName(m.name), 만료일: `${mm}월 ${dd}일`, 링크: `${siteUrl().replace(/^https?:\/\//, '')}/membership/join` } };
+  }).filter((r) => /^01\d{8,9}$/.test(String(r.phone)));
+  return enqueue(rows);
+}
+
 const BACKOFF_MIN = [5, 30, 120];
 
 async function processQueue(evs: Map<number, Ev>, now: Date) {
@@ -164,7 +186,7 @@ async function processQueue(evs: Map<number, Ev>, now: Date) {
       if ((kind === 'receipt' && st !== 'pending') || (kind === 'confirmed' && st !== 'paid')) { await set({ status: 'skipped', last_error: `예약 상태 ${st ?? '없음'}` }); continue; }
     }
     // 누락 정보 재확인(관리자가 채웠으면 변수 갱신 후 진행)
-    if (kind !== 'open') {
+    if (kind !== 'open' && kind !== 'renew') {
       const miss = missing(ev, kind);
       if (miss.length) { await set({ status: 'held', last_error: `행사 정보 누락: ${miss.join(', ')}`, next_attempt_at: new Date(now.getTime() + 30 * 60000).toISOString() }); out.held++; continue; }
       const v = it.variables as Record<string, string>;
@@ -174,7 +196,18 @@ async function processQueue(evs: Map<number, Ev>, now: Date) {
     if (!live()) { await set({ status: 'held', last_error: '드라이런(NOTIFY_MODE≠live) — 실제 발송 안 함', variables: it.variables, next_attempt_at: new Date(now.getTime() + 60 * 60000).toISOString() }); out.held++; continue; }
 
     let ok = false; let err = ''; let config = false;
-    if (kind === 'open') {
+    if (kind === 'renew') {
+      if (isQuietHoursKST(now)) { await set({ status: 'held', last_error: '야간(21~08시) — 아침에 발송', next_attempt_at: new Date(now.getTime() + 30 * 60000).toISOString() }); out.held++; continue; }
+      const v = it.variables as Record<string, string>;
+      // 그사이 갱신했거나 탈퇴·만료됐으면 보내지 않는다
+      const { data: m } = await db().from('members').select('status,expires_at,billing_key').eq('id', v.회원id).maybeSingle();
+      if (!m || (m as Row).status !== 'active' || String((m as Row).expires_at) !== v.만료 || (m as Row).billing_key) { await set({ status: 'skipped', last_error: '이미 갱신·변경됨' }); continue; }
+      if (!smsConfigured()) { config = true; err = '문자 설정 없음'; }
+      else {
+        const r = await sendSms([{ phone: String(it.phone), name: String(it.name) }], fill(RENEW_TEXT[v.단계 as 'd30' | 'd7'] ?? RENEW_TEXT.d30, v), '회원 갱신 안내');
+        ok = r.sent > 0; err = r.errors.join(' / ');
+      }
+    } else if (kind === 'open') {
       if (isQuietHoursKST(now)) { await set({ status: 'held', last_error: '야간(21~08시) — 아침에 발송', next_attempt_at: new Date(now.getTime() + 30 * 60000).toISOString() }); out.held++; continue; }
       // 관리자가 수동으로 이미 보냈거나 수신거부했으면 생략
       const { data: al } = await db().from('event_alerts').select('notified_at,opted_out_at').eq('id', it.event_alert_id).maybeSingle();
@@ -206,11 +239,11 @@ async function processQueue(evs: Map<number, Ev>, now: Date) {
     const attempts = Number(it.attempts) + (configLike ? 0 : 1);
     if (configLike) {
       await set({ status: 'held', last_error: err, next_attempt_at: new Date(now.getTime() + 60 * 60000).toISOString() });
-      await flagSendFailure(kind === 'open' ? '행사 오픈 문자' : '카카오 알림톡', '', err);
+      await flagSendFailure(kind === 'open' ? '행사 오픈 문자' : kind === 'renew' ? '회원 갱신 문자' : '카카오 알림톡', '', err);
       out.held++;
     } else if (attempts >= 3) {
       await set({ status: 'dead', attempts, last_error: err });
-      await flagSendFailure(kind === 'open' ? '행사 오픈 문자' : '카카오 알림톡', String(it.phone), `${TEMPLATES[kind as Exclude<Kind, 'open'>]?.name ?? '오픈 알림'} 3회 실패 — ${err}`);
+      await flagSendFailure(kind === 'open' ? '행사 오픈 문자' : kind === 'renew' ? '회원 갱신 문자' : '카카오 알림톡', String(it.phone), `${kind === 'renew' ? '회원 갱신 안내' : TEMPLATES[kind as Exclude<Kind, 'open' | 'renew'>]?.name ?? '오픈 알림'} 3회 실패 — ${err}`);
       out.failed++;
     } else {
       await set({ status: 'failed', attempts, last_error: err, next_attempt_at: new Date(now.getTime() + BACKOFF_MIN[attempts - 1] * 60000).toISOString() });
@@ -227,6 +260,7 @@ export async function runEventNotify(now = new Date()) {
     bookings: await scanBookings(evs),
     dayBefore: await scanDayBefore(evs, now),
     open: await scanOpen(evs, now),
+    renew: await scanRenew(now),
   };
   const processed = await processQueue(evs, now);
   return { ok: true, mode: live() ? 'live' : 'dry', queued, processed };

@@ -13,6 +13,8 @@ import NotifyQueue from '@/components/admin/NotifyQueue';
 import AdminNav from '@/components/admin/AdminNav';
 import { csvCell } from '@/lib/csv';
 import { eventReadiness } from '@/components/admin/eventReadiness';
+import DepositMatcher from '@/components/admin/DepositMatcher';
+import { downloadEventReport } from '@/components/admin/eventReport';
 import NextEventCard from '@/components/admin/NextEventCard';
 import {
   classBreakdown, isInquiry, appDate, appName, appPhone, Toast, modalOverlayStyle, modalBoxStyle, fieldStyle, labelStyle, inputStyle, btnSave, btnCancel, btnEdit, btnDel, SectionHeader, ImageUploadBox,
@@ -164,9 +166,10 @@ export default function AdminPage() {
   const updateBookingStatus = async (b: Booking, action: 'cancel' | 'confirm') => {
     const label = action === 'cancel' ? '취소' : '입금확정';
     const seat = b.site ? `${b.zone || ''} ${b.site}` : (b.booking_type === 'day' ? '관람권' : (b.zone || '관람권'));
+    const who = `예약 #${b.id} · ${b.name || ''} · 연락처 끝 ${String(b.phone || '').replace(/\D/g, '').slice(-4) || '없음'}\n${b.booking_label || seat} · ${Number(b.amount || 0).toLocaleString()}원`;
     const confirmMsg = action === 'cancel'
-      ? `${b.name || ''}님의 예약(${seat})을(를) 취소 처리할까요?\n취소하면 해당 자리가 즉시 다시 열립니다.`
-      : `${b.name || ''}님의 예약(${seat})을(를) 입금확정하고 입장권(QR) 메일을 발송할까요?\n(${b.email || '이메일 없음'})`;
+      ? `이 예약을 취소할까요?\n\n${who}${b.site ? '\n\n취소하면 해당 자리가 다시 열려요.' : ''}`
+      : `입금을 확인했나요? 확정하면 입장권(QR) 메일이 발송돼요.\n\n${who}\n메일: ${b.email || '이메일 없음(발송 안 됨)'}`;
     if (!confirm(confirmMsg)) return;
     try {
       const res = await fetch('/api/bookings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.id, action }) });
@@ -382,6 +385,19 @@ export default function AdminPage() {
       setApps((prev) => prev.map((x) => (x.id === a.id ? { ...x, replied_at: j.replied_at } : x)));
       showToast(j.replied_at ? '답변 완료로 표시했어요' : '답변 전으로 되돌렸어요');
     } catch { showToast('저장하지 못했어요', true); }
+  };
+
+  // 행사 결과 엑셀 — 예약·셀러·만족도를 모아 집계(개인정보 제외)
+  const exportEventReport = async (ev: EventCard) => {
+    try {
+      showToast('결과 엑셀 만드는 중…');
+      const [bk, sl, sv] = await Promise.all([
+        fetchBookings(), fetchSellers(),
+        fetch(`/api/admin/survey?event_id=${ev.id}`).then((r) => (r.ok ? r.json() : { responses: [] })).then((j) => j.responses ?? []).catch(() => []),
+      ]);
+      await downloadEventReport(ev, bk, sl, sv);
+      showToast('결과 엑셀을 내려받았어요');
+    } catch (e) { showToast(`엑셀 만들기 실패: ${e instanceof Error ? e.message : String(e)}`, true); }
   };
 
   // ─── Event CRUD ───
@@ -918,6 +934,8 @@ export default function AdminPage() {
               </div>
             )}
 
+            {sel && !selIsPast && <DepositMatcher pending={all.filter((b) => b.status === 'pending')} onConfirm={(b) => updateBookingStatus(b, 'confirm')} />}
+
             {!sel ? (
               <div style={{ ...box, padding: '22px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                 <div>
@@ -938,6 +956,7 @@ export default function AdminPage() {
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button onClick={async () => setBookings(await fetchBookings())} style={chip(false)}>↻ 새로고침</button>
                       {all.length > 0 && <button onClick={() => exportBookingsCSV(list, (selEv?.title ?? sel).replace(/[^\p{L}\p{N}]+/gu, '_'))} style={chip(false)}>CSV</button>}
+                      {selEv && <button onClick={() => exportEventReport(selEv)} style={chip(false)}>결과 엑셀</button>}
                       {selIsPast && <button onClick={() => pick(null)} style={chip(false)}>닫기</button>}
                     </div>
                   </div>
@@ -1344,6 +1363,7 @@ export default function AdminPage() {
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button onClick={() => { setEditEvent({ ...ev, _key: ev.id }); setEventModal(true); }} style={btnEdit}>수정</button>
                   <button onClick={() => { setBkEvent(String(ev.id)); setBkStatus('all'); switchTab('bookings'); }} style={btnEdit}>예약 보기</button>
+                  {est !== 'upcoming' && <button onClick={() => exportEventReport(ev)} style={btnEdit}>결과 엑셀</button>}
                   <button onClick={() => deleteEvent(ev.id!)} style={btnDel}>삭제</button>
                   <a href={`/events/${ev.id}`} target="_blank" rel="noopener noreferrer" style={{ ...btnEdit, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>미리보기</a>
                 </div>

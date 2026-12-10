@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 // 관리자 '행사 안내 자동 발송' — 시스템이 알아서 보낸(또는 보류한) 안내 현황. (2026-12-09)
 type Row = { id: number; kind: string; channel: string; event_id: string; phone: string; name: string; status: string; attempts: number; last_error: string | null; sent_at: string | null; created_at: string };
 
-const KIND: Record<string, string> = { receipt: '신청 접수', confirmed: '신청 확정', day_before: '행사 전날', open: '모집 오픈 문자' };
+const KIND: Record<string, string> = { receipt: '신청 접수', confirmed: '신청 확정', day_before: '행사 전날', open: '모집 오픈 문자', renew: '회원 갱신 안내' };
 const STATUS: Record<string, [string, string, string]> = {
   sent: ['발송', '#f0fdf4', '#166534'], queued: ['대기', '#EDFAF8', '#0D7E76'], held: ['보류', '#fffbeb', '#92400e'],
   failed: ['재시도 중', '#fffbeb', '#92400e'], dead: ['실패', '#fef2f2', '#b91c1c'], skipped: ['생략', '#f9fafb', '#6b7280'], expired: ['기한 지남', '#f9fafb', '#6b7280'],
