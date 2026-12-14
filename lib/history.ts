@@ -34,7 +34,7 @@ export const HISTORY: { year: number; items: HistoryItem[] }[] = [
       { date: '2026.09', title: '2026 강릉시 반려동물 문화행사 「올림펫」', host: '강릉시 주최 · 협회 주관', place: '강릉', kind: '축제' },
       { date: '2026.09', title: '2026 Camping with Petscout', place: '강원', kind: '축제' },
       { date: '2026.07–08', title: '고성 썬베드비치 — 반려견 동반 해변 (웰니스고성과 함께)', place: '고성', kind: '축제' },
-      { date: '2026.07', title: '2026 고성군 동물보호센터 방문 및 반려견 양치껌 기부', place: '고성', kind: '공익' },
+      { date: '2026.07', title: '유기동물지원센터 물품 기부', place: '고성', kind: '공익' },
       { date: '2026.07', title: '2026 고성 미션트레킹 & 힐링 비치 (웰니스고성과 함께)', place: '고성', kind: '축제' },
       { date: '2026.06–07', title: '2026 원주시 반려견 산책교육 「햅삐 산책크루」 1기', host: '원주시 주최 · 협회 주관', place: '원주', kind: '교육' },
       { date: '2026', title: '2026 청주시 반려동물 문화행사 「학교종이댕댕댕」', place: '청주', kind: '축제' },
