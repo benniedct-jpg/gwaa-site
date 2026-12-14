@@ -31,7 +31,7 @@ export const EVENT_META: Record<string, EventMeta> = {
   'ev-8': { category: '교육', sort: '20261114', region: '가평' },
   // ── archive_events (지난 행사 기록) ──
   'arc-16': { category: '축제', sort: '20260530', region: '청주', cover: `${I}/chungju-2025/08.webp`, posters: [`${I}/chungju-2025/35.webp`, `${I}/chungju-2025/36.webp`] },
-  'arc-25': { category: '공익', sort: '20260716', region: '고성', cover: `${I}/gosung-shelter-2026/01.webp`, title: '보호견 간식 나눔' },
+  'arc-25': { category: '공익', sort: '20260716', region: '고성', cover: `${I}/gosung-shelter-2026/01.webp`, title: '유기동물 간식 기부' },
   'arc-17': { category: '교육', sort: '20260614', region: '원주', cover: `${I}/walk-edu-2026/01.webp`, posters: [`${I}/walk-edu-2026/26.webp`] },
   'arc-2': { category: '축제', sort: '20251018', region: '고성', cover: `${I}/gosung-trek-2025/01.webp`, title: '미션 도그 트레킹 2025', posters: [`${I}/gosung-trek-2025/31.webp`, `${I}/gosung-trek-2025/32.webp`] },
   'arc-14': { category: '공익', sort: '20251001', region: '가평', cover: `${I}/gapyeong-adopt-2025/01.webp`, title: '유기동물 사회화 교육' },
