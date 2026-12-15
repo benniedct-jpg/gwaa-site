@@ -15,7 +15,7 @@ export function formatKoreanNumber(n: number): string {
 // 상단 메뉴 5개 (2026-12 개편). 기존 페이지(/education·/support·/contact 등)는 그대로 두고 푸터에서 연결.
 // children은 Nav가 쓰지 않지만 NavItem 타입 호환을 위해 남겨 둔다.
 export const NAV_MENU = [
-  { label: '멤버십',    href: '/mateship', children: [
+  { label: '메이트쉽',  href: '/mateship', children: [
     { label: '혜택',      href: '/mateship#benefits' },
     { label: '제휴처',    href: '/mateship#partners' },
     { label: '가입하기',  href: '/mateship#join' },

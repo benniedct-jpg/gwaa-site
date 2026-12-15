@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
     qualities: [75],
     remotePatterns: [{ protocol: 'https', hostname: 'hanvzguytjjmrwbhfoei.supabase.co', pathname: '/storage/v1/object/public/**' }],
   },
+  // 메뉴 이름으로 짐작해 들어오는 주소를 실제 페이지로 연결
+  async redirects() {
+    return [
+      { source: '/guide', destination: '/travel', permanent: true },
+      { source: '/together', destination: '/partners', permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

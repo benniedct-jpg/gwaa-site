@@ -99,7 +99,7 @@ export default function Nav() {
             }}
           />
           <span
-            className="hidden lg:block"
+            className="block"
             style={{
               fontFamily: MONO,
               fontSize: 11,
