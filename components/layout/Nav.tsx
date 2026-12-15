@@ -89,28 +89,6 @@ export default function Nav() {
             style={{ objectFit: 'contain', height: 34, width: 'auto' }}
             priority
           />
-          <span
-            className="hidden lg:block"
-            style={{
-              width: 1,
-              height: 26,
-              background: '#e5e7eb',
-              flexShrink: 0,
-            }}
-          />
-          <span
-            className="block"
-            style={{
-              fontFamily: MONO,
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#6b7280',
-              letterSpacing: '0.02em',
-              lineHeight: 1.5,
-            }}
-          >
-            강원도<br />반려동물협회
-          </span>
         </Link>
 
         {/* Desktop Nav */}
