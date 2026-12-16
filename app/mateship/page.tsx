@@ -44,7 +44,7 @@ export default async function MateshipPage() {
               boxShadow: '0 4px 20px rgba(18,167,157,0.35)',
             }}
           >
-            멤버십 가입하기 →
+            메이트쉽 가입하기 →
           </Link>
           <Link
             href="/mateship#benefits"

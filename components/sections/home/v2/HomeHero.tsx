@@ -27,7 +27,7 @@ export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
           반려동물과 걷고 머물 강원의 자리를 만들어요. 2021년부터 누적 참가자 4만명+와 함께했어요.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <ActionLink href="/mateship#join">멤버십 가입</ActionLink>
+          <ActionLink href="/mateship#join">메이트쉽 가입</ActionLink>
           <ActionLink href={nextEventHref} variant="light">행사 보기</ActionLink>
           <ActionLink href="/travel" variant="ghost-light">여행 코스</ActionLink>
         </div>

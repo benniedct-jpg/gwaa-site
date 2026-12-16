@@ -284,7 +284,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
               boxShadow: '0 4px 16px rgba(18,167,157,0.35)',
             }}
           >
-멤버십 가입하기 · 연회비 120,000원 →
+메이트쉽 가입하기 · 연회비 120,000원 →
           </Link>
         </div>
       )}
@@ -437,7 +437,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                 textDecoration: 'none', whiteSpace: 'nowrap',
               }}
             >
-              멤버십 가입하기 →
+              메이트쉽 가입하기 →
             </Link>
             <Link
               href="tel:033-813-0333"

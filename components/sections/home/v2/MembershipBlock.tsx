@@ -55,7 +55,7 @@ export default function MembershipBlock() {
             </p>
           </div>
           <div className="flex flex-col gap-3">
-            <ActionLink href="/mateship#join" variant="light">멤버십 가입하기</ActionLink>
+            <ActionLink href="/mateship#join" variant="light">메이트쉽 가입하기</ActionLink>
             <ActionLink href="/mateship#benefits" variant="ghost-light">혜택 전체 보기</ActionLink>
           </div>
         </div>

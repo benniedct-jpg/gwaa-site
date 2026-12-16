@@ -182,7 +182,7 @@ export default function SupportPage() {
           메이트쉽 멤버십 가입은 지금 바로 할 수 있어요. 행사 참가 신청은 <Link href="/events" style={{ color: GREEN, fontWeight: 700 }}>행사 페이지</Link>에서 해 주세요.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 28 }}>
-          <Link href="/mateship#join" style={{ display: 'inline-block', padding: '12px 24px', borderRadius: 10, background: GREEN, color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>멤버십 가입은 여기서 →</Link>
+          <Link href="/mateship#join" style={{ display: 'inline-block', padding: '12px 24px', borderRadius: 10, background: GREEN, color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>메이트쉽 가입은 여기서 →</Link>
           <Link href="/events" style={{ display: 'inline-block', padding: '12px 24px', borderRadius: 10, border: `1.5px solid ${GREEN}`, color: GREEN, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>행사 보러가기</Link>
         </div>
       </main>
