@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/terms' },
   title: '이용약관 | GWAA 강원도반려동물협회',
   description: '사단법인 강원도반려동물협회 서비스 이용약관 (회비·후원 포함)',
 };

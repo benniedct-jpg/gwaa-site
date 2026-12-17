@@ -10,6 +10,7 @@ import { MateshipPartner } from '@/types';
 import Eyebrow from '@/components/ui/Eyebrow';
 import CountUp from '@/components/shared/CountUp';
 import { yearsRunning } from '@/lib/gwaa';
+import { MATESHIP_FAQS } from '@/lib/mateship/faqs';
 import { staggerContainer, fadeUp } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import ProposalModal from '@/components/shared/ProposalModal';
@@ -25,17 +26,6 @@ const BENEFITS = [
   { num: '03', icon: '🥩', title: '나투어리베 사료 회원가', desc: '인섹트도그·요세라·레오나르도 등 나투어리베 사료를 회원가로 만나요.', color: 'green' },
   { num: '04', icon: '🎪', title: '행사 소식 먼저 받기', desc: '협회 행사 모집 소식을 회원에게 먼저 알려드려요. 금방 마감되는 행사도 놓치지 않게요.', color: 'green' },
   { num: '05', icon: '🤝', title: '반려인 네트워크', desc: '강원 반려인끼리 모여 정보도, 하루도 나눠요. 혼자보다 같이가 든든하니까요.', color: 'amber' },
-];
-
-const FAQS = [
-  { q: '가입은 어떻게 하나요?', a: '아래 가입하기에서 이름과 연락처를 넣고 연회비를 카드로 결제하면 바로 회원으로 등록돼요. 결제가 끝나면 휴대폰 QR 회원증이 열려요. 궁금한 점은 카카오톡 채널로 물어봐 주세요.' },
-  { q: '가입비가 있나요?', a: '연회비는 120,000원이며 한 번에 결제해요. 가입 후 휴대폰 QR 회원증을 이용할 수 있어요.' },
-  { q: '어디서 혜택을 받을 수 있어요?', a: '강릉 세인트존스 호텔, 원주 인터불고 호텔, 평창 휘닉스파크, 나투어리베 사료(인섹트도그·요세라·레오나르도 등)에서 받으실 수 있어요. 협회 소속 훈련사의 어질리티 클럽도 회원가(월 300,000원)로 이용할 수 있어요.' },
-  { q: '우리 애가 대형견인데, 가입에 제한이 있나요?', a: '가입에는 아무 제한이 없어요. 다만 가게마다 입장 기준이 조금씩 달라서, 방문 전에 한 번 확인해 주시면 좋아요.' },
-  { q: '혜택은 언제부터 쓸 수 있나요?', a: '가입이 확인되면 폰에서 바로 쓰는 디지털 회원증(QR)을 발급해 드려요. 실물 카드 없이, 제휴처에서 QR만 보여주면 끝이에요.' },
-  // 수현 확인(2026-12-07): 결제 후 7일 이내·혜택 미사용 시 전액 환불, 이후 환불 없음. 해지해도 남은 기간까지 혜택 유지.
-  { q: '환불이나 해지는 어떻게 돼요?', a: '결제 후 7일 이내이고 회원 혜택을 한 번도 쓰지 않았다면 전액 환불해 드려요. 그 이후에는 환불되지 않아요. 해지는 언제든 할 수 있고, 해지해도 남은 기간까지 혜택은 그대로 쓸 수 있어요.' },
-  { q: '사료 회원가는 어떻게 받아요?', a: '로그인 후 디지털 회원증 화면에서 회원 전용 할인가로 구매하실 수 있어요. 비회원에게 새어나가지 않도록 회원만 접근하는 방식이라, 혜택은 오롯이 식구들 몫이에요.' },
 ];
 
 const CALC_ITEMS = [
@@ -206,10 +196,12 @@ function FAQAccordion() {
         </motion.div>
 
         <div style={{ maxWidth: 720 }}>
-          {FAQS.map((faq, i) => (
+          {MATESHIP_FAQS.map((faq, i) => (
             <motion.div key={i} variants={fadeUp} custom={i * 0.04} style={{ borderBottom: '1px solid #e5e7eb', overflow: 'hidden' }}>
               <button
                 onClick={() => setOpen(open === i ? null : i)}
+                aria-expanded={open === i}
+                aria-controls={`mateship-faq-${i}`}
                 style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 0', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
               >
                 <span style={{ fontSize: 14, color: '#111', fontWeight: 500, lineHeight: 1.5 }}>{faq.q}</span>
@@ -220,19 +212,17 @@ function FAQAccordion() {
                   +
                 </motion.span>
               </button>
-              <AnimatePresence>
-                {open === i && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, paddingBottom: 18 }}>{faq.a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* 답변은 닫혀 있어도 HTML에 둔다(검색엔진·AI가 첫 HTML에서 읽는다) */}
+              <motion.div
+                id={`mateship-faq-${i}`}
+                initial={false}
+                animate={{ height: open === i ? 'auto' : 0, opacity: open === i ? 1 : 0 }}
+                transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                style={{ overflow: 'hidden' }}
+                aria-hidden={open !== i}
+              >
+                <p style={{ fontSize: 14, color: '#374151', lineHeight: 1.6, paddingBottom: 18 }}>{faq.a}</p>
+              </motion.div>
             </motion.div>
           ))}
         </div>
@@ -386,7 +376,7 @@ export default function MateshipContent({ initialData }: { initialData?: Mateshi
                 <div style={{ fontFamily: MONO, fontSize: 11, color: '#12A79D', letterSpacing: '0.1em', fontWeight: 700, marginBottom: 8 }}>FOR BUSINESSES</div>
                 <h3 style={{ fontFamily: BEBAS, fontSize: isMobile ? 24 : 30, color: '#111', letterSpacing: '0.02em', margin: '0 0 6px' }}>함께할 브랜드, 찾고 있어요</h3>
                 <p style={{ fontSize: 13.5, color: '#374151', lineHeight: 1.6, margin: 0, wordBreak: 'keep-all' }}>
-                  반려동물 · 여행 · 캠핑 · 펫푸드 브랜드라면, 4만 반려인과 이어드릴게요. 먼저 손 내밀어 주시면 바로 연락드릴게요.
+                  2021년부터 협회 행사에 누적 4만 명 이상이 참가했어요. 메이트쉽 회원에게 혜택을 제공할 제휴처를 찾고 있어요.
                 </p>
               </div>
               <button

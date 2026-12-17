@@ -4,10 +4,21 @@ import SeoTags from '@/components/ui/SeoTags';
 import MateshipContent from '@/components/sections/mateship/MateshipContent';
 import { fetchStore } from '@/lib/db/serverFetch';
 import { MateshipPartner } from '@/types';
+import { MATESHIP_FAQS } from '@/lib/mateship/faqs';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: MATESHIP_FAQS.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 
 export const revalidate = 60;
 
 export const metadata = {
+  alternates: { canonical: '/mateship' },
   title: '메이트쉽 | GWAA 강원도반려동물협회',
   description: '강원도반려동물협회 메이트쉽 멤버십. 제휴처 회원가, 협회 행사 우선 안내, 휴대폰 QR 회원증을 이용해요.',
   openGraph: {
@@ -26,6 +37,7 @@ export default async function MateshipPage() {
   const partners = await fetchStore<MateshipPartner>('mateship_partners');
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} />
       <PageHero
         eyebrow="GWAA MATESHIP"
         title="강원의 반려생활"

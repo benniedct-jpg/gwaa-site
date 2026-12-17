@@ -3,6 +3,7 @@ import SellersClient, { OpenEvent } from './SellersClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
+  alternates: { canonical: '/sellers' },
   title: '프리마켓 셀러 모집 · 신청 | GWAA 강원도반려동물협회',
   description: '반려동물 문화행사 프리마켓 셀러를 모집합니다. 온라인으로 간편하게 신청하세요.',
 };

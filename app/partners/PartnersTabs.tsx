@@ -41,7 +41,6 @@ const CONTENT: Record<Tab, {
 export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [open, setOpen] = useState(false);
-  const c = CONTENT[tab];
 
   const TABS = Object.keys(CONTENT) as Tab[];
   // 좌우 화살표·Home·End로 탭 이동(WAI-ARIA 탭 패턴)
@@ -87,7 +86,7 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
                   id={`tab-${t}`}
                   role="tab"
                   aria-selected={active}
-                  aria-controls="partners-panel"
+                  aria-controls={`partners-panel-${t}`}
                   tabIndex={active ? 0 : -1}
                   onClick={() => selectTab(t)}
                   onKeyDown={onTabKey}
@@ -102,7 +101,11 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
         </div>
       </section>
 
-      <section id="partners-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="px-5 py-14 md:px-10 md:py-20 lg:px-15">
+      {/* 두 탭의 내용을 모두 HTML에 둔다(가려진 탭은 hidden) — 기업 협찬 안내도 /partners 첫 HTML에서 읽힌다 */}
+      {TABS.map((t) => {
+        const c = CONTENT[t];
+        return (
+      <section key={t} id={`partners-panel-${t}`} role="tabpanel" aria-labelledby={`tab-${t}`} tabIndex={0} hidden={tab !== t} className="px-5 py-14 md:px-10 md:py-20 lg:px-15">
         <div className="mx-auto max-w-(--content-max)">
           <h2 className="font-heading text-[clamp(22px,2.6vw,32px)] leading-snug font-extrabold tracking-[-0.03em] text-balance text-ink">{c.title}</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-pretty text-ink-soft">{c.lead}</p>
@@ -142,6 +145,8 @@ export default function PartnersTabs({ initialTab }: { initialTab: Tab }) {
           </div>
         </div>
       </section>
+        );
+      })}
 
       <ProposalModal kind={tab === 'sponsor' ? 'sponsor' : 'mateship'} open={open} onClose={() => setOpen(false)} />
     </div>

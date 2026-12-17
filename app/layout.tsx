@@ -38,7 +38,7 @@ const gothicA1 = Gothic_A1({
 const GOOGLE_SITE_VERIFICATION = '';
 const NAVER_SITE_VERIFICATION = 'e994b14322c2982f97b845e46c9fc2ab0355cbbb';
 
-// Organization 구조화데이터 — GWAA 브랜드 중심 · 전국 활동 톤 (협회 주소는 넣지 않음 · AI 검색 인용 최적화)
+// Organization 구조화데이터 — 확정 사실만(활동 지역 = 실제 행사 개최 지역). 협회 주소는 넣지 않음
 const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -49,7 +49,7 @@ const orgJsonLd = {
   email: 'ganimal1@naver.com',
   telephone: '+82-33-813-0333',
   description: 'GWAA(강원도반려동물협회)는 반려견과 함께하는 캠핑·트레킹·축제와 반려동물 교육을 기획·운영하는 비영리 단체입니다.',
-  areaServed: '대한민국',
+  areaServed: ['강원특별자치도', '경기도 가평군', '충청북도 청주시'],
   knowsAbout: ['반려동물 문화행사', '반려견 동반 캠핑', '반려동물 페스티벌', '반려동물 교육', '펫 웰니스'],
   sameAs: [
     'https://www.instagram.com/gangwon_animal/',
@@ -59,7 +59,6 @@ const orgJsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://gwaa.or.kr'),
-  alternates: { canonical: '/' },
   verification: {
     ...(GOOGLE_SITE_VERIFICATION ? { google: GOOGLE_SITE_VERIFICATION } : {}),
     ...(NAVER_SITE_VERIFICATION ? { other: { 'naver-site-verification': NAVER_SITE_VERIFICATION } } : {}),
@@ -71,7 +70,6 @@ export const metadata: Metadata = {
     title: 'GWAA 강원도반려동물협회 — 반려견과 떠나는 캠핑·트레킹·축제',
     description: '반려견과 떠나는 캠핑, 트레킹, 축제 — GWAA가 기획한 행사는 강원 곳곳에서 시작됩니다.',
     type: 'website',
-    url: 'https://gwaa.or.kr',
   },
 };
 

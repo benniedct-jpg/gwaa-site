@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/guide', destination: '/travel', permanent: true },
       { source: '/together', destination: '/partners', permanent: true },
+      // 제휴처 상세(지난 요금표)는 닫아 둔 화면 — 주소로 직접 들어오면 혜택 안내로 보낸다
+      { source: '/mateship/:id', destination: '/mateship#benefits', permanent: false },
     ];
   },
   async headers() {
@@ -42,6 +44,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       { source: '/pg-test', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/membership/card', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/admin', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },

@@ -10,6 +10,7 @@ import { fetchStore } from '@/lib/db/serverFetch';
 import type { EventCard, MateshipPartner } from '@/types';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   title: 'GWAA 강원도반려동물협회',
   description: '반려동물과 함께하는 강원도를 만드는 사단법인. 행사·반려 여행 코스·메이트쉽 멤버십. 2021년부터 누적 참가자 4만명+.',
   openGraph: {

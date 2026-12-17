@@ -5,6 +5,7 @@ import { EventCard, ArchiveEvent } from '@/types';
 export const revalidate = 60;
 
 export const metadata = {
+  alternates: { canonical: '/events' },
   title: '행사 | GWAA 강원도반려동물협회',
   description: '2021년부터 해마다 이어온 강원도반려동물협회 행사. 원주·강릉·고성·삼척·인제와 가평·청주의 축제·교육·여름 시즌·공익 활동 기록과 다음 행사 소식.',
   openGraph: {

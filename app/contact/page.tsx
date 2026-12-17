@@ -2,6 +2,7 @@ import PageHero from '@/components/shared/PageHero';
 import ContactContent from '@/components/sections/contact/ContactContent';
 
 export const metadata = {
+  alternates: { canonical: '/contact' },
   title: '문의하기 | GWAA 강원도반려동물협회',
   description: '강원도반려동물협회 문의 — 카카오채널, 전화, 이메일로 문의하세요. 033-813-0333',
   openGraph: {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/refund' },
   title: '환불 정책 | GWAA 강원도반려동물협회',
   description: '사단법인 강원도반려동물협회 회비·후원금 환불 및 정기결제 해지 정책',
 };

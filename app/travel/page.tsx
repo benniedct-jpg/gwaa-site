@@ -5,6 +5,7 @@ import TravelContent from '@/components/sections/travel/TravelContent';
 export const revalidate = 60;
 
 export const metadata = {
+  alternates: { canonical: '/travel' },
   title: '강원 반려 가이드 | GWAA 강원도반려동물협회',
   description: '강원 반려 여행 코스부터 야간 응급 거점까지. 행사 현장 근처 여행 코스, 24시간 동물병원 빠른 연결.',
   openGraph: {

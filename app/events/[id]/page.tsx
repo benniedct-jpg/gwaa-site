@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { dbGet } from '@/lib/db/serverDB';
-import { fetchStore } from '@/lib/db/serverFetch';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getEventCard, parseId } from '@/lib/events/serverLookup';
+import { effectiveStatus } from '@/lib/eventStatus';
 import { EventCard } from '@/types';
 import EventDetailClient from './EventDetailClient';
 
@@ -9,47 +9,23 @@ export const revalidate = 60;
 
 const SITE = 'https://gwaa.or.kr';
 
-const MAP: Record<string, string> = {
-  image_data: 'imageData', image_data2: 'imageData2', tag_color: 'tagColor',
-  link_text: 'linkText', date_text: 'date', location: 'loc', description: 'desc',
-  pet_info: 'petInfo', type_label: 'typeLabel', is_partner: 'isPartner',
-  is_main: 'isMain', cta_text: 'ctaText',
-  start_date: 'startDate', end_date: 'endDate', seller_open: 'sellerOpen', survey_open: 'surveyOpen',
-};
-function fromDb(obj: Record<string, unknown>) {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) out[MAP[k] ?? k] = v;
-  return out;
-}
-
-function isConfigured() {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  return !!(url && process.env.SUPABASE_SERVICE_ROLE_KEY);
-}
-
-// 행사 로딩 (본문·메타데이터 공용)
-async function getEvent(id: number): Promise<EventCard | null> {
-  if (isConfigured()) {
-    try {
-      const row = await dbGet('event_cards', id);
-      return row ? (fromDb(row as Record<string, unknown>) as unknown as EventCard) : null;
-    } catch {
-      return null;
-    }
-  }
-  const all = await fetchStore<EventCard>('event_cards');
-  return all.find((e) => e.id === id) ?? null;
+// 행사 로딩 (본문·메타데이터 공용). 메타데이터는 조회 실패 때도 페이지를 깨지 않게 null로 받는다
+async function getEventSafe(raw: string): Promise<EventCard | null> {
+  const parsed = parseId(raw);
+  if (!parsed) return null;
+  try { return await getEventCard(parsed.id); } catch { return null; }
 }
 
 // 행사별 SEO 보강값 (정밀 Event 리치결과용 · 날짜/장소/가격/큐레이션설명/FAQ) — 필요 행사만 등록
 type EventSeo = {
   start?: string; end?: string; venue?: string; address?: string; price?: number;
   region?: string; desc?: string; faqs?: { q: string; a: string }[];
+  host?: string; // 주최 기관(지자체). 협회는 주관으로 함께 표기
 };
 const EVENT_SEO: Record<number, EventSeo> = {
   5: {
     start: '2026-10-17T10:00:00+09:00', end: '2026-10-17T17:00:00+09:00',
-    venue: '로아노크광장', address: '강원특별자치도 원주시 봉산동 899-2', price: 0, region: '강원 원주',
+    host: '원주시', venue: '로아노크광장', address: '강원특별자치도 원주시 봉산동 899-2', price: 0, region: '강원 원주',
     desc: '10월 17일(토) 원주 로아노크광장 반려동물 문화행사 웰니스클럽 — 웰니스 클래스, 오프리쉬 놀이터, 스탬프 투어, 셀러부스 18팀. 입장 무료. 주최 원주시·주관 GWAA.',
     faqs: [
       { q: '2026 웰니스클럽은 언제, 어디서 열렸나요?', a: '2026년 10월 17일(토) 10:00~17:00, 강원 원주 로아노크광장(원주시 봉산동 899-2) 일원에서 열렸어요.' },
@@ -61,7 +37,7 @@ const EVENT_SEO: Record<number, EventSeo> = {
   },
   4: {
     start: '2026-09-13T10:00:00+09:00', end: '2026-09-13T17:00:00+09:00',
-    venue: '강릉종합운동장 야외공연장', address: '강원특별자치도 강릉시', price: 0, region: '강원 강릉',
+    host: '강릉시', venue: '강릉종합운동장 야외공연장', address: '강원특별자치도 강릉시', price: 0, region: '강원 강릉',
     desc: '9월 13일(일), 강원 강릉. 2026 강릉시 반려동물 문화행사 「올림펫」 — 독스포츠 국가대표 도그쇼, 펫캐스트라 콘서트, 반려동물 운동회, 오프리쉬 놀이터, 프리마켓·체험부스, 무료 건강검진·동물등록. 누구나 무료 참여. 주최 강릉시·주관 GWAA.',
     faqs: [
       { q: '2026 올림펫은 언제, 어디서 열렸나요?', a: '2026년 9월 13일(일) 10:00~17:00, 강릉종합운동장 야외공연장에서 열렸어요.' },
@@ -76,7 +52,7 @@ const EVENT_SEO: Record<number, EventSeo> = {
   },
   8: {
     start: '2026-11-14T11:00:00+09:00', end: '2026-11-14T17:00:00+09:00',
-    venue: '가평뮤직빌리지 음악역 1939', address: '경기도 가평군 가평읍 가평역길 12', price: 0, region: '경기 가평',
+    host: '가평군', venue: '가평뮤직빌리지 음악역 1939', address: '경기도 가평군 가평읍 가평역길 12', price: 0, region: '경기 가평',
     desc: '11월 14일(토) 가평 음악역 1939 — 레트로 바이닐 음악과 반려견이 함께한 하루. 멍다방 신청곡·어쿠스틱 라이브·7080 공연·빙고·댕댕자랑, 무료 체험 워크숍(샴푸·치약·케이크·달고나 만들기), 셀러부스·푸드트럭·피크닉존. 입장 무료. 주최 가평군·주관 GWAA.',
     faqs: [
       { q: '멍춘선 1939는 언제, 어디서 열리나요?', a: '2026년 11월 14일(토) 11:00~17:00, 경기도 가평 가평뮤직빌리지 음악역 1939(구 가평역 터)에서 열립니다.' },
@@ -113,8 +89,8 @@ function cleanLoc(loc?: string): string {
 // ── 행사별 동적 메타데이터 (§E 규칙: 행사명·지역·혜택 강조 / 협회 주소 미노출) ──
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const event = await getEvent(Number(id));
-  if (!event) return { title: '행사를 찾을 수 없어요 | 강원도반려동물협회' };
+  const event = await getEventSafe(id);
+  if (!event) return { title: '행사를 찾을 수 없어요 | 강원도반려동물협회', robots: { index: false, follow: true } };
 
   const seo = EVENT_SEO[Number(id)] || {};
   const region = seo.region || cleanLoc(event.loc);
@@ -140,51 +116,64 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const numId = Number(id);
-  const event = await getEvent(numId);
+  const parsed = parseId(id);
+  if (!parsed) notFound();
+  // '/events/0008' 같은 다른 표기는 정식 주소로 모은다
+  if (!parsed.canonical) permanentRedirect(`/events/${parsed.id}`);
+  const numId = parsed.id;
+  const event = await getEventCard(numId);
+  if (!event) notFound();
 
-  if (!event) {
-    return (
-      <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        <div style={{ fontFamily: "'Bebas Neue',cursive", fontSize: 48, color: '#111' }}>행사를 찾을 수 없어요</div>
-        <Link href="/events" style={{ padding: '10px 24px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>← 행사 목록으로</Link>
-      </div>
-    );
-  }
-
-  // ── Event 구조화데이터(JSON-LD) — 구글/네이버 행사 리치결과 (행사 장소·명·혜택 강조) ──
+  // ── Event 구조화데이터(JSON-LD) — 화면에 있는 확인된 사실만 (행사 장소·명·주최) ──
   const seo = EVENT_SEO[numId] || {};
+  const url = `${SITE}/events/${numId}`;
   const img = absUrl(event.imageData || (Array.isArray(event.images) ? event.images[0] : undefined));
-  // 날짜: EVENT_SEO 우선 → DB start_date/end_date 자동 폴백(모든 행사가 날짜 리치결과 확보)
-  const startDate = seo.start || (event.startDate ? `${event.startDate}T10:00:00+09:00` : undefined);
-  const endDate = seo.end || (event.endDate ? `${event.endDate}T17:00:00+09:00` : undefined);
+  // 날짜: EVENT_SEO(시각까지 확인) 우선 → DB start_date/end_date는 날짜만(시각을 지어내지 않는다)
+  const startDate = seo.start || event.startDate || undefined;
+  const endDate = seo.end || event.endDate || undefined;
+  const ended = effectiveStatus(event) === 'ended';
+  const place = seo.venue || cleanLoc(event.loc);
+  const gwaa = { '@type': 'Organization', name: '사단법인 강원도반려동물협회 (GWAA)', url: SITE };
   const jsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org', '@type': 'Event',
+    '@type': 'Event',
     name: event.title,
     description: (event.desc || '').replace(/\s+/g, ' ').trim().slice(0, 300) || undefined,
-    url: `${SITE}/events/${numId}`,
+    url,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     ...(startDate ? { startDate } : {}),
     ...(endDate ? { endDate } : {}),
     ...(img ? { image: [img] } : {}),
-    location: {
-      '@type': 'Place',
-      name: seo.venue || cleanLoc(event.loc) || '강원특별자치도',
-      address: seo.address || { '@type': 'PostalAddress', addressRegion: '강원특별자치도', addressCountry: 'KR' },
-    },
-    organizer: { '@type': 'Organization', name: 'GWAA (강원도반려동물협회)', url: SITE },
-    ...(seo.price != null ? {
+    ...(place ? {
+      location: {
+        '@type': 'Place',
+        name: place,
+        ...(seo.address ? { address: seo.address } : {}),
+      },
+    } : {}),
+    // 지자체가 주최하고 협회가 주관한 행사는 둘 다 적는다
+    organizer: seo.host ? [{ '@type': 'GovernmentOrganization', name: seo.host }, gwaa] : gwaa,
+    // 끝난 행사는 참가 신청 정보(Offer)를 내지 않는다
+    ...(seo.price != null && !ended ? {
       offers: {
         '@type': 'Offer', price: seo.price, priceCurrency: 'KRW',
-        url: `${SITE}/events/${numId}`, availability: 'https://schema.org/InStock',
+        url, availability: 'https://schema.org/InStock',
       },
     } : {}),
   };
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '홈', item: SITE },
+      { '@type': 'ListItem', position: 2, name: '행사', item: `${SITE}/events` },
+      { '@type': 'ListItem', position: 3, name: event.title, item: url },
+    ],
+  };
+  const ld = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
 
   // ── FAQ 구조화데이터(JSON-LD) — AI 검색·구글 FAQ 리치결과 (등록된 행사만) ──
   const faqJsonLd = seo.faqs?.length ? {
-    '@context': 'https://schema.org', '@type': 'FAQPage',
+    '@type': 'FAQPage',
     mainEntity: seo.faqs.map((f) => ({
       '@type': 'Question', name: f.q,
       acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -193,8 +182,10 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ld({ '@context': 'https://schema.org', '@graph': [jsonLd, breadcrumb, ...(faqJsonLd ? [faqJsonLd] : [])] }) }}
+      />
       <EventDetailClient event={event} />
     </>
   );

@@ -3,6 +3,7 @@ import SeoTags from '@/components/ui/SeoTags';
 import AboutContent from '@/components/sections/about/AboutContent';
 
 export const metadata = {
+  alternates: { canonical: '/about' },
   title: '협회 소개 | GWAA 강원도반려동물협회',
   description: '2021년부터 강원도 반려동물 문화를 이끌어온 사단법인 강원도반려동물협회 GWAA를 소개합니다.',
   openGraph: {

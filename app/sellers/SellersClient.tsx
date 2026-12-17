@@ -87,7 +87,7 @@ export default function SellersClient({ events }: { events: OpenEvent[] }) {
     return (
       <div style={wrap}><div style={{ ...card, padding: '40px 24px', textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 12 }}>🛍️</div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: '#111', marginBottom: 8 }}>현재 모집 중인 셀러가 없어요</div>
+        <h1 style={{ fontSize: 18, fontWeight: 800, lineHeight: 'normal', color: '#111', margin: '0 0 8px' }}>현재 모집 중인 셀러가 없어요</h1>
         <div style={{ fontSize: 14, color: '#6b7280', lineHeight: 1.7 }}>다음 프리마켓 셀러 모집을 준비 중입니다.<br />문의 033-813-0333</div>
       </div></div>
     );
@@ -118,7 +118,7 @@ export default function SellersClient({ events }: { events: OpenEvent[] }) {
     <div style={wrap}><div style={card}>
       <div style={{ background: GREEN_DK, padding: '26px 22px', textAlign: 'center' }}>
         <div style={{ color: '#BFF3EC', fontSize: 11, letterSpacing: '0.18em', fontWeight: 700 }}>FLEA MARKET · SELLER</div>
-        <div style={{ fontFamily: BEBAS, color: '#fff', fontSize: 27, letterSpacing: '0.02em', marginTop: 6 }}>프리마켓 셀러 모집</div>
+        <h1 style={{ fontFamily: BEBAS, color: '#fff', fontSize: 27, fontWeight: 400, lineHeight: 'normal', letterSpacing: '0.02em', margin: '6px 0 0' }}>프리마켓 셀러 모집</h1>
         <div style={{ color: 'rgba(255,255,255,0.78)', fontSize: 12.5, marginTop: 5 }}>후원물품 제공 시 참가비 무료 · 또는 참가비 2만원</div>
       </div>
       <div style={{ padding: '22px 22px 28px' }}>

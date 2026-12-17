@@ -99,7 +99,7 @@ export default function JoinClient() {
     <div style={wrap}><div style={card}>
       <div style={{ background: GREEN_DK, padding: '28px 22px', textAlign: 'center' }}>
         <div style={{ color: '#BFF3EC', fontSize: 11, letterSpacing: '0.18em', fontWeight: 700 }}>GWAA MEMBERSHIP</div>
-        <div style={{ fontFamily: BEBAS, color: '#fff', fontSize: 28, letterSpacing: '0.02em', marginTop: 6 }}>메이트쉽 가입</div>
+        <h1 style={{ fontFamily: BEBAS, color: '#fff', fontSize: 28, fontWeight: 400, lineHeight: 'normal', letterSpacing: '0.02em', margin: '6px 0 0' }}>메이트쉽 가입</h1>
         <div style={{ color: 'rgba(255,255,255,0.82)', fontSize: 13, marginTop: 6 }}>월 <b style={{ color: '#fff' }}>1만원</b> 꼴 · 연 {FEE.toLocaleString()}원 일시결제 · 1년 혜택</div>
       </div>
       <div style={{ padding: '22px 22px 28px' }}>

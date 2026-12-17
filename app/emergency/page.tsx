@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/emergency' },
   title: '강원 반려동물 응급 가이드 — 야간·24시 동물병원 | GWAA 강원도반려동물협회',
   description:
     '강원도 반려동물 응급 가이드. 심야 응급 거점(춘천·원주)과 권역별 이동 길잡이, 지금 바로 병원에 가야 하는 증상, 위험 음식·중독 대처, 상황별 응급처치 12가지.',
