@@ -259,3 +259,28 @@ export async function sendTicketEmail(b: Booking, token: string): Promise<{ sent
   if (!to) return { sent: false, reason: '수신 이메일 없음' };
   return sendMailRaw(to, '[펫스카웃 2026] 입장권이 발급되었습니다', ticketEmailHtml(b, token));
 }
+
+// 새 문의·제안이 들어오면 협회 메일로 알린다(관리자 화면을 열어 보지 않아도 알 수 있게).
+// 받는 주소: ADMIN_NOTIFY_EMAIL(없으면 info@gwaa.or.kr). 발송 실패는 sendMailRaw가 '오늘 할 일'에 남긴다.
+const INQUIRY_LABELS: [string, string][] = [
+  ['kind', '구분'], ['course', '문의 종류'], ['category', '분류'], ['name', '이름'], ['phone', '연락처'], ['contact', '연락처'],
+  ['email', '이메일'], ['region', '지역'], ['link', '링크'],
+];
+export async function sendInquiryNotice(store: 'applications' | 'proposals', body: Record<string, unknown>) {
+  const to = process.env.ADMIN_NOTIFY_EMAIL || 'info@gwaa.or.kr';
+  const title = store === 'applications' ? '문의·신청' : '회원사·협찬 제안';
+  const val = (k: string) => String(body[k] ?? '').trim();
+  const rows = INQUIRY_LABELS.filter(([k]) => val(k))
+    .map(([k, l]) => `<tr><td style="padding:7px 12px 7px 0;color:#6b7280;font-size:13px;white-space:nowrap;vertical-align:top">${l}</td><td style="padding:7px 0;font-size:14px;color:#111">${esc(val(k))}</td></tr>`).join('');
+  const when = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+  const html = `<div style="font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;max-width:520px;line-height:1.7;color:#111">
+    <h2 style="font-size:18px;margin:0 0 4px">새 ${title}가 접수됐어요</h2>
+    <div style="font-size:13px;color:#6b7280;margin-bottom:14px">${when}</div>
+    <table style="border-collapse:collapse;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;width:100%">${rows}</table>
+    ${val('message') ? `<div style="margin-top:14px;padding:14px;background:#f4f6f5;border-radius:10px;font-size:14px;white-space:pre-wrap">${esc(val('message'))}</div>` : ''}
+    <p style="margin-top:18px;font-size:13px"><a href="${siteUrl()}/admin" style="color:#0D7E76;font-weight:700">관리자 화면에서 보기</a></p>
+  </div>`;
+  const who = val('name') || '이름 없음';
+  const what = val('course') || val('category') || val('kind');
+  return sendMailRaw(to, `[GWAA ${title}] ${who}${what ? ` · ${what}` : ''}`, html);
+}

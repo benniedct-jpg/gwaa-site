@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { dbGetAll, dbGet, dbInsert, dbUpsert, dbDelete, TableName } from '@/lib/db/serverDB';
 import { DEFAULTS, DEFAULT_HASHTAGS } from '@/lib/db/defaults';
 import { verifyAdmin } from '@/lib/adminAuth';
@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs';
 import path from 'path';
 import { submitLimit } from '@/lib/security/rateLimit';
+import { sendInquiryNotice } from '@/lib/email';
 
 // 스토어 변경 시 즉시 갱신할 공개 페이지 (관리자 저장 → 사이트 즉시 반영)
 const REVALIDATE_PATHS: Record<string, string[]> = {
@@ -243,6 +244,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sto
     const row = toDb(body);
     const result = await dbInsert(store, row);
     revalidateStore(store);
+    // 방문자가 보낸 문의·제안은 협회 메일로 알림(응답을 늦추지 않게 응답 뒤에 발송)
+    if (isPublicSubmit && !isAuthorized(req) && (store === 'applications' || store === 'proposals')) {
+      after(() => sendInquiryNotice(store, body).catch(() => {}));
+    }
     return NextResponse.json(fromDb(result as Record<string, unknown>));
   } catch (e) {
     console.error('[api/data]', e);
