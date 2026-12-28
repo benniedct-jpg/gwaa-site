@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FRIENDS_ENABLED } from '@/lib/friends/shared';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
@@ -28,7 +29,17 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
         <ul>
           <li>이름, 연락처, 이메일, (해당 시) 반려동물 정보</li>
         </ul>
-        <p><b>다. 자동 수집</b> : 서비스 이용 기록, 접속 로그 (부정 이용 방지·서비스 운영 목적)</p>
+        {FRIENDS_ENABLED && (
+          <>
+            <p><b>다. 무료 회원</b></p>
+            <ul>
+              <li>필수: 카카오계정 식별값, 전화번호, (카카오에서 제공하는 경우) 이름</li>
+              <li>선택: 반려견 이름·견종·생일, 사는 지역, 행사·혜택 소식 수신 동의 여부</li>
+              <li>이용 중 저장: 여행 유형, 저장한 여행 코스와 동물병원</li>
+            </ul>
+          </>
+        )}
+        <p><b>{FRIENDS_ENABLED ? '라' : '다'}. 자동 수집</b> : 서비스 이용 기록, 접속 로그 (부정 이용 방지·서비스 운영 목적)</p>
       </>
     ),
   },
@@ -37,6 +48,7 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
     body: (
       <ul>
         <li>디지털 회원증 발급 및 회원 본인 확인, 회원 혜택 제공</li>
+        {FRIENDS_ENABLED && <li>무료 회원 확인, 여행 기록 저장 및 제공, (동의한 경우) 행사·혜택 소식 발송</li>}
         <li>행사·교육 예약 및 신청 접수, 안내 연락</li>
         <li>회원 관리, 공지·혜택·행사 안내 등 서비스 운영</li>
       </ul>
@@ -76,6 +88,7 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
     body: (
       <ul>
         <li>회원 정보: 회원 탈퇴 또는 자격 상실 시까지. 이후 지체 없이 파기(관계 법령상 보존 의무가 있는 경우 해당 기간 보관).</li>
+        {FRIENDS_ENABLED && <li>무료 회원 정보: 회원 탈퇴 시 지체 없이 파기.</li>}
         <li>예약·신청 정보: 목적 달성 후 관련 법령에 따른 기간 보관 후 파기.</li>
       </ul>
     ),

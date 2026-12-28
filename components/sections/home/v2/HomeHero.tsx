@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import ActionLink from '@/components/ui/ActionLink';
+import { FRIENDS_ENABLED } from '@/lib/friends/shared';
 
 // ① 히어로 — 슬라이드 없이 한 문장 + 버튼 3개. 숫자는 확인된 '누적 참가자 4만 명 이상'만.
 export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
@@ -29,7 +30,10 @@ export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
           <span className="block text-balance">2021년부터 누적 참가자 4만 명 이상과 함께했어요.</span>
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <ActionLink href="/mateship#join">메이트쉽 가입</ActionLink>
+          {/* 무료 회원을 켜면 행사가 없는 날에도 할 수 있는 여행 유형 테스트를 첫 버튼으로 */}
+          {FRIENDS_ENABLED
+            ? <ActionLink href="/play">여행 유형 알아보기</ActionLink>
+            : <ActionLink href="/mateship#join">메이트쉽 가입</ActionLink>}
           <ActionLink href={nextEventHref} variant="light">행사 보기</ActionLink>
           <ActionLink href="/travel" variant="ghost-light">여행 코스</ActionLink>
         </div>

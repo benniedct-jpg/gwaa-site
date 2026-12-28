@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NAV_MENU } from '@/lib/utils';
+import { FRIENDS_ENABLED } from '@/lib/friends/shared';
+import { useFriend } from '@/lib/friends/store';
 import { SlideTabsNav } from '@/components/ui/slide-tabs';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
@@ -34,8 +36,10 @@ export default function Nav() {
     return () => { alive = false; };
   }, [pathname]);
 
-  const memberHref = member ? '/membership/card' : '/membership';
-  const memberLabel = member ? '내 회원증' : '회원 로그인';
+  // 메이트쉽 회원증이 우선, 무료 회원이면 내 기록으로
+  const isFriend = useFriend().status === 'friend' && FRIENDS_ENABLED;
+  const memberHref = member ? '/membership/card' : isFriend ? '/friends' : '/membership';
+  const memberLabel = member ? '내 회원증' : isFriend ? '내 기록' : '회원 로그인';
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';

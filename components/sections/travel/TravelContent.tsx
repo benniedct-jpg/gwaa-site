@@ -6,6 +6,8 @@ import { useGWAADB } from '@/hooks/useGWAADB';
 import { DEFAULTS } from '@/lib/db/defaults';
 import { STORES } from '@/lib/db/stores';
 import { COURSES } from '@/lib/travelCourses';
+import { NIGHT_VETS } from '@/lib/nightVets';
+import SaveButton from '@/components/friends/SaveButton';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -13,33 +15,6 @@ import { safeHref } from '@/lib/utils';
 
 const MONO = "system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const BEBAS = "'Bebas Neue', var(--font-gothic), 'Apple SD Gothic Neo', sans-serif";
-
-const HOSPITALS = [
-  {
-    region: '춘천 · 영서 북부',
-    name: '강원대 수의과대학 응급의료센터',
-    phone: '033-250-8206',
-    hours: '월~토 21:00~익일 09:00 · 일 24시간',
-    note: null,
-    official: true,
-  },
-  {
-    region: '원주 · 영서 남부',
-    name: '원주24시스카이동물메디컬센터',
-    phone: '033-813-9975',
-    hours: '24시간 운영 · 출발 전 전화 필수',
-    note: null,
-    official: false,
-  },
-  {
-    region: '강릉 · 영동',
-    name: '보듬동물병원',
-    phone: '033-655-7975',
-    hours: '09:00~21:00 · 19시 이후 전화 예약 필수',
-    note: '밤 9시 이후는 전화로 가능 여부 확인 — 심야 상주 체계 아님',
-    official: false,
-  },
-];
 
 const REGION_COURSES: Record<string, string[]> = {
   강릉: ['gangneung', 'east-coast'],
@@ -104,6 +79,7 @@ function CourseCard({ course, isMobile, index }: { course: (typeof COURSES)[numb
           </span>
         ))}
       </div>
+      <SaveButton kind="course" id={course.id} label={course.title} className="mx-4 mb-4" />
     </motion.div>
   );
 }
@@ -247,7 +223,7 @@ function DefaultMode({ isMobile, px, py }: { isMobile: boolean; px: string; py: 
           </motion.div>
 
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 16 }}>
-            {HOSPITALS.map((h, i) => (
+            {NIGHT_VETS.map((h, i) => (
               <motion.div
                 key={h.phone}
                 variants={fadeUp}
@@ -289,6 +265,7 @@ function DefaultMode({ isMobile, px, py }: { isMobile: boolean; px: string; py: 
                 >
                   📞 {h.phone}
                 </a>
+                <SaveButton kind="vet" id={h.id} label={h.name} className="mt-2.5 w-full" />
               </motion.div>
             ))}
           </div>

@@ -51,3 +51,27 @@ export function readToken(
   if (!d || d.t !== type || typeof d.m !== 'number') return null;
   return { memberId: d.m as number, expired: now() > (d.e as number) };
 }
+
+// ── 무료 회원(프렌즈) ── 타입 값이 달라 메이트쉽 세션·QR로는 절대 통과하지 않는다.
+
+/** 무료 회원 세션 (기본 90일) */
+export function signFriendSession(friendId: number, ttlSec = 60 * 60 * 24 * 90): string {
+  return sign({ f: friendId, t: 'f', e: now() + ttlSec });
+}
+
+export function readFriendSession(token: string): number | null {
+  const d = verify(token);
+  if (!d || d.t !== 'f' || typeof d.f !== 'number' || now() > (d.e as number)) return null;
+  return d.f;
+}
+
+/** 카카오 인증 왕복 동안만 쓰는 값 (10분) */
+export function signFriendPending(data: object): string {
+  return sign({ d: data, t: 'fp', e: now() + 600 });
+}
+
+export function readFriendPending<T>(token: string): T | null {
+  const d = verify(token);
+  if (!d || d.t !== 'fp' || now() > (d.e as number)) return null;
+  return d.d as T;
+}

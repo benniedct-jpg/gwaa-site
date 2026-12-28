@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { track } from '@vercel/analytics';
+import SaveTypeCta from '@/components/friends/SaveTypeCta';
 import { QUESTIONS, TYPES, getType, resolveType, type Letter, type TravelType } from '@/lib/play/travelTypes';
 
 const GREEN = 'var(--color-teal)';
@@ -74,7 +75,7 @@ export default function TravelTypeQuiz({ sharedCode }: { sharedCode?: string }) 
               {Object.values(TYPES).map((t) => <span key={t.code}>{t.emoji}</span>)}
             </div>
             <button type="button" className="play-btn play-btn-primary" onClick={start}>테스트 시작하기</button>
-            <p className="play-note">총 8가지 유형 · 개인정보를 수집하지 않아요</p>
+            <p className="play-note">총 8가지 유형 · 테스트는 개인정보를 수집하지 않아요</p>
           </motion.div>
         )}
 
@@ -123,6 +124,7 @@ export default function TravelTypeQuiz({ sharedCode }: { sharedCode?: string }) 
 
             {isMine ? (
               <>
+                <SaveTypeCta code={result.code} />
                 <button type="button" className="play-btn play-btn-primary" onClick={share}>
                   {copied ? '링크를 복사했어요 ✓' : '결과 공유하기'}
                 </button>

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { FRIENDS_ENABLED } from '@/lib/friends/shared';
 
 const KAKAO_ERR: Record<string, string> = {
   notmember: '카카오에 등록된 전화번호로 회원 정보를 찾을 수 없어요. 가입·회비 납부 여부를 협회로 확인해 주세요.',
@@ -105,6 +107,12 @@ export default function MembershipLoginPage() {
             {busy ? '확인 중…' : '전화번호로 로그인'}
           </button>
         </div>
+
+        {FRIENDS_ENABLED && (
+          <Link href="/friends/join" className="mt-5 block rounded-lg bg-teal-tint p-4 text-center text-sm leading-relaxed text-ink-soft">
+            회비 없이 여행 기록만 저장하고 싶다면 <b className="text-teal-deep">무료 회원으로 시작하기</b>
+          </Link>
+        )}
 
         <p style={{ fontSize: 11.5, color: '#9ca3af', textAlign: 'center', lineHeight: 1.6, margin: '20px 0 0' }}>
           회원 정보가 조회되지 않으면 협회(033-813-0333)로 문의해주세요.
