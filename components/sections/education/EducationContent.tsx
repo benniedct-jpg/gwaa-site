@@ -114,8 +114,10 @@ export default function EducationContent() {
     if (step === 1 && !validate1()) return;
     if (step === 2) {
       if (!validate2()) return;
+      // 저장에 실패하면 완료 화면으로 넘어가지 않고 이 단계에서 실패를 알린다.
+      const FAIL = '접수가 안 됐어요. 다시 해도 안 되면 033-813-0333으로 전화해 주세요.';
       try {
-        await fetch('/api/data/applications', {
+        const res = await fetch('/api/data/applications', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -128,7 +130,15 @@ export default function EducationContent() {
             created_at: new Date().toISOString(),
           }),
         });
-      } catch {}
+        if (!res.ok) {
+          const j = res.status === 429 ? await res.json().catch(() => null) as { error?: string } | null : null;
+          setErrors({ submit: j?.error || FAIL });
+          return;
+        }
+      } catch {
+        setErrors({ submit: FAIL });
+        return;
+      }
     }
     setStep((s) => (s + 1) as FormStep);
   };
@@ -522,6 +532,7 @@ export default function EducationContent() {
                       </select>
                       {errors.region && <p style={{ fontSize: 12, color: '#ef4444', marginTop: 4 }}>{errors.region}</p>}
                     </div>
+                    {errors.submit && <p role="alert" style={{ fontSize: 13, color: '#ef4444', marginBottom: 10, wordBreak: 'keep-all' }}>{errors.submit}</p>}
                     <div style={{ display: 'flex', gap: 10 }}>
                       <button onClick={prevStep} style={{ flex: 1, padding: '12px 16px', borderRadius: 9999, border: '1.5px solid #e5e7eb', background: 'transparent', color: '#6b7280', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>← 이전</button>
                       <button onClick={nextStep} style={{ flex: 2, padding: '12px 16px', borderRadius: 9999, background: '#12A79D', color: '#fff', fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer' }}>신청 완료 →</button>

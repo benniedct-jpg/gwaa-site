@@ -54,6 +54,7 @@ export default function ContactContent() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [errors, setErrors] = useState<Partial<FormState>>({});
   const isMobile = useIsMobile();
   const px = isMobile ? '20px' : '60px';
@@ -76,8 +77,11 @@ export default function ContactContent() {
     e.preventDefault();
     if (!validate()) return;
     setSubmitting(true);
+    setSendError('');
+    // 저장에 실패하면 '접수되었습니다'를 띄우지 않고, 입력 내용을 그대로 둔 채 실패를 알린다.
+    const FAIL = '문의가 접수되지 않았어요. 다시 시도해도 안 되면 전화해 주세요.';
     try {
-      await fetch('/api/data/applications', {
+      const res = await fetch('/api/data/applications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -89,7 +93,18 @@ export default function ContactContent() {
           created_at: new Date().toISOString(),
         }),
       });
-    } catch {}
+      if (!res.ok) {
+        // 제출 제한(429)은 서버가 알려 주는 대기 시간을 그대로 보여 준다
+        const j = res.status === 429 ? await res.json().catch(() => null) as { error?: string } | null : null;
+        setSendError(j?.error || FAIL);
+        setSubmitting(false);
+        return;
+      }
+    } catch {
+      setSendError(FAIL);
+      setSubmitting(false);
+      return;
+    }
     setForm(EMPTY);
     setSubmitting(false);
     setSent(true);
@@ -333,6 +348,7 @@ export default function ContactContent() {
                   </div>
 
                   {/* Submit */}
+                  {sendError && <p role="alert" style={{ ...errorStyle, fontSize: 13, marginBottom: 10, wordBreak: 'keep-all' }}>{sendError}</p>}
                   <motion.button
                     type="submit"
                     disabled={submitting}
