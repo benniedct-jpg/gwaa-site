@@ -27,7 +27,7 @@ export default function NextEvent({ event }: { event: EventCard | null }) {
             </span>
             <div>
               <p className="mb-1 text-sm font-bold text-teal-deep">다음 행사</p>
-              <h2 className="font-heading text-card font-extrabold tracking-[-0.02em] text-ink">다음 행사를 준비하고 있어요</h2>
+              <h2 className="font-heading text-card font-extrabold tracking-[-0.02em] text-balance break-keep text-ink">다음 행사를 준비하고 있어요</h2>
               <p className="mt-2 text-base leading-relaxed text-pretty text-ink-soft">
                 카카오톡 채널을 추가하면 새 행사 소식을 받아 볼 수 있어요.
               </p>

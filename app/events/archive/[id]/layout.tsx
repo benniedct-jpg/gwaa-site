@@ -28,8 +28,8 @@ function parseDates(text: string): { start?: string; end?: string } {
   const start = `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
   const rest = text.slice((m.index ?? 0) + m[0].length);
   const e = rest.match(/~\s*(?:(20\d{2})\.\s*)?(\d{1,2})\.\s*(\d{1,2})\./);
-  // 종료일: 범위 표기를 읽었으면 그 날짜, 범위 표기가 없으면 하루 행사(시작=종료). 범위인데 못 읽으면 비운다
-  const end = e ? `${e[1] ?? m[1]}-${pad(e[2])}-${pad(e[3])}` : rest.includes('~') ? undefined : start;
+  // 종료일: 범위 표기를 읽었으면 그 날짜, 범위 표기가 없거나 시각 범위(10:00 ~ 17:00)뿐이면 하루 행사(시작=종료). 범위인데 못 읽으면 비운다
+  const end = e ? `${e[1] ?? m[1]}-${pad(e[2])}-${pad(e[3])}` : rest.replace(/~\s*\d{1,2}:\d{2}/, '').includes('~') ? undefined : start;
   return { start, end };
 }
 

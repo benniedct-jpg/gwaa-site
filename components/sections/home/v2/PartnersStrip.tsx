@@ -42,7 +42,7 @@ export default function PartnersStrip({ partners }: { partners: MateshipPartner[
               </span>
               <span className="min-w-0">
                 <span className="block text-base font-bold break-keep text-ink">{name}</span>
-                <span className="mt-0.5 block text-sm break-keep text-muted">{meta}</span>
+                <span className="mt-0.5 block text-sm text-balance break-keep text-muted">{meta}</span>
               </span>
             </Link>
           </li>

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { BadgeCheck, CalendarRange, Users } from 'lucide-react';
+import { BadgeCheck, PawPrint, Users } from 'lucide-react';
 import { Section, SectionHeader } from '@/components/ui/Section';
 import ActionLink from '@/components/ui/ActionLink';
 
@@ -16,11 +16,13 @@ const MOMENTS = [
   { src: '/images/events/wonju-2024/03.webp',        title: '원주 다함께 펫밀리', year: 2024, alt: '부스 체험에 참여한 보호자와 반려견' },
 ];
 
-// 확인된 사실만: 법인 형태, 활동 시작 연도, 누적 참가자(수현 확인 2026-12-03).
+// 확인된 사실만: 법인 형태, 누적 행사 참가자(수현 확인 2026-12-03).
+// 2026-12-28 회원 유치 1순위(수현): 둘째 줄은 보호자가 자기 강아지를 대입하는 문장, 문단·주 버튼은 메이트쉽으로.
+// 문구: 코덱스(작업기록/codex-홈신뢰문구-회의5_2026-12-28.md)
 const FACTS = [
   { icon: BadgeCheck, label: '사단법인 강원도반려동물협회' },
-  { icon: CalendarRange, label: '2021년부터 강원 곳곳에서 행사 운영' },
-  { icon: Users, label: '누적 참가자 4만명+' },
+  { icon: PawPrint, label: '강아지와 함께 걷고, 캠핑하고, 축제까지' },
+  { icon: Users, label: '누적 행사 참가자 4만 명 이상' },
 ];
 
 // ⑥ 지난 행사 사진 + 신뢰 정보
@@ -40,14 +42,17 @@ export default function PastAndTrust() {
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-tint text-teal-deep">
                   <Icon className="size-5" aria-hidden />
                 </span>
-                <span className="text-base font-bold text-ink">{label}</span>
+                <span className="text-base font-bold text-balance break-keep text-ink">{label}</span>
               </li>
             ))}
           </ul>
           <p className="text-body leading-relaxed text-pretty text-ink-soft">
-            트레킹·캠핑·축제·교육 행사를 직접 기획하고 운영해요.
+            메이트쉽 회원은 협회 행사 소식을 우선 안내받고, 제휴 숙소와 사료도 회원가로 이용할 수 있어요.
           </p>
-          <ActionLink href="/about" variant="secondary">협회 소개 보기</ActionLink>
+          <div className="flex flex-col items-stretch gap-1">
+            <ActionLink href="/mateship">메이트쉽 혜택 보기 →</ActionLink>
+            <ActionLink href="/about" variant="text">협회 소개 보기 →</ActionLink>
+          </div>
         </div>
 
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">

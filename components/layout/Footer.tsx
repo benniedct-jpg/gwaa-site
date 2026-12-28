@@ -227,10 +227,11 @@ export default function Footer() {
         alignItems: isMobile ? 'flex-start' : 'center',
         gap: 8,
       }}>
-        <div style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.7 }}>
-          <p>사단법인 강원도반려동물협회 · 대표: 이지영 · 사업자등록번호 891-82-00469</p>
-          <p>강원특별자치도 원주시 천매봉길 20-9 · 033-813-0333 · ganimal1@naver.com</p>
-          <p style={{ marginTop: 4 }}>© 2026 사단법인 강원도반려동물협회 All rights reserved.</p>
+        {/* 항목 단위로만 줄이 바뀌게 묶고, 모바일에서는 오른쪽 아래 카카오 버튼에 가려지지 않게 여백을 둔다 */}
+        <div style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.7, wordBreak: 'keep-all', paddingRight: isMobile ? 64 : 0 }}>
+          <p>사단법인 강원도반려동물협회 · 대표: 이지영 · <span style={{ whiteSpace: 'nowrap' }}>사업자등록번호 891-82-00469</span></p>
+          <p>강원특별자치도 원주시 천매봉길 20-9 · <span style={{ whiteSpace: 'nowrap' }}>033-813-0333</span> · <span style={{ whiteSpace: 'nowrap' }}>info@gwaa.or.kr</span></p>
+          <p style={{ marginTop: 4 }}>© 2026 사단법인 강원도반려동물협회 <span style={{ whiteSpace: 'nowrap' }}>All rights reserved.</span></p>
         </div>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {[

@@ -94,7 +94,7 @@ export default function EventsContent({
               <span className="inline-block text-teal-hover">반려인과 함께해요</span>
             </h1>
             <p className="mt-5 max-w-[440px] text-body-lg leading-relaxed break-keep text-ink-soft">
-              2021년부터 해마다 이어온 행사, 누적 4만 명+가 함께했어요.
+              2021년부터 해마다 이어온 행사, 누적 4만 명 이상이 함께했어요.
             </p>
             <dl className="mt-8 grid max-w-[440px] grid-cols-3 divide-x divide-line border-y border-line">
               {[

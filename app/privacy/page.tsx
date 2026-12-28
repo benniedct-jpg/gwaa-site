@@ -105,7 +105,7 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
         <li>기관: 사단법인 강원도반려동물협회</li>
         <li>주소: 강원특별자치도 원주시 천매봉길 20-9</li>
         <li>전화: 033-813-0333</li>
-        <li>이메일: ganimal1@naver.com</li>
+        <li>이메일: info@gwaa.or.kr</li>
       </ul>
     ),
   },

@@ -36,9 +36,9 @@ const CHANNELS = [
   {
     icon: '✉️',
     label: 'EMAIL',
-    value: 'ganimal1@naver.com',
+    value: 'info@gwaa.or.kr',
     desc: '1~2 영업일 내 답변',
-    href: 'mailto:ganimal1@naver.com',
+    href: 'mailto:info@gwaa.or.kr',
     external: false,
     accent: '#2563eb',
     textColor: '#fff',
@@ -397,7 +397,7 @@ export default function ContactContent() {
             }}>
               {[
                 { label: '대표전화', value: '033-813-0333' },
-                { label: '이메일',   value: 'ganimal1@naver.com' },
+                { label: '이메일',   value: 'info@gwaa.or.kr' },
                 { label: '업무시간', value: '평일 09:00 ~ 18:00' },
               ].map(({ label, value }) => (
                 <div key={label}>

@@ -46,7 +46,7 @@ const orgJsonLd = {
   alternateName: ['GWAA', '강원도반려동물협회'],
   url: 'https://gwaa.or.kr',
   logo: 'https://gwaa.or.kr/gwaa-logo.png',
-  email: 'ganimal1@naver.com',
+  email: 'info@gwaa.or.kr',
   telephone: '+82-33-813-0333',
   description: 'GWAA(강원도반려동물협회)는 반려견과 함께하는 캠핑·트레킹·축제와 반려동물 교육을 기획·운영하는 비영리 단체입니다.',
   areaServed: ['강원특별자치도', '경기도 가평군', '충청북도 청주시'],

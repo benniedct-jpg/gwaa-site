@@ -586,7 +586,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
                   <strong style={{ color: GREEN_DK }}>FP · 패밀리 프라이빗존</strong>은 통임대 전용 구역으로 온라인 개별 예약 대상이 아닙니다. 이용을 원하시면 협회(033-813-0333)로 문의해 주세요.
                 </div>
                 <div style={{ marginTop: 8, fontSize: 12, color: GREEN_DK, background: '#EDFAF8', border: `1px solid #BFF3EC`, borderRadius: 8, padding: '10px 12px', lineHeight: 1.6, fontWeight: 600 }}>
-                  👥 <strong>단체·기업 예약(다수 사이트)</strong>은 별도 구역 배정·할인이 가능합니다. 협회(033-813-0333 · ganimal1@naver.com)로 문의해 주세요.
+                  👥 <strong>단체·기업 예약(다수 사이트)</strong>은 별도 구역 배정·할인이 가능합니다. 협회(033-813-0333 · info@gwaa.or.kr)로 문의해 주세요.
                 </div>
               </div>
 
@@ -977,7 +977,7 @@ export default function BookingFlow({ eventId }: { eventId: number }) {
                 </div>
                 </>
                 )}
-                <div style={{ fontSize: 13, color: MUTED }}>문의 · 강원도반려동물협회 033-813-0333 · ganimal1@naver.com</div>
+                <div style={{ fontSize: 13, color: MUTED }}>문의 · 강원도반려동물협회 033-813-0333 · info@gwaa.or.kr</div>
               </>
             )}
           </div>

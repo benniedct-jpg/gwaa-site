@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import ActionLink from '@/components/ui/ActionLink';
 
-// ① 히어로 — 슬라이드 없이 한 문장 + 버튼 3개. 숫자는 확인된 '누적 참가자 4만명+'만.
+// ① 히어로 — 슬라이드 없이 한 문장 + 버튼 3개. 숫자는 확인된 '누적 참가자 4만 명 이상'만.
 export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-64px)] items-end overflow-hidden md:min-h-[640px] md:items-center">
@@ -23,8 +23,10 @@ export default function HomeHero({ nextEventHref }: { nextEventHref: string }) {
           <br />
           강원의 길을 걸어요
         </h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-pretty text-white/90 md:text-lg">
-          반려동물과 걷고 머물 강원의 자리를 만들어요. 2021년부터 누적 참가자 4만명+와 함께했어요.
+        {/* 문장마다 한 줄로 끊는다(문장 중간에서 꺾이지 않게) */}
+        <p className="mt-5 max-w-xl text-base leading-relaxed break-keep text-white/90 md:text-lg">
+          <span className="block text-balance">반려동물과 걷고 머물 강원의 자리를 만들어요.</span>
+          <span className="block text-balance">2021년부터 누적 참가자 4만 명 이상과 함께했어요.</span>
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <ActionLink href="/mateship#join">메이트쉽 가입</ActionLink>

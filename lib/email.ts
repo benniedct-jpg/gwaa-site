@@ -42,7 +42,7 @@ export function ticketEmailHtml(b: Booking, token: string) {
       <div style="font-size:12px;color:#9ca3af;margin-top:10px">현장에서 스텝에게 티켓 화면을 보여주세요</div>
     </div>
     <div style="background:#fff;border-radius:0 0 16px 16px;padding:18px 24px;border-top:1px solid #f0f0f0;text-align:center">
-      <div style="font-size:12px;color:#9ca3af;line-height:1.7">강원도반려동물협회 · 033-813-0333 · ganimal1@naver.com<br/>본 메일은 발신 전용입니다.</div>
+      <div style="font-size:12px;color:#9ca3af;line-height:1.7">강원도반려동물협회 · 033-813-0333 · info@gwaa.or.kr<br/>본 메일은 발신 전용입니다.</div>
     </div>
   </div></body></html>`;
 }
@@ -108,7 +108,7 @@ export function reminderEmailHtml(b: Booking, deadline: string, isTest = false, 
       </div>
     </div>
     <div style="background:#fff;border-radius:0 0 16px 16px;padding:18px 24px;border-top:1px solid #f0f0f0;text-align:center">
-      <div style="font-size:12px;color:#9ca3af;line-height:1.7">강원도반려동물협회 · 033-813-0333 · ganimal1@naver.com<br/>본 메일은 발신 전용입니다.</div>
+      <div style="font-size:12px;color:#9ca3af;line-height:1.7">강원도반려동물협회 · 033-813-0333 · info@gwaa.or.kr<br/>본 메일은 발신 전용입니다.</div>
     </div>
   </div></body></html>`;
 }

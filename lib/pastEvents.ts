@@ -4,8 +4,12 @@ import { effectiveStatus } from '@/lib/eventStatus';
 // "지난 행사" 병합의 단일 소스 — /events 공개 목록과 관리자 아카이브 탭이 같은 로직을 쓴다.
 // 종료된 상세행사(event_cards, ended)는 /events/[id]로, 아카이브는 /events/archive/[id]로 링크.
 
-export const dateKey8 = (s?: string, y?: number) =>
-  (s || String(y ?? '')).replace(/[^0-9]/g, '').slice(0, 8).padEnd(8, '0');
+// '2026. 5. 30.'처럼 한 자리 월·일도 두 자리로 맞춘다(안 맞추면 5월이 11월보다 최신으로 정렬됨)
+export const dateKey8 = (s?: string, y?: number) => {
+  const m = (s || '').match(/(20\d{2})[.\-/]\s*(\d{1,2})(?:[.\-/]\s*(\d{1,2})(?!\d))?/);
+  if (m) return `${m[1]}${m[2].padStart(2, '0')}${(m[3] ?? '').padStart(2, '0')}`;
+  return (s || String(y ?? '')).replace(/[^0-9]/g, '').slice(0, 4).padEnd(8, '0');
+};
 
 export const yearOf = (s?: string, fallback?: number) => {
   const m = (s || '').match(/\d{4}/);

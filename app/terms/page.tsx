@@ -96,7 +96,7 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
         <li>사업자등록번호: 891-82-00469 (면세사업자)</li>
         <li>주소: 강원특별자치도 원주시 천매봉길 20-9</li>
         <li>전화: 033-813-0333</li>
-        <li>이메일: ganimal1@naver.com</li>
+        <li>이메일: info@gwaa.or.kr</li>
       </ul>
     ),
   },
