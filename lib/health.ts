@@ -1,3 +1,5 @@
+import { checkTelegram, telegramConfigured } from '@/lib/telegram';
+
 // 외부 연결 상태 점검 — 실제 메일을 보내지 않고 확인한다.
 // 메일: 앱스스크립트에 비밀값만 보내고 수신자를 비워 두면, 비밀값이 맞을 때 'no recipient'로 답한다(발송 없음).
 export type Check = { key: string; label: string; ok: boolean; detail: string };
@@ -27,13 +29,21 @@ async function checkMail(): Promise<Check> {
 
 const has = (...names: string[]) => names.every((n) => !!process.env[n]);
 
+async function checkAlert(): Promise<Check> {
+  const base = { key: 'telegram', label: '관리자 알림(텔레그램)' };
+  if (!telegramConfigured()) return { ...base, ok: false, detail: '텔레그램 설정 없음 (TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID)' };
+  const r = await checkTelegram();
+  return { ...base, ok: r.ok, detail: r.ok ? '설정됨' : r.reason ?? '연결 실패' };
+}
+
 export async function runHealthChecks(): Promise<Check[]> {
-  const mail = await checkMail();
+  const [mail, telegram] = await Promise.all([checkMail(), checkAlert()]);
   return [
     mail,
     { key: 'sms', label: '문자(뿌리오)', ok: has('PPURIO_ACCOUNT', 'PPURIO_API_KEY', 'PPURIO_SENDER'), detail: has('PPURIO_ACCOUNT', 'PPURIO_API_KEY', 'PPURIO_SENDER') ? '설정됨' : '뿌리오 설정 빠짐' },
     { key: 'kakao', label: '카카오 알림톡', ok: has('PPURIO_ACCOUNT', 'PPURIO_API_KEY', 'PPURIO_KAKAO_PROFILE'), detail: has('PPURIO_KAKAO_PROFILE') ? '설정됨 (템플릿 승인은 뿌리오에서 확인)' : '발신프로필 설정 빠짐' },
     { key: 'pay', label: '카드결제(포트원)', ok: has('NEXT_PUBLIC_PORTONE_STORE_ID', 'NEXT_PUBLIC_PORTONE_CHANNEL_KEY', 'PORTONE_API_SECRET'), detail: has('NEXT_PUBLIC_PORTONE_STORE_ID', 'NEXT_PUBLIC_PORTONE_CHANNEL_KEY', 'PORTONE_API_SECRET') ? '설정됨' : '포트원 설정 빠짐' },
     { key: 'db', label: '데이터베이스', ok: has('SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY') || has('NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'), detail: '설정 여부' },
+    telegram,
   ];
 }

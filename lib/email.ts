@@ -130,13 +130,14 @@ async function sendMailOnce(to: string, subject: string, html: string): Promise<
         method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
         body: JSON.stringify({ to, subject, html, ...(process.env.MAIL_WEBHOOK_SECRET ? { secret: process.env.MAIL_WEBHOOK_SECRET } : {}) }),
         redirect: 'follow',
+        signal: AbortSignal.timeout(15000),
       });
       const text = await res.text().catch(() => '');
       let j: { ok?: boolean; error?: string } = {};
       try { j = JSON.parse(text); } catch { /* 리다이렉트 등 */ }
       if (j.ok) return { sent: true };
       if (j.error) return { sent: false, reason: `앱스스크립트: ${j.error}` };
-      if (res.status >= 200 && res.status < 400) return { sent: true };
+      // 앱스스크립트는 성공하면 {ok:true}로 답한다. 그 밖의 응답(로그인·오류 화면 등)은 200이어도 실패로 본다.
       return { sent: false, reason: `웹훅 응답 코드 ${res.status}` };
     } catch (e) {
       return { sent: false, reason: e instanceof Error ? e.message : String(e) };

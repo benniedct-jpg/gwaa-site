@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runEventNotify } from '@/lib/eventNotify';
+import { flagSendFailure } from '@/lib/systemAlert';
 
 export const maxDuration = 120;
 
@@ -11,6 +12,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(await runEventNotify());
   } catch (e) {
     console.error('[cron/event-notify]', e);
+    await flagSendFailure('행사 안내 자동 발송', '', e instanceof Error ? e.message : String(e));
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
 }

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { signAdmin } from '@/lib/adminAuth';
 import { supaConfigured, db } from '@/lib/bookingsDb';
 import { sendMailRaw } from '@/lib/email';
@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
   if (locked) {
     const to = process.env.ADMIN_ALERT_EMAIL || 'bennie.dct@gmail.com';
     const when = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-    sendMailRaw(
+    // 응답 뒤에도 끝까지 보내도록 after로 넘긴다(서버리스에서 응답 후 작업이 끊기는 것 방지).
+    after(() => sendMailRaw(
       to,
       '[GWAA 보안경고] 관리자 로그인 5회 실패 · 1시간 잠금',
       `<div style="font-family:'Apple SD Gothic Neo',sans-serif;line-height:1.7;color:#111">
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
         <p>본인이 시도하신 게 아니라면 <b>관리자 비밀번호(ADMIN_PASSWORD)를 즉시 변경</b>해 주세요.</p>
         <p style="color:#6b7280;font-size:13px">— GWAA 사이트 보안 알림</p>
       </div>`
-    ).catch(() => { /* 메일 실패해도 잠금은 유지 */ });
+    ).catch(() => { /* 메일 실패해도 잠금은 유지 */ }));
   }
 
   const remaining = Math.max(0, MAX_FAILS - fails);
